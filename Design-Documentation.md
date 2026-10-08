@@ -4,7 +4,7 @@
 
 | Version | Date | Key changes |
 | --- | --- | --- |
-| TBD | TBD | Initial published version |
+| 0.0 | 2026-10-09 | Initial draft |
 
 ## 2. System Design
 
