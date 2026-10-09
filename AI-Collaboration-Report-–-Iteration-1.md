@@ -1,4 +1,4 @@
-# AI Use Report
+# AI Collaboration Report
 
 Wiki: [Report](https://github.com/snuhcs-course/swpp-2026-project-team-08/wiki/AI-Collaboration-Report-%E2%80%93-Iteration-1) · [Prompt Log](https://github.com/snuhcs-course/swpp-2026-project-team-08/wiki/Iteration-1-%E2%80%93-Prompt-Log)
 
