@@ -1,4 +1,6 @@
-# AI Use Report
+# AI Collaboration Report
+
+Wiki: [Report](https://github.com/snuhcs-course/swpp-2026-project-team-08/wiki/AI-Collaboration-Report-%E2%80%93-Iteration-1) · [Prompt Log](https://github.com/snuhcs-course/swpp-2026-project-team-08/wiki/Iteration-1-%E2%80%93-Prompt-Log)
 
 ## 1. Where AI Was Used
 
@@ -11,10 +13,8 @@
 
 ## 2. Representative Prompts and Outputs
 
-[Full prompt log](Iteration-1-%E2%80%93-Prompt-Log)
-
 - **Seoyeon / SY-02:** “Here, what does creating trial link mean?” PRD D.6 now defines a trial as confirmed suggestion use linked to a meal review or exposure attempt; bookmarking alone does not count.
-- **Doyeon / DY-03:** “this is the prototype that i outlined with figma. i don't like it- not visually attractive. Follow the design i made and implement that design into the other sections of the screenshots. also this is the userflow as outlined in notion”. The resulting design applied her style to other screens.
+- **Doyeon / DY-01:** “this is the prototype that i outlined with figma. i don't like it- not visually attractive. Follow the design i made and implement that design into the other sections of the screenshots. also this is the userflow as outlined in notion”. The resulting design applied her style to other screens.
 - **Jaemin / JM-01:** “프로젝트 컨텍스트의 PRD를 읽어보고 자폐 아동의 편식을 완화하기 위한 대안적 요법에 대해 이론적으로 탐구한 사례가 있는지 찾아줘”. The output is documented in JM-01.
 - **Haechan / HC-02:** “폴더 구조 shared를 버리고 data types features components util 정도로 둬.” The AI replaced its proposed `shared` folder with the requested structure.
 
