@@ -4,7 +4,7 @@
 - [Project Proposal](Project-Proposal)
 
 ### Meeting Logs
-- [Iteration 1 – Meeting Logs](Iteration-1-%E2%80%90-Meeting-Logs)
+- [Daily Standup Meeting Logs](Daily-Standup-Meeting-Log)
 
 ### Design Documentations
 - [Design Documentation](Design-Documentation)
