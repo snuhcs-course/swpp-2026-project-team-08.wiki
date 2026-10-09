@@ -1,3 +1,5 @@
+# Daily Standup Meeting Log
+## Iteration 1
 <details>
 <summary> <b> [9/9] 1차 회의 (Ideation) </b> </summary>
 
@@ -1242,3 +1244,4 @@ https://blog.naver.com/sarahwithyou/223611415341
 ### TO-DO
 
 </details>
+<hr>
