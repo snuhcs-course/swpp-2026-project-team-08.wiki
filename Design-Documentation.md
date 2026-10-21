@@ -5,6 +5,7 @@
 | Version | Date | Key changes |
 | --- | --- | --- |
 | 0.0 | 2026-10-09 | Initial draft |
+| 0.1 | 2026-10-17 | Server info added |
 
 ## 2. System Design
 
