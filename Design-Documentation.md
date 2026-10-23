@@ -4,6 +4,7 @@
 
 <!-- AI-generated with Claude Sonnet 5.5, 2026-10-23, reviewed by Jaemin Kim (row 0.2 only) -->
 <!-- AI-generated with GPT-6, 2026-10-23, reviewed by qdrptd (row 0.4 only) -->
+<!-- AI-generated with GPT-6, 2026-10-23, reviewed by qdrptd (row 0.5 only) -->
 | Version | Date | Key changes |
 | --- | --- | --- |
 | 0.0 | 2026-10-09 | Initial draft |
@@ -11,6 +12,7 @@
 | 0.2 | 2026-10-23 | AI Design added (suggestion workflow) |
 | 0.3 | 2026-10-23 | Updated system architecture diagram, component choices, and implementation status |
 | 0.4 | 2026-10-23 | Updated RN mobile app architecture and TanStack Query design |
+| 0.5 | 2026-10-23 | Added database tables, exact column names, and key relationships |
 
 ## 2. System Design
 
@@ -153,7 +155,30 @@ Endpoints are served under `/api/v1`. Backward-incompatible changes are not trac
 
 ### 2.4 Database Design
 
-Not yet implemented.
+<!-- AI-generated with GPT-6, 2026-10-23, reviewed by qdrptd -->
+NurtureBites uses PostgreSQL for accounts, child profiles, saved meals, after-meal reviews, and suggestions. The current schema has one child profile per account. The table below lists all columns in the current database models.
+
+| Table | Columns |
+| --- | --- |
+| `users` | `id` (PK), `email`, `hashed_password`, `full_name`, `pending_email`, `email_change_code_hash`, `email_change_expires_at`, `created_at`, `updated_at` |
+| `user_profiles` | `user_id` (PK, FK → `users.id`), `child_name`, `age_group`, `allergy_status`, `restriction_status`, `smell_sensitivity`, `preferred_temperature`, `new_food_response`, `safe_food_status`, `created_at`, `updated_at` |
+| `user_profile_choices` | `user_id` (PK, FK → `user_profiles.user_id`), `category` (PK), `position` (PK), `code`, `custom_name` |
+| `safe_foods` | `id` (PK), `user_id` (FK → `user_profiles.user_id`), `position`, `name`, `preparation`, `presentation_note`, `created_at`, `updated_at` |
+| `user_consents` | `id` (PK), `user_id` (FK → `users.id`), `kind`, `granted`, `document_version`, `recorded_at` |
+| `meals` | `id` (PK), `user_id` (FK → `users.id`), `meal_date`, `meal_type`, `setting`, `before_photo_uri`, `after_photo_uri`, `saved_at`, `created_at`, `updated_at` |
+| `meal_foods` | `meal_id` (PK, FK → `meals.id`), `id` (PK), `name`, `cooking_method`, `serving_note`, `acceptance`, `created_at`, `updated_at` |
+| `ingredients` | `id` (PK), `name`, `created_at`, `updated_at` |
+| `meal_food_ingredients` | `meal_id` (PK), `food_id` (PK), `ingredient_id` (PK, FK → `ingredients.id`) |
+| `review_food_results` | `meal_id` (PK, FK → `meals.id`), `food_id` (PK), `food_snapshot`, `outcome`, `difficulties` |
+| `review_ingredient_results` | `meal_id` (PK), `food_id` (PK), `ingredient_id` (PK), `outcome`, `difficulties` |
+| `suggestions` | `id` (PK), `user_id` (FK → `users.id`), `meal_id`, `food_id`, `ingredient_id`, `food_snapshot`, `what_to_try`, `why_this_may_help`, `serving_tip`, `status`, `dismiss_reasons`, `saved_at`, `created_at` |
+| `suggestion_meal_links` | `id` (PK), `meal_id`, `suggestion_id` (FK → `suggestions.id`), `food_id`, `ingredient_id` (FK → `ingredients.id`), `feedback`, `created_at`, `updated_at` |
+
+`meal_foods` identifies a food by the pair (`meal_id`, `id`). `meal_food_ingredients` connects that food to the shared `ingredients` catalog through a composite foreign key. `review_ingredient_results` similarly belongs to a `review_food_results` row. A saved suggestion can be connected to a later meal food through `suggestion_meal_links`.
+
+Review results and suggestions store `food_snapshot` as PostgreSQL JSONB, preserving the food details used at that point in time. The `difficulties` and `dismiss_reasons` columns also use JSONB. In `suggestions`, the original `meal_id`, `food_id`, and `ingredient_id` are stored identifiers rather than foreign keys to the original records. Database schema changes are tracked with Alembic migrations.
+
+**Source code:** [database models](https://github.com/snuhcs-course/swpp-2026-project-team-08/tree/311740171b1e500f619dd319f2414e86a958e8c6/server/app/models) · [Alembic migrations](https://github.com/snuhcs-course/swpp-2026-project-team-08/tree/311740171b1e500f619dd319f2414e86a958e8c6/server/migrations/versions)
 
 ### 2.5 AI Design
 
