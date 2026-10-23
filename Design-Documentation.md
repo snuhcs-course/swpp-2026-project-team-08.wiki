@@ -8,36 +8,33 @@
 | 0.0 | 2026-10-09 | Initial draft |
 | 0.1 | 2026-10-17 | Server info added |
 | 0.2 | 2026-10-23 | AI Design added (suggestion workflow) |
-| 0.3 | 2026-10-23 | Updated system architecture details |
+| 0.3 | 2026-10-23 | Updated system architecture diagram, component choices, and implementation status |
 
 ## 2. System Design
 
 ### 2.1 System Architecture
 
-NurtureBites aims to help caregivers of autistic children record meals, understand eating patterns through photo analysis, and plan what foods to try next using personalized suggestions.
+<!-- AI-generated with GPT-6, 2026-10-23, reviewed by qdrptd -->
+NurtureBites aims to help caregivers of autistic children record meals and plan what foods to try next. The React Native mobile app sends authenticated requests through CloudFront to a FastAPI server running on EC2. The server stores account, meal, review, and suggestion data in PostgreSQL. For food suggestions, it runs a LangGraph workflow that calls a language model through OpenRouter.
 
 ```mermaid
 flowchart LR
   Caregiver <--> RN["RN Mobile App"]
-  RN <--> FastAPI
-  FastAPI <--> DB
-  FastAPI <--> AI
+  RN <--> Local["On-device meal drafts"]
+  RN <-->|HTTPS| CF["CloudFront"]
+  CF <--> API["FastAPI (EC2)"]
+  API <--> DB["PostgreSQL (RDS)"]
+  API <--> Graph["LangGraph suggestion workflow"]
+  Graph <--> Model["LLM via OpenRouter"]
 ```
 
 | Component | Responsibility | Reason for selection |
 | --- | --- | --- |
-| RN Mobile App | Presents the app and handles caregiver input. | React Native supports Android and iOS from one codebase, allowing us to recruit testers using either platform and develop both apps more easily. |
-| FastAPI | Handles app requests and coordinates data and AI operations. | Its learning curve is relatively low for the team. |
-| DB | Stores application data. | Not yet decided. |
-| AI | Produces meal analysis and recommendation results. | Not yet decided. |
-
-<!-- AI-generated with GPT-6, 2026-10-23, reviewed by qdrptd -->
-The app sends authenticated requests to a FastAPI server through CloudFront. The server stores account, meal, review, and suggestion data in PostgreSQL. For food suggestions, the server runs a LangGraph workflow and calls a language model through OpenRouter.
-
-`Caregiver ↔ RN Mobile App ↔ CloudFront ↔ FastAPI (EC2) ↔ PostgreSQL`  
-`FastAPI ↔ LangGraph workflow ↔ OpenRouter`
-
-The app also keeps unfinished meal entries on the device.
+| RN Mobile App | Presents the app, handles caregiver input, and keeps unfinished meal entries on the device. | One codebase can serve Android and iOS, so caregivers can test the app on either platform. |
+| CloudFront | Provides the app’s HTTPS endpoint and forwards API requests to the server. | It gives the mobile app an HTTPS endpoint without requiring the team to manage TLS certificates on EC2. |
+| FastAPI (EC2) | Handles authenticated requests, reads and writes application data, and starts suggestion generation. | FastAPI provides request validation and automatic API documentation, while its learning curve is relatively low for the team. |
+| PostgreSQL (RDS) | Stores account, meal, review, and suggestion data. | PostgreSQL provides related account, meal, review, and suggestion records consistent with foreign keys and transactions, while using JSONB for structured food snapshots and review results. |
+| LangGraph workflow and LLM via OpenRouter | Generates food suggestions and checks the results before saving them. | LangGraph makes the generation, validation, and retry steps explicit. OpenRouter allows the team to change the model through configuration. |
 
 **Not Implemented Yet:** Uploading photo, sending emails. Suggestion generation uses a mock restriction profile, so it should not yet be described as fully personalized to each child’s saved restrictions.
 
