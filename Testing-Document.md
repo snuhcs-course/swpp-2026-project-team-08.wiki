@@ -2,11 +2,59 @@
 
 # Testing Documentation
 
-Client and server testing plan and results. Shared responsibilities and schedule will be completed later.
+Client and server testing plan and results. Responsibilities and schedule below are provisional.
 
 ## Test Responsibility & Schedule
 
-To be completed jointly by the frontend and backend teams.
+Assignments and execution policies are provisional. Each feature owner covers **Client, Server and database testing**, extending relevant Unit and Integration tests. One Integration test may verify several connected layers; duplicate tests for each layer are not required.
+
+### Feature Responsibilities
+
+| Proposed owner | Feature | Client | Server | Database | AI Workflow |
+| --- | --- | --- | --- | --- | --- |
+| Haechan Jung | Account and onboarding | Inputs, sessions, save/retry | Authentication, validation, access control | Profiles/consents, duplicate accounts, rollback | — |
+| Doyeon Kim | Meal entry and editing | Food/ingredient edits, save results | Meal APIs, ingredient resolution, ownership | Meal relationships, updates, atomic writes | — |
+| Seoyeon Heo | Meal review and history | Review inputs, history/detail display | Review/query APIs, validation, ownership | Review persistence, retrieval, failed-update recovery | — |
+| Jaemin Kim | Recommendation generation and saving | Generation states, bookmarks, cache updates | Generation/save APIs, validation, ownership | Validated suggestions, bookmarks, meal links | Profile/restrictions, tools, output validation, retries, no invalid writes |
+
+AI Workflow tests use controlled fake LLM responses with the real graph, tools, validation and retry logic. Actual recommendation quality is evaluated separately.
+
+### New Code Policy
+
+- **The author of new or changed code writes its tests and submits them in the same PR as the implementation. Final testing responsibility remains with the feature owner assigned in the table above.** The assigned owner reviews test completeness, follows up on gaps and failures, and confirms the feature has been adequately tested, regardless of who wrote the code or tests.
+- Add or update Unit tests and relevant Client/Server/database Integration tests for new or changed behavior. Changes to recommendation generation also require checking AI Workflow tests.
+- Where practical, bug fixes include a regression test that fails before the fix and passes afterward.
+- PR descriptions record commands, pass/fail results, omitted checks and reasons. Reviewers check for missing requirements, error handling, access control and persistence assertions.
+
+### When Tests Run
+
+CI runs according to the changed paths. A single PR can include both Client and Server changes; in that case, both workflows run.
+
+| When | Required checks | Execution |
+| --- | --- | --- |
+| After a developer or agent changes code, before declaring completion | Run affected tests first, followed by the changed project's full Unit/Integration suite and lint; also typecheck Client changes | Local execution with results reported |
+| When a PR opens or receives new commits affecting `client/**` or the Client CI file | Client Unit/Integration tests, lint and typecheck | Client CI |
+| When a PR opens or receives new commits affecting `server/**` or the Server CI file | Server Unit/Integration tests, lint and format checks, including AI Workflow tests | Server CI |
+
+The Client workflow is available in the linked branch version and runs when included in a matching PR. All applicable checks must pass. Standalone push and nightly test runs are not configured.
+
+### Iteration Schedule
+
+| Stage | Proposed work | Expected evidence |
+| --- | --- | --- |
+| Iteration 3 | Review assigned features, strengthen boundary/error cases, collect coverage and draft acceptance/AI evaluation cases | Updated tests, baseline reports, known gaps and test plans |
+| Iteration 4 | Execute acceptance scenarios for implemented flows, fix failures and rerun affected tests | Acceptance results and regression evidence |
+| Iteration 5 | Conduct Alpha/Beta sessions for the available release, collect feedback, retest fixes and rerun full suites | Participant feedback, verified fixes and final results |
+
+### References: Agent Verification Requirements
+
+- [Server AGENTS.md](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/98a24c7c9cb04a5feaa850867ce0ecd5585f45b4/server/AGENTS.md), completion rules: agents must run `uv run pytest` and `uv run ruff check .` before finishing and report failures or checks they could not execute.
+- [Client AGENTS.md](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/98a24c7c9cb04a5feaa850867ce0ecd5585f45b4/client/AGENTS.md), Commands: “Run lint and typecheck before declaring any task done.” This file itself does not explicitly require the test suite.
+- [Client testing criteria](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/98a24c7c9cb04a5feaa850867ce0ecd5585f45b4/client/tests/test.md), new-test step 6: run the affected file first, followed by the full suite, lint and typechecking.
+- [Server testing criteria](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/98a24c7c9cb04a5feaa850867ce0ecd5585f45b4/server/tests/test.md), new-test step 6: run the affected file first, followed by the full suite and lint.
+- [Client CI](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/98a24c7c9cb04a5feaa850867ce0ecd5585f45b4/.github/workflows/client-ci.yml): Client PR triggers and test/lint/typecheck jobs.
+- [Server CI](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/98a24c7c9cb04a5feaa850867ce0ecd5585f45b4/.github/workflows/server-ci.yml): Server PR triggers and lint/format/test checks.
+- [Git Workflow](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/98a24c7c9cb04a5feaa850867ce0ecd5585f45b4/GIT_WORKFLOW.md), Review / merge rule: approval from another team member, passing required CI and renewed approval after behavior changes.
 
 ## Unit & Integration Testing
 
