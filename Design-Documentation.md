@@ -3,12 +3,14 @@
 ## 1. Document Revision History
 
 <!-- AI-generated with Claude Sonnet 5.5, 2026-10-23, reviewed by Jaemin Kim (row 0.2 only) -->
+<!-- AI-generated with GPT-6, 2026-10-23, reviewed by qdrptd (row 0.4 only) -->
 | Version | Date | Key changes |
 | --- | --- | --- |
 | 0.0 | 2026-10-09 | Initial draft |
 | 0.1 | 2026-10-17 | Server info added |
 | 0.2 | 2026-10-23 | AI Design added (suggestion workflow) |
 | 0.3 | 2026-10-23 | Updated system architecture diagram, component choices, and implementation status |
+| 0.4 | 2026-10-23 | Updated RN mobile app architecture and TanStack Query design |
 
 ## 2. System Design
 
@@ -40,58 +42,37 @@ flowchart LR
 
 ### 2.2 RN Mobile App Design
 
+<!-- AI-generated with GPT-6, 2026-10-23, reviewed by qdrptd -->
+The React Native app uses Expo Router for navigation. Route files in `src/app/` open feature screens; the screens connect workflow hooks to views and handle navigation. Feature hooks manage user input and actions, while `src/data/` contains server requests, device access, local storage, and TanStack Query hooks.
+
 #### 2.2.1 Layered Architecture
 
-The following diagram uses meal check-in as a representative example. Each box denotes a module or responsibility, rather than a TypeScript class. It shows how the RN layers collaborate without listing every screen and file.
+The diagram uses meal check-in as an example. Each box represents a module or responsibility, not a TypeScript class.
 
 ```mermaid
-classDiagram
-  direction TB
-
-  class MealCheckinEntry {
-    <<Route>>
-  }
-  class MealCheckinScreen {
-    <<Screen>>
-  }
-  class MealCheckinView {
-    <<View>>
-  }
-  class useMealCheckin {
-    <<FeatureHook>>
-  }
-  class mealRules {
-    <<Rules>>
-  }
-  class mealQueries {
-    <<QueryHooks>>
-  }
-  class mealStorage {
-    <<Storage>>
-  }
-  class mealPhotoPicker {
-    <<DeviceAccess>>
-  }
-  class recognitionApi {
-    <<AnalysisAdapter>>
-  }
-
-  MealCheckinEntry --> MealCheckinScreen
-  MealCheckinScreen --> useMealCheckin
-  MealCheckinScreen --> MealCheckinView
-  useMealCheckin --> mealRules
-  useMealCheckin --> mealQueries
-  useMealCheckin --> mealStorage
-  useMealCheckin --> mealPhotoPicker
-  mealQueries --> mealStorage
-  mealQueries --> recognitionApi
+flowchart TB
+  Route["MealCheckinEntry<br/>src/app/meal-checkin.tsx"] --> Screen["MealCheckinScreen"]
+  Screen --> View["MealCheckinView<br/>and step views"]
+  Screen --> Hook["useMealCheckin"]
+  Hook --> Rules["Meal check-in rules"]
+  Hook --> Draft["mealStorage<br/>on-device draft"]
+  Hook --> Picker["mealPhotoPicker<br/>camera, gallery, files"]
+  Hook --> Query["useSaveMeal<br/>TanStack Query"]
+  Query --> API["mealWriteApi"]
+  API --> Client["apiClient"]
+  Client --> Server["FastAPI server"]
+  Query --> Draft
 ```
 
-The route opens the feature screen. The screen connects the workflow hook to the View and handles navigation. The hook owns the meal draft and user actions; it calls rules and data-access functions. The View receives values and callbacks for presentation. Query hooks manage reads and mutations, while device access, storage, and analysis adapters have separate responsibilities.
+The route checks the selected child’s profile and opens `MealCheckinScreen`. The screen connects `useMealCheckin` to the views and handles navigation. The hook manages the meal draft, step changes, food editing, and saving. Rules validate and convert the draft into a meal. The draft is saved on the device so an unfinished entry can be resumed.
+
+The caregiver can select a photo from the camera, gallery, or files, and the app keeps the selected image locally. Foods are entered and confirmed by the caregiver. When a meal is saved, `useSaveMeal` sends it to the server, saves a local copy after the server succeeds, and refreshes related queries.
 
 #### 2.2.2 TanStack Query
 
-TanStack Query is the RN app’s standard approach to asynchronous data and request state. Feature code uses query hooks for loading, errors, mutations, and refreshing data after changes. This keeps data access separate from screen and form state. The same approach will be applied to all features as development continues.
+TanStack Query manages asynchronous reads, mutations, loading and error states, and cache updates. Query hooks live in `src/data/queries/`; they call functions in `src/data/api/` or `src/data/storage/`. For example, meal detail queries read from the server, while the unfinished meal draft is read from on-device storage. After a meal is saved or changed, the relevant cached results are refreshed.
+
+The app keeps the current account and selected child in providers. When the account changes, it clears the query cache; when the selected child changes, it removes that child’s cached queries. The meal check-in draft and its current step remain in the feature hook and on-device storage rather than in the global providers.
 
 ### 2.3 FastAPI Design
 
