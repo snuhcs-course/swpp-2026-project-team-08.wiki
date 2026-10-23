@@ -3,6 +3,7 @@
 <details>
 <summary> <b> [9/9] 1차 회의 (Ideation) </b> </summary>
 
+### links
 * [ideas for 소개원실](https://docs.google.com/document/d/17-QxB9OyPhM305Ng9INxEJYLYFXk76xVXviChqx6Weo/edit?tab=t.0)
 
 * [Weak 2-2. Team Exercise 1 - Team 8](https://docs.google.com/spreadsheets/d/1Or4gNECHDzuyJYFmu272TR_VdilnZyGizV7VcpcdN-c/edit?usp=sharing)
@@ -13,13 +14,12 @@
 <summary> <b> [9/16] 2차 회의 (Kickoff) </b> </summary>
 
 ### 아이디어 관련 자료들
-> 
 > [기트사 5월23일 미팅.pdf](attachment:53f8e345-06c7-4cb7-8145-6f9552a0e86f:%E1%84%80%E1%85%B5%E1%84%90%E1%85%B3%E1%84%89%E1%85%A1_5%E1%84%8B%E1%85%AF%E1%86%AF23%E1%84%8B%E1%85%B5%E1%86%AF_%E1%84%86%E1%85%B5%E1%84%90%E1%85%B5%E1%86%BC.pdf)
 > 
 > [박세은_기트사 기말 발표 리서치.pdf](attachment:287f6331-b9a8-4c6d-84f7-7926b4e2ab55:%E1%84%87%E1%85%A1%E1%86%A8%E1%84%89%E1%85%A6%E1%84%8B%E1%85%B3%E1%86%AB_%E1%84%80%E1%85%B5%E1%84%90%E1%85%B3%E1%84%89%E1%85%A1_%E1%84%80%E1%85%B5%E1%84%86%E1%85%A1%E1%86%AF_%E1%84%87%E1%85%A1%E1%86%AF%E1%84%91%E1%85%AD_%E1%84%85%E1%85%B5%E1%84%89%E1%85%A5%E1%84%8E%E1%85%B5.pdf)
 > 
 
-## 안건
+### 안건
 
 ### **아이디어 관련**
 
@@ -357,7 +357,7 @@ https://blog.naver.com/sarahwithyou/223611415341
 <details>
 <summary><b>[9/28] 3.5차 중간점검</b></summary>
 
-## 논의사항
+### 논의사항
 
 - **Schedule Sheet**에 token 사용량 / 실제 human hour / agent hour 기록 잊지 말아주세요
     - https://docs.google.com/spreadsheets/d/1_FlG39gu8-VdVFu_CZG4f8Imu1R_0dQQj5OCtbxIcsU/edit?gid=866179715#gid=866179715
@@ -538,7 +538,7 @@ https://blog.naver.com/sarahwithyou/223611415341
     → “*Iteration 2 구현 계획  (이건 iteration 1 이후 kickoff 때)*” 단계에서 이런 것들을 명시.
     
 
-## 진행상황
+### 진행상황
 
 ### Sprint 2 진행상황
 
@@ -605,7 +605,7 @@ https://blog.naver.com/sarahwithyou/223611415341
     ****
     
 
-## TO-DO 변경사항들?
+### TO-DO 변경사항들?
 
 - PRD 한국어 버전 만들기
 - [ ]  @김재민 식감에 따른 데이터셋 같은 것이 존재해서 recommnedation logic에 적용할 수 있는지 등 중점으로 조사해야
@@ -711,7 +711,7 @@ https://blog.naver.com/sarahwithyou/223611415341
 <details>
 <summary><b>[9/30] 4차 회의</b></summary>
 
-## 논의사항
+### 논의사항
 
 ### AI Feature 구현 계획
 
@@ -768,7 +768,7 @@ https://blog.naver.com/sarahwithyou/223611415341
         [7. Sensory Profile](https://app.notion.com/p/7-Sensory-Profile-3e7582b3bbeb8017b12cfd41cc56b026?pvs=21) 
         
 
-## 진행상황
+### 진행상황
 
 ### 디자인 문서 (figma)
 
@@ -804,7 +804,7 @@ https://blog.naver.com/sarahwithyou/223611415341
 > @허서연
 > 
 
-## TO-DO
+### TO-DO
 
 - **Timeline Table (v1)**
     - **9/30 수** : sprint 2 정리 / sprint 3 kickoff
@@ -1016,7 +1016,7 @@ https://blog.naver.com/sarahwithyou/223611415341
 <details>
 <summary><b>[10/7] 6차 회의</b></summary>
 
-## 논의사항
+### 논의사항
 
 - 10월 9일까지 task 진행이 저희가 합의한 스코프대로 가능할까? → Yes!
 - **오늘 TA미팅때 물어봐야할 것들**
@@ -1051,7 +1051,7 @@ https://blog.naver.com/sarahwithyou/223611415341
     - on-device 모델 쓰게될 경우에도 각 네이티브 모듈 디버깅만 꼼꼼하게 하면 괜찮을듯!
 - [ ]  스케쥴표 업데이트
 
-## 진행상황
+### 진행상황
 
 - 도연
     
@@ -1076,12 +1076,12 @@ https://blog.naver.com/sarahwithyou/223611415341
     - 개발규칙 못함 ㅜㅜ
     - gpu server / openai credit 관련 문의, 받아냈다
 
-## TO-DO
+##@ TO-DO
 
 - 프로젝트 관련 자문을 구할 수 있는 자폐 관련 교수진 or 전문가 찾아보기
     - 추후 컨택
 
-## 조교님 Feedback
+### 조교님 Feedback
 
 - 잘 작동하는지를 평가할 수 있는 체계를 마련을 해서 앱을 점검해서 보여주는 걸 요구하고 있고, 모아지면 좋겠다는 생각이 드는데, 어려울 것 같다는 건 인지를 하고있다(모으기) 한 pair가 구해진 거죠? 미국인
 - 선호가 너무 제각각인데 한 아이를 위해서 맞춰져서 디자인이 되면 다른 자폐아에게 추천이 나갈지 알 수 없기 때문에, 부모를 위한 것이라고 하면 이해는 되지만 추천 기능이 좋다고 인식이 되어야 할 것 같은데, 적어도 2 pair 정도는 되면 좋겟다. 전문가만으로는 어렵다.
@@ -1245,3 +1245,192 @@ https://blog.naver.com/sarahwithyou/223611415341
 
 </details>
 <hr>
+
+## Iteration 2
+<details>
+<summary><b>[10/12] Iter2 1차 회의</b></summary>
+
+### 논의사항
+
+#### 온보딩 Sensory Profile
+
+- **온보딩에서 Sensory Profile 정보를 어느 정도까지 입력받을지**
+    - 현재 조사 결과 (식단 추천 로직 관련 조사 결과 ) 를 바탕으로 음식의 냄새·식감·소리·표면 특성 등을 세분화해 질문할 필요가 있는가?
+        - 냄새를 현재 조사처럼 여러 유형으로 나누거나
+            
+            !image.png
+            
+        - *chemosthesis*, *composition*, 음식 표면의 구멍 같은 특성을 묻는 것들이 실제로 도움이 될까?
+    
+    ⇒ 사용자가 답하기 어렵거나 기능 상 불필요한 항목은?
+    
+- **현재 sensory profile에서 음식 정보 없이 감각 특성만 묻는 방식 →**
+    - 일반적인 감각 선호를 먼저 입력받는 방식이 추천 결과를 왜곡할 가능성은 없는가?
+    
+    **→** 
+    
+    - 특정 음식에 대한 반응이 두드러진 경우, 해당 음식과 반응을 `After meal review`처럼 사후에 (그치만 마찬가지로 온보딩 / 마이페이지에서?) 기록하도록 하는 방안
+        - 음식 정보와 반응을 함께 저장하면 추천에 필요한 맥락을 더 정확히 확보할 수 있는가?
+
+KakaoTalk_Snapshot_20261012_131919.png
+
+KakaoTalk_Snapshot_20261012_131935.png
+
+⇒ Sensory profile 온보딩에서 제외, reasons for refusal ? rejection ? 에서 따로 이유로 받기
+
+(선택지가 너무 많은 이슈 → 나중에 전문가 자문 / or 유저 인터뷰 후 생각해보고 일단 모두 반영)
+
+#### Exposure Tracker
+
+Exposure tracker 기능을 기획에서 제외하는 것의 제안
+
+→ 아예 기획 상에서, 혹은 일단 iteration 2의 scope에서
+
+- 이유 :
+    - 특정 음식에 더 친숙해지는 것이 사실 추천 시스템에 있는 food chain logic으로도 가능함. 부모 유저가 따로 이 exposure tracker을 이용할까?
+        - 기존에 SOS protocol을 이용하는 유저 케이스들이 충분히 관측되는가?
+    - D. Recommendation / B. Meal Check-in / C. After-meal review 등의 기능들과 Exposure Tracker이 연결되면서 해당 기능들이 상당히 무거워지는 (복잡해지는) 느낌.
+    - Exposure Tracker 기능으로 인해, 한 문제에 대한 solution이 두 가지로 나뉘어 제시되는 듯한 느낌. / 기존 기능과 별도로 노는 느낌
+        - 첨언 : 앱의 core user flow에도 포함되지 않는다
+
+⇒ 일단 기획에서 제외, 이후 testing 과정에서 유저 피드백 상 필요하다고 판단되면 (ex. sos protocol을 개인적으로 이용하는 부모들의 case가 많이 관측된다는 등) 이후에 포함할 것을 고려
+
+### TO-DO
+
+luna’s random page (10/14 meeting창이 만들었으면 거기로 옴길께)  
+
+E. Meal History — 기능 명세서
+
+F. Meal History — 기능 명세서 (1)
+
+F- **My Page & Child Profile — 마이페이지 및 아동 프로필 관리**
+
+questions to ask: (F) 
+
+1. better ui of the page→ time
+2. the possiibility from ‘**미완성 meal log draft가 있는 경우 possibility’**
+3. what does category - text mean
+
+
+</details>
+
+<details>
+<summary><b>[10/14] Iter2 2차 회의</b></summary>
+
+### 논의사항
+
+- **기능 축소**
+    - **after-meal review :** 사진 입력 후 ai analysis 아예 제외
+        
+        → 사유 :
+        
+        1. 의미있는 4개의 분류 중 사실상 `eaten`, `untouched` 만 ai가 정확하게 분류할 수 있을 것 같으며 해당 분류는 chip 형태로 선택하는 것이라, 별로 입력이 그렇게 번거롭지도 않음. 또 아이가 무슨 음식을 얼마만큼 먹었는지는 부모가 가장 잘 앎.
+        2. 해당 기능을 구현하는데 드는 / analysis 단계가 user flow에서 발생시키는 추가적인 overhead 비용에 비해 제공되는 value가 적음. 
+    - **meal-check in :** *사진 입력 후 ai analysis를 iteration 2에서 제외* → 이후 여력이 된다면 포함시키기
+- **Task 추가, 재배분**
+    - Ingredient DB 구축의 필요성 → @정해찬 / 학생 / 컴퓨터공학부
+    - wireframe 토대로 PRD 수정 → @허서연
+        
+        → PRD 공통된 db schema → @정해찬 / 학생 / 컴퓨터공학부 
+        
+    - A, B, C figma 확인 + 추가 수정사항 반영 → @허서연
+        
+        → A, B, C 변경사항 prototype에 재반영 및 server 구현 → @정해찬 / 학생 / 컴퓨터공학부 
+        
+- 루나 e wireframe question
+
+### TO-DO
+
+- 추가 :
+    
+    Ingredient DB 구축 계획  - @정해찬 / 학생 / 컴퓨터공학부 
+    
+    → ~10/17
+
+</details>
+
+<details>
+<summary><b>[10/16] 중간점검</b></summary>
+
+#### 10/16 논의
+luna: 
+1. G: 1. tutorial → we can’t implement it since our features are not run through, wait until everything is done / its not important as well b. data privacy page is hard to implement since we didnt discuss through 
+    
+    → 미루기 ✔️
+    
+2. ai collab report→ make another page on notion? or is there other place to right
+</details>
+
+<details>
+<summary><b>[10/17] 중간 점검</b></summary>
+간단하게 진행 상황 점검
+</details>
+
+<details>
+<summary><b>[10/21] Sync</b></summary>
+
+#### 10/21 논의
+- testing document?
+    - 우리 무슨 testing을 하고있죠?
+- **프로젝트 전체 진행상황 점검**
+    - **iteration 2 목표** : 뾰족해진 기획/디자인 + end-to-end working prototype
+    - 프로젝트 전체 타임라인
+        - ~11/2 : Heuristic Evaluation
+            - ~11/1 : APK file with all core features
+        - 11/16, 11/18 : UAT
+            - ~11/13 : APK file with all promised features
+        
+        → 1일 ~ 13일 사이에 테스터 피드백을 들을 수 있으면 좋을듯
+        
+- **cover하지 못한 부분 / iter 3에서 커버할 부분**
+    
+    <aside>
+    ⭐
+    
+    iteration 1~2에 모두가 갈려나간 (?) 덕분에 … 현재 나머지 iteration들은 더 여유 있게 진행할 수 있을 듯
+    
+    </aside>
+    
+    - personal recommendation logic의 testing 기준 마련
+    - 단순 unit test code가 아닌 testing pipeline
+    - tester 추가 모집
+        - user interview
+            - coffee chat ?
+    - 앱 배포를 위한 데이터 사용 약관 등 확정
+        - 배포 시점 → 배포를 처음 하는게 오래 걸리니까 원활한 유저 인터뷰를 위해 일단 배포 신청부터?
+    - Product QA + 개선사항 정리
+- **남은 iter 2에서 보완할 부분들**
+    
+    → 밑에 TODO들만 마무리, 새로 일 진행 X
+    
+- 우리도 AI 코드 리뷰?
+    - 코파일럿?
+
+- 10/21 조교님 피드백
+    - 발표 요지
+        - 식재료라도 DB를 갖춰서 restriction을 지키도록 할 예정
+    - 기획이 Iteration 1~2에서 많은 비중을 차지하게 되었는데, 그렇게 하게 된 이유나 동기가 있는지?
+        - 기획 흐름 구체화하는 게 중요하다고 생각되어서…
+        - 서연님이 PM일 때 최대한 구체화…
+    - AI 기능을 빼는 것은 긍정적으로 봄.
+        - 굳이 사람이 쉽게 할 수 있으면 Accuracy 떨어지는 걸 넣을 필요 없는 것 같다.
+            - 은행앱에서 신분증 인식, 그 정도 돼야 쓰는 게 낫지 사람이 고치게 할 거면 안 쓰는 게 차라리 좋은 듯
+    - 코드 리뷰할 때 어떤 점을 중점적으로 보았는지 발표 때 언급해주면 좋겠다.
+        - test 케이스의 경우에는 human manual review 필요한 것 같다.
+        - 코드 리뷰 프로세스도 잘 정해보면 좋겠다.
+        - 문제가 발생했을 때 리뷰 프로세스를 되돌아보게 될 수도 있다.
+    - 테스팅 기준을 마련하는 게
+        - 한 팀이라도 섭외를 잘 해서, 앞으로의 개선점을 잘 뽑아내는 걸 중점적으로 해야할 것 같다.
+        - 진짜 좋다라는 걸 보여주기는 쉽지 않다고 생각하는데, 유익한 유저 개선점을 받아서 그걸 반영하는 게 중요할 것 같다.
+    - Final Presentation 가서도
+        - 다른 팀들이랑 동일 선상에서 평가하기가 쉽지 않다.
+        - 중요한 부분을 잘 인식하고 있다고 본다.
+            - UI/UX가 중요하다는 점을 잘 인식해서 개선한 것으로 보임.
+    - 좋다고 생각하는 앱이 뭔지를 서로 얘기하는 게 중요하다
+    - 중요한 건, 유저 테스트를 받아서 나온 지적들을 잘 반영하는 것
+        - 조교들이 꼼꼼하게 체크한다.
+            - UI/UX가 쓸만한가
+            - AI의 성능이 괜찮은가
+                - AI가 성능이 안 괜찮다면 그 앱을 내면 안 됐어야 하는 것.
+                - 스코프를 잘 좁히는 게 중요.
+</details>
