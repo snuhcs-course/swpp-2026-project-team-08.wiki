@@ -8,7 +8,7 @@
 | 0.0 | 2026-10-09 | Initial draft |
 | 0.1 | 2026-10-17 | Server info added |
 | 0.2 | 2026-10-23 | AI Design added (suggestion workflow) |
-| 0.3 | 2026-10-23 | Updated system architecture details; restored the original diagram and table |
+| 0.3 | 2026-10-23 | Updated system architecture details |
 
 ## 2. System Design
 
