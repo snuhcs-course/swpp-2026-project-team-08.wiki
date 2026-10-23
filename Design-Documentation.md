@@ -1,4 +1,4 @@
-# NurtureBites Design Documentation — Draft
+# NurtureBites Design Documentation
 
 ## 1. Document Revision History
 
