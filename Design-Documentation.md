@@ -13,22 +13,14 @@
 
 ### 2.1 System Architecture
 
-NurtureBites aims to help caregivers of autistic children record meals, understand eating patterns through photo analysis, and plan what foods to try next using personalized suggestions.
+NurtureBites is a React Native mobile app for caregivers to record meals and review foods. The app sends authenticated requests to a FastAPI server through CloudFront. The server stores account, meal, review, and suggestion data in PostgreSQL. For food suggestions, the server runs a LangGraph workflow and calls a language model through OpenRouter.
 
-```mermaid
-flowchart LR
-  Caregiver <--> RN["RN Mobile App"]
-  RN <--> FastAPI
-  FastAPI <--> DB
-  FastAPI <--> AI
-```
+`Caregiver ↔ RN Mobile App ↔ CloudFront ↔ FastAPI (EC2) ↔ PostgreSQL`  
+`FastAPI ↔ LangGraph workflow ↔ OpenRouter`
 
-| Component | Responsibility | Reason for selection |
-| --- | --- | --- |
-| RN Mobile App | Presents the app and handles caregiver input. | React Native supports Android and iOS from one codebase, allowing us to recruit testers using either platform and develop both apps more easily. |
-| FastAPI | Handles app requests and coordinates data and AI operations. | Its learning curve is relatively low for the team. |
-| DB | Stores application data. | Not yet decided. |
-| AI | Produces meal analysis and recommendation results. | Not yet decided. |
+The app also keeps unfinished meal entries on the device.
+
+**Not Implemented Yet:** Uploading photo, sending emails. Suggestion generation uses a mock restriction profile, so it should not yet be described as fully personalized to each child’s saved restrictions.
 
 ### 2.2 RN Mobile App Design
 
