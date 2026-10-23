@@ -2,11 +2,35 @@
 
 # Testing Documentation
 
-Client and server testing plan and results. Shared responsibilities and schedule will be completed later.
+Client and server testing plan and results. Responsibilities and schedule below are a working draft.
 
 ## Test Responsibility & Schedule
 
-To be completed jointly by the frontend and backend teams.
+**Working draft:** assignments and timing are provisional and can be adjusted as implementation and team availability change.
+
+### Task Responsibility
+
+Each owner prepares or extends the tests for the assigned feature, records failures and reruns the affected tests after fixes. Feature ownership includes relevant Client Unit/Integration tests and Server API/persistence checks.
+
+| Proposed owner | Test scope | Main checks |
+| --- | --- | --- |
+| Haechan Jung | Account and onboarding | Sign-up/login, session handling, profile/consent validation, autosave and failed-save recovery |
+| Doyeon Kim | Meal entry and editing | Food/ingredient input, meal creation and correction, invalid input, ownership and preservation of existing records after failed writes |
+| Seoyeon Heo | Meal review and history | Review outcomes, ingredient-level results, record/detail display, rejected review updates and consistency after saving |
+| Jaemin Kim | Recommendations and saving | Dietary restrictions, generated-result validation, graph retries, generation failure, bookmarking and links to later meals |
+
+For acceptance testing, owners turn the same feature scope into short user scenarios and exchange them with another team member for review. The team shares full-suite runs, coverage collection and the final testing document; each owner addresses gaps in their own scope. AI quality evaluation is coordinated by Jaemin Kim as a provisional assignment, separately from fake-model workflow tests.
+
+### Schedule
+
+| Stage | Planned work | Expected record |
+| --- | --- | --- |
+| Iteration 3 — first pass | Review existing tests by owner, add missing boundary/error cases, draft feature acceptance scenarios and AI evaluation cases | Updated Unit/Integration tests, coverage baseline and acceptance/AI test plans |
+| Iteration 3 — before submission | Run both suites and review the largest Layer gaps; exchange feature scenarios for peer review | Test results, known gaps and corrected scenarios |
+| Iteration 4 | Execute acceptance scenarios on implemented Client/Server flows, fix reported failures and repeat affected tests | Acceptance results and regression-test evidence |
+| Iteration 5 | Run Alpha/Beta sessions for the available release, collect feedback and retest fixes; repeat the full automated suite | Participant feedback, verified fixes and final testing results |
+
+Before each submission or release, the team reruns the automated suites and updates results for the tested commit. Unimplemented features remain pending in the corresponding acceptance or AI plan.
 
 ## Unit & Integration Testing
 
