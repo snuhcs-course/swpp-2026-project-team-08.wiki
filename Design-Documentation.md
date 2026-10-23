@@ -2,10 +2,12 @@
 
 ## 1. Document Revision History
 
+<!-- AI-generated with Claude Sonnet 5.5, 2026-10-23, reviewed by Jaemin Kim (row 0.2 only) -->
 | Version | Date | Key changes |
 | --- | --- | --- |
 | 0.0 | 2026-10-09 | Initial draft |
 | 0.1 | 2026-10-17 | Server info added |
+| 0.2 | 2026-10-23 | AI Design added (suggestion workflow) |
 
 ## 2. System Design
 
@@ -166,6 +168,185 @@ Not yet implemented.
 
 ### 2.5 AI Design
 
-Not yet implemented.
+<!-- AI-generated with Claude Sonnet 5.5, 2026-10-23, reviewed by Jaemin Kim -->
+#### 2.5.1 Overview and Key Decisions
+
+The AI component generates **personalized suggestions**: for each food (or ingredient inside a food) the caregiver picks after an after-meal review, it proposes one small next step to try. A suggestion has three parts: `what_to_try`, `why_this_may_help`, and `serving_tip`. The idea is to change a few features of the target (cooking method, texture, temperature, shape, side dishes) a little toward foods the child already eats well, never changing the dish drastically.
+
+The AI runs inside the FastAPI server as part of the `suggestions` feature. The mobile app never talks to a model; it only calls the suggestion endpoint.
+
+```mermaid
+flowchart LR
+  App["RN Mobile App"] -->|"POST /meals/{id}/suggestions<br/>(selected targets)"| Router
+  subgraph Server["FastAPI server: suggestions feature"]
+    Router --> Service
+    Service -->|"read profile, safe foods,<br/>review history"| DB[("PostgreSQL")]
+    Service -->|"foods, restrictions,<br/>child context"| Workflow["LangGraph workflow"]
+    Workflow -->|"validated suggestions"| Service
+    Service -->|"save as pending"| DB
+  end
+  Workflow <-->|"chat completion"| LLM["LLM via OpenRouter"]
+```
+
+| Item | Choice |
+| --- | --- |
+| Model | `openai/gpt-6-luna`, called through OpenRouter. The model name is a setting (`SUGGESTION_MODEL`), so it can be changed without code changes. |
+| Workflow engine | LangGraph 1.2.16 |
+| LLM client | `langchain-openrouter` 0.2.9 (`ChatOpenRouter`) on `langchain-core` 1.6.12 |
+| Output parsing | Pydantic 2.14 (structured output), converted to plain dataclasses after parsing |
+
+**Key decisions and rationale**
+
+| Decision | Rationale |
+| --- | --- |
+| Call the LLM from the server, not from the app | The API key must stay secret, and everything the prompt needs (child profile, safe foods, review history) is already in the server's database. The app stays thin. |
+| Use a LangGraph workflow instead of one LLM call | Generation must be followed by a check and, on failure, a retry with feedback. A graph makes this loop explicit (`prepare → compose → validate → compose …`) and gives the team a reusable template for future multi-step AI features. |
+| Reach the model through OpenRouter | One API key and endpoint for many models, so the model can be swapped by configuration. |
+| Never trust the LLM's answer for safety | An allergy-related mistake is the most harmful failure. The prompt lists the only ingredients that may be used, and a separate pure-function validator re-checks the output against the same catalog and the child's restrictions. A result that still fails after the retries is rejected and never saved. |
+| Keep the workflow inside the feature | Only `suggestions` uses an LLM now, so the LLM client and prompts live in `features/suggestions/workflow/`. They move to `core/` only when a second feature needs them. |
+
+<!-- AI-generated with Claude Sonnet 5.5, 2026-10-23, reviewed by Jaemin Kim -->
+#### 2.5.2 Suggestion Workflow
+
+The workflow is a LangGraph graph with three nodes. It is compiled once at start-up and reused by every request.
+
+```mermaid
+flowchart LR
+  START([start]) --> prepare
+  prepare --> compose
+  compose --> validate
+  validate -->|"no problems"| END([end])
+  validate -->|"problems and attempts < 3"| compose
+  validate -->|"problems and attempts = 3"| END
+```
+
+| Node | Kind | Role |
+| --- | --- | --- |
+| `prepare` | plain function | Builds the first conversation: the system prompt plus a user message with the targets, the child's information, and the list of ingredients the child may use. Resets `results`, `problems`, and `attempts`. |
+| `compose` | LLM call | Asks the model for structured suggestions for all targets at once. If the previous round had problems, a retry message that lists them is appended to the conversation. Increments `attempts`. |
+| `validate` | pure function | Checks the suggestions against the request and the child's restrictions and stores the list of problems. |
+
+After `validate`, the graph stops if there are no problems or if `compose` has already run three times (the first try plus two retries). Otherwise it goes back to `compose`.
+
+The graph is invoked through a single entry point, `generate_suggestions(foods, restrictions, child)`, so the service never touches the graph directly. The graph returns only `results` and `problems`. If `problems` is not empty, the entry point raises `GenerationRejectedError`, the service turns it into the `GENERATION_FAILED` error (HTTP 502), and nothing is saved.
+
+#### 2.5.3 Data Structures
+
+The workflow only handles plain values (frozen dataclasses and enums), never ORM objects. The service converts database rows into these values before calling the workflow.
+
+```mermaid
+classDiagram
+  direction LR
+
+  class FoodInput {
+    id : str
+    name : str
+    ingredients
+    cooking_method
+    serving_note
+    outcome
+    difficulties
+    parent_food
+  }
+  class Difficulty {
+    category
+    subcategory
+    value
+  }
+  class ChildRestrictions {
+    ids : set of RestrictionId
+  }
+  class ChildContext {
+    age_group
+    smell_sensitivity
+    preferred_temperature
+    new_food_response
+    difficult_textures
+    difficult_tastes
+    presentation_preferences
+    other_restrictions
+    refused_foods
+    refused_ingredients
+  }
+  class SafeFoodInfo {
+    name
+    preparation
+    presentation_note
+  }
+  class GeneratedSuggestion {
+    food_id : str
+    what_to_try : str
+    why_this_may_help : str
+    serving_tip : str
+    used_ingredients
+  }
+  class ValidationProblem {
+    kind
+    food_id
+    field
+    ingredient
+    restrictions
+  }
+
+  FoodInput --> Difficulty
+  ChildContext --> SafeFoodInfo
+  GeneratedSuggestion ..> FoodInput : food_id refers to id
+  ValidationProblem ..> GeneratedSuggestion : describes a flaw in
+```
+
+**Inputs.** Each target becomes a `FoodInput`. Its `id` is not a database id but the position of the target in the request (`"0"`, `"1"`, …), because the same food can be requested both as a whole and through one of its ingredients, so database ids are not unique among targets. For an ingredient target, `name` is the ingredient name and `parent_food` is the food it belonged to.
+
+| Workflow input | Built from |
+| --- | --- |
+| `FoodInput` | The selected targets and the after-meal review: food snapshot (name, ingredients, cooking method, serving note), outcome, and recorded difficulties (e.g. texture – hard). |
+| `ChildRestrictions` | The `allergy` and `restriction` choices of the child's profile whose code is a known restriction id. |
+| `ChildContext` | The rest of the profile (age group, smell sensitivity, preferred temperature, response to new food, difficult textures and tastes, presentation preferences), the child's safe foods, allergies or restrictions that are not known ids (such as a name the caregiver typed), and the most recent foods and ingredients the child left `untouched` (up to 10 each). |
+
+**Output.** The model returns one structured answer containing a list of suggestions. It is parsed with Pydantic (`SuggestionsDraft`) because it is external data, then converted to `GeneratedSuggestion` dataclasses. Besides the three texts that are stored, each suggestion lists `used_ingredients`, which exists only so the result can be validated. The API response shape (`SuggestionResponse`) is unchanged.
+
+**Storage.** Accepted suggestions are saved in `user_suggestions` with status `pending`, together with the food snapshot of the selected food. The caregiver later saves or dismisses each one.
+
+#### 2.5.4 Prompt and Safety Design
+
+**Prompt.** The system prompt (written in Korean; the model is asked to write the suggestion texts in English) tells the model to:
+
+- change a few features of the target slightly toward the child's safe foods rather than change much at once,
+- use only ingredients from the given list and copy their names exactly into `used_ingredients`,
+- respect the child's restrictions,
+- use gentle wording that never pressures the child to eat,
+- write exactly one suggestion per target and reuse the target's `id` as `food_id`.
+
+The user message has sections for the targets (with their features), the child's safe foods, recently untouched foods and ingredients, the child's profile information, and the usable ingredient list.
+
+**Ingredient catalog and restrictions.** Ingredients come from a catalog in which every ingredient has Korean and English names and the restriction ids it falls under (for example, milk falls under `milk`, `lactose-free`, and `casein-free`). Restriction ids are a 20-member enum (14 allergies and 6 dietary restrictions) that must equal the ids the mobile app uses in the profile. The usable list placed in the prompt is the catalog minus every ingredient that shares a restriction id with the child. Names are matched after normalizing case and spaces, and only whole names match. The catalog is currently a mock data file; replacing it only requires changing the function that loads it.
+
+**Two layers of control.** The prompt list makes the first attempt likely to be safe. The validator is the actual guarantee: it is a pure function, independent of the model, that returns a list of problems and never raises.
+
+| Problem kind | Meaning |
+| --- | --- |
+| `missing_food`, `unexpected_food`, `duplicate_food` | The set of `food_id`s does not match the targets. |
+| `blank_field` | One of the three texts is empty. |
+| `empty_ingredients` | `used_ingredients` is empty. |
+| `unknown_ingredient` | An ingredient is not in the catalog. |
+| `restricted_ingredient` | An ingredient falls under a restriction id the child has (the ids are reported). |
+
+Problems are plain data without natural-language text. Only `prompts.py` turns them into a retry instruction, so wording can change without touching the validator.
+
+Restrictions that have no known id are given to the model as text only; they are not checked in code.
+
+#### 2.5.5 Implementation-level Design Decisions
+
+| Decision | Reason |
+| --- | --- |
+| Data in graph **state**, dependencies in **context** | Targets, restrictions, and child information are the data of one request and live in the state. The LLM client is a dependency passed through the runtime context, so nodes are plain module-level functions, the graph is compiled once, and tests can pass a fake model. |
+| Separate `InputState`, `OutputState`, and full `GraphState` | The caller can only pass inputs and receives only results and problems; internal values such as the conversation and the attempt counter stay private. |
+| Structured output parsed by Pydantic, then converted to dataclasses | LLM output is external data and needs runtime validation. Inside the workflow everything else is a plain dataclass, as in the rest of the server. |
+| Validation as a pure function, not a graph node with its own logic | Safety rules can be unit-tested without the graph or a model. |
+| At most three `compose` runs; reject if still invalid | Retries with concrete feedback fix most mistakes, while a hard cap bounds cost and latency. A result that never passed validation is never stored. |
+| 60-second timeout around the whole generation, and any failure becomes `GENERATION_FAILED` | The request must not hang on a slow model, and the app needs only one failure signal. |
+| The workflow reads no database and opens no session | The service gathers everything first (`queries.py`, `inputs.py`). The workflow stays a deterministic function of its inputs plus the model, which keeps it easy to test. |
+| Reading another feature's data through models, not its service | A feature's service never calls another feature's service. The profile data is read directly from the models. |
+| No LLM tool in the current workflow | All information the model needs is known before the call, so it is placed in the prompt. A tool would only be added if the model had to look something up during generation. |
+| Model name and API key are settings | `SUGGESTION_MODEL` and `OPENROUTER_API_KEY` can be changed per environment without code changes. |
 
 ### 2.6 Design Patterns (Iteration 5)
