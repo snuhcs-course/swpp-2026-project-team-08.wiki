@@ -544,39 +544,10 @@ https://blog.naver.com/sarahwithyou/223611415341
 
 | **담당자** | **task** | **비고** |
 | --- | --- | --- |
-| 김도연 |   • **UI DESIGN 초안 제작** (~9/27 00:00)
-  • 피드백 및 **PRD** 토대로 수정된 **wireframe** (~9/30 수 17:00)
-  •  wireframe에 디자인 요소 반영 (~10/2 금 17:00)
-  • 지금까지 조사된 사용자 확보 후보 소스들 컨택 (~9/27 00:00)
-
-  **• 추가 task** : 9/29 (화) 까지 사회봉사 담당자 분께 전달할 홍보 자료 만들어서 전달드리기
-      ◦ 전달 전에 한번만 공유 부탁!
-      ◦ 포스터 + 문구 형태로 단순하게 |  |
-| 김재민 |   • Personalized Recommendation 기능 구현을 위한 background 지식 사전 조사 + 기획 방향 점검 (~9/30 수 17:00)
- |  |
-| 정해찬 |   **1. 참여자 모집 및 지속적인 기록을 위한 사용자 확보 후보 추가 조사 (~9/30 수 17:00)
-      ◦** 특수학교, 발달센터, 부모 커뮤니티, 관련 기관 등 실제 연락 가능한 후보 추가 발굴
-      ◦ 기존 후보와 중복되지 않도록 contact channel 정리
-
-2. **PRD 기반 Dietary Rule & Food Data 활용 가능성 조사 (~9/30 수 17:00)
-  •** 현재 PRD - A Onboarding 에서 수집하는 초child profile의 dietary restrictions / practices / approaches 중 실제 recommendation filtering으로 지원 가능한 항목 검토
-  • 각 항목별 필요한 food data와 filtering rule 정리
-  • 해당 정보를 제공할 수 있는 dataset / API 후보 조사
-  • MVP에서 `지원 / 제한적 지원 / 보류`할 항목 제안
-  • 전체 메뉴 데이터셋을 직접 구축하기보다, 현재 PRD의 recommendation logic을 지원할 수 있는 데이터 source가 있는지 검증 | **Expected result
-1 →** 
-  • 후보 기관/커뮤니티 **우선순위 포함 목록** 
-  • contact method / URL / 담당자 정보(가능한 경우)
-  • 접근 가능성 및 예상 난이도
-**2 →**
-  **•** `dietary rule × required data × source × MVP feasibility`  matrix
-  • dataset/API 후보 2~3개
-  • PRD에서 유지/제외/추가 검토해야 할 dietary option 목록
-  • Sprint 3에서 실제 사용할 food-data source 후보 |
-| 허서연 |   • project proposal 2차 작성 (~9/25 금 23:59)
-  • Product Requirement Document 문서 초안 작성 (~9/27 일 23:59)
-  • ~~PRD를 디자인, 개발에 더 잘 활용할 수 있도록 ver2. ver3. 문서 작성 (~9/30 수 23:59)~~
-  • Schedule sheet + iteration task breakdown 작성 (~ 9/27 일 23:59) |  |
+| 김도연 |   • **UI DESIGN 초안 제작** (~9/27 00:00)<br>• 피드백 및 **PRD** 토대로 수정된 **wireframe** (~9/30 수 17:00)<br>•  wireframe에 디자인 요소 반영 (~10/2 금 17:00)<br>• 지금까지 조사된 사용자 확보 후보 소스들 컨택 (~9/27 00:00)<br><br>**• 추가 task** : 9/29 (화) 까지 사회봉사 담당자 분께 전달할 홍보 자료 만들어서 전달드리기<br>◦ 전달 전에 한번만 공유 부탁!<br>◦ 포스터 + 문구 형태로 단순하게 |  |
+| 김재민 |   • Personalized Recommendation 기능 구현을 위한 background 지식 사전 조사 + 기획 방향 점검 (~9/30 수 17:00) |  |
+| 정해찬 |   **1. 참여자 모집 및 지속적인 기록을 위한 사용자 확보 후보 추가 조사 (~9/30 수 17:00)<br>◦** 특수학교, 발달센터, 부모 커뮤니티, 관련 기관 등 실제 연락 가능한 후보 추가 발굴<br>◦ 기존 후보와 중복되지 않도록 contact channel 정리<br><br>2. **PRD 기반 Dietary Rule & Food Data 활용 가능성 조사 (~9/30 수 17:00)<br>•** 현재 PRD - A Onboarding 에서 수집하는 초child profile의 dietary restrictions / practices / approaches 중 실제 recommendation filtering으로 지원 가능한 항목 검토<br>• 각 항목별 필요한 food data와 filtering rule 정리<br>• 해당 정보를 제공할 수 있는 dataset / API 후보 조사<br>• MVP에서 `지원 / 제한적 지원 / 보류`할 항목 제안<br>• 전체 메뉴 데이터셋을 직접 구축하기보다, 현재 PRD의 recommendation logic을 지원할 수 있는 데이터 source가 있는지 검증 | **Expected result<br>1 →**<br>• 후보 기관/커뮤니티 **우선순위 포함 목록**<br>• contact method / URL / 담당자 정보(가능한 경우)<br>• 접근 가능성 및 예상 난이도<br>**2 →**<br>**•** `dietary rule × required data × source × MVP feasibility`  matrix<br>• dataset/API 후보 2~3개<br>• PRD에서 유지/제외/추가 검토해야 할 dietary option 목록<br>• Sprint 3에서 실제 사용할 food-data source 후보 |
+| 허서연 |   • project proposal 2차 작성 (~9/25 금 23:59)<br>• Product Requirement Document 문서 초안 작성 (~9/27 일 23:59)<br>• ~~PRD를 디자인, 개발에 더 잘 활용할 수 있도록 ver2. ver3. 문서 작성 (~9/30 수 23:59)~~<br>• Schedule sheet + iteration task breakdown 작성 (~ 9/27 일 23:59) |  |
 
 ### task 진행상황들
 
