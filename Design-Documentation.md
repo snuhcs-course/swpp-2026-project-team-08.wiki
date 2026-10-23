@@ -8,12 +8,31 @@
 | 0.0 | 2026-10-09 | Initial draft |
 | 0.1 | 2026-10-17 | Server info added |
 | 0.2 | 2026-10-23 | AI Design added (suggestion workflow) |
+| 0.3 | 2026-10-23 | Updated system architecture details; restored the original diagram and table |
 
 ## 2. System Design
 
 ### 2.1 System Architecture
 
-NurtureBites is a React Native mobile app for caregivers to record meals and review foods. The app sends authenticated requests to a FastAPI server through CloudFront. The server stores account, meal, review, and suggestion data in PostgreSQL. For food suggestions, the server runs a LangGraph workflow and calls a language model through OpenRouter.
+NurtureBites aims to help caregivers of autistic children record meals, understand eating patterns through photo analysis, and plan what foods to try next using personalized suggestions.
+
+```mermaid
+flowchart LR
+  Caregiver <--> RN["RN Mobile App"]
+  RN <--> FastAPI
+  FastAPI <--> DB
+  FastAPI <--> AI
+```
+
+| Component | Responsibility | Reason for selection |
+| --- | --- | --- |
+| RN Mobile App | Presents the app and handles caregiver input. | React Native supports Android and iOS from one codebase, allowing us to recruit testers using either platform and develop both apps more easily. |
+| FastAPI | Handles app requests and coordinates data and AI operations. | Its learning curve is relatively low for the team. |
+| DB | Stores application data. | Not yet decided. |
+| AI | Produces meal analysis and recommendation results. | Not yet decided. |
+
+<!-- AI-generated with GPT-6, 2026-10-23, reviewed by qdrptd -->
+The app sends authenticated requests to a FastAPI server through CloudFront. The server stores account, meal, review, and suggestion data in PostgreSQL. For food suggestions, the server runs a LangGraph workflow and calls a language model through OpenRouter.
 
 `Caregiver ↔ RN Mobile App ↔ CloudFront ↔ FastAPI (EC2) ↔ PostgreSQL`  
 `FastAPI ↔ LangGraph workflow ↔ OpenRouter`
