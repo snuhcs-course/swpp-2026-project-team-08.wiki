@@ -1405,3 +1405,146 @@ luna:
                 - AI가 성능이 안 괜찮다면 그 앱을 내면 안 됐어야 하는 것.
                 - 스코프를 잘 좁히는 게 중요.
 </details>
+
+<details>
+<summary><b>[10/23] iter 2 마무리 + iter 3 kickoff</b></summary>
+
+# [10/23] Iter 2 마감 / Iter 3 Kickoff
+
+Date: October 23, 2026
+
+### 진행상황
+
+#### 제출물
+
+- [x]  Req Spec
+- [x]  Design docs
+    - [x]  Client
+    - [x]  Server
+    - [x]  AI
+- [x]  Testing docs
+    - [x]  Responsibility & Schedule
+    - [x]  Client
+    - [x]  Server
+- [x]  Daily Standup Meeting Log
+- [x]  Working Demo
+    
+    Create a separate branch named `iteration-2-demo` and push your working demo code to this branch.Include a `README.md` file in the root of the branch containing:
+    
+    - **How to run your demo**
+        - Clear setup and execution instructions
+        - The development/execution environment you used
+    - **What your demo demonstrates**
+        - Features implemented
+        - Major progress made during Iteration 2
+    - **A short demo video**
+        - Show the key functionalities of your implementation.
+        - The video does not need to be polished or professionally edited. It just needs to clearly demonstrate that the key features are working.
+- [x]  **eTL Submission**
+    - **Requirements & Specifications (PDF)**
+        - Filename: `team{X}-iter2-reqspec.pdf`
+        - Example: `team7-iter2-reqspec.pdf`
+    - **Design Documents (PDF)**
+        - Filename: `team{X}-iter2-design.pdf`
+        - Example: `team7-iter2-design.pdf`
+    - **Testing Documentation (PDF)**
+        - Filename: `team{X}-iter2-testing.pdf`
+        - Example: `team7-iter2-testing.pdf`
+    - **Project Schedule (XLSX)**
+        - Filename: `team{X}-iter2-schedule.xlsx`
+        - Example: `team7-iter2-schedule.xlsx`
+    - **AI Collaboration Report (PDF)**
+        - Filename: `team{X}-iter2-AI-collaboration-report.pdf`
+        - Example: `team7-iter2-AI-collaboration-report.pdf`
+
+### 논의사항
+
+- AI Module Testing
+- Test Responsibility / Schedule
+    - For each component (or architectural layer), name the team member responsible for writing and maintaining its tests.
+    - State your policy for new code (e.g., the author of a feature writes its tests and submits them in the same PR).
+- Iteration 2 목표 달성 여부 및 회고
+    - [ ]  구체화된 기획 / 디자인
+    - [ ]  end-to-end working prototype
+- Iteration 2 남은 Task들
+    - [ ]  Ingredient DB 구축 - @정해찬 / 학생 / 컴퓨터공학부
+    - [ ]  AI suggestion 구현 마무리 - @김재민
+    
+    → Iteration 3으로 넘기기
+    
+- 주석을 AI가 매 커밋마다 새로 달고 있어서 좀 통일하면 좋겠다~
+
+### Iter 3 TO-DO
+<aside>
+⭐
+
+**iteration 3 기간 (Testing, Evaluation) : 10/24~11/6**
+
+- **11/1** 핵심 기능 포함 APK ****
+    - **→ 11/2 Heuristic Evaluation**
+- **11/13** 약속한 전체 기능 포함 APK ****
+    - **→ 11/16·11/18 UAT**
+
+**Iter 4 :** 11/7 ~ 11/20
+
+</aside>
+
+#### Timeline
+
+> 
+> 
+> - Sprint 1 — 10/24 ~ 10/28
+> - Sprint 2 — 10/29 ~ 11/4
+> - Buffer (Spurt) — 11/5 ~ 11/6
+
+<aside>
+⭐
+
+**주요 회의 일정 - @김재민** 
+
+- 10/26 (월) 강의 끝나고 바로 대면 - 테스팅 + 코드 리뷰 분담
+- 10/28 (수) 오후 5시~7시 대면
+- 10/31 (토) 비대면 점검
+    - 29~30 도연 안된다고 함
+- 11/2 (월) 오후 5시~7시 대면
+- 11/4 (수) 오후 5시 대면
+- 11/5 (목)  대면 모각작 + wrap-up
+    - 금요일에 제가 안되어서..
+</aside>
+
+#### Iter 3 Goal & Tasks
+
+**Iteration 3의 목표 및 Task들**
+
+- 핵심 기능 갖춘 APK 완성 — 핵심 사용자 흐름이 end-to-end로 동작
+    - [ ]  현재 확인된 Critical 버그들 고치기
+    - [ ]  기획 및 디자인 추가 수정사항 반영
+    - [ ]  클라이언트 CD
+    - [ ]  Personal Recommendation 개발 마무리
+    - [ ]  식재료 DB 개발 마무리
+    - [ ]  데이터 활용 방침 및 약관 마련
+    - [ ]  Demo 배포 시작 - Google play store, App store
+- 평가 체계 마련
+    - [ ]  Personal Recommendation 평가 체계 마련
+        - 추천의 유용성, 기록과의 정합성, restriction 준수 등을 어떻게 평가할지?
+    - [ ]  Requirement specification에 있는 user scenario 바탕으로 demo QA checklist 마련
+- 사용자 feedback 수집 및 반영
+    - [ ]  실사용자 추가 모집 노력 — tiktok에 추가 사용자 모집하기
+    - [ ]  현재 모집된 사용자 다시 연락
+        - [ ]  이 유저 통해서 추가 테스터 모집 불가할까?
+    - [ ]  테스터 모집 시 실제 테스터에게 무엇을 요청할 것인지, 앱을 어떻게 전달할지 등 checklist 및 guideline 마련
+- 테스팅 / 코드 리뷰 체계 수립
+    - [ ]  각자 테스팅 담당 업무 분담, 수행
+    - [ ]  10/26 월 회의에서 코드리뷰 체계 관련 논의
+        - [ ]  코드 리뷰에서 중점적으로 확인할 항목 및 역할을 iter 3때 정하기
+        - [ ]  Test case의 적절성을 사람이 검토 (from TA feedback) 하는 것?
+
+**Iteration 4로 넘길 Task들**
+
+- [ ]  한국어 번역 UX 점검 — 토스 ux 라이팅 참고
+- [ ]  UI/UX 검토 및 최적화
+- [ ]  Personal Recommendation 평가 수행
+- [ ]  Iter 3 Demo QA checklist 수행 후 수정, 재검토
+- [ ]  실제 사용자 feedback 수집 및 반영
+
+</details>
