@@ -50,7 +50,7 @@ As meal records accumulate, the app learns the child’s food preferences, senso
 ## Implementation Plan
 
 - **Client Application:** Kotlin, Android
-- **Server:** Django-based backend
+- **Server:** FastAPI-based backend
 - **AI Components:**
     - A pretrained multimodal/vision-language model for:
         - menu and ingredient recognition from meal photos
