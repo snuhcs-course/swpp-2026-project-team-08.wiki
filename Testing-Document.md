@@ -2,11 +2,9 @@
 
 # Testing Documentation
 
-Client and server testing plan and results. Responsibilities and schedule below are provisional.
-
 ## Test Responsibility & Schedule
 
-Assignments and execution policies are provisional. Each feature owner covers **Client, Server and database testing**, extending relevant Unit and Integration tests. One Integration test may verify several connected layers; duplicate tests for each layer are not required.
+Each feature owner covers **Client, Server and database testing**, extending relevant Unit and Integration tests. One Integration test may verify several connected layers; duplicate tests for each layer are not required.
 
 ### Feature Responsibilities
 
@@ -207,7 +205,7 @@ uv run ruff check .
 
 The report script runs Unit, Integration and combined tests independently and produces file-level and Layer reports. All 172 tests also passed without coverage, and Ruff passed.
 
-**Date:** October 23, 2026. **Version:** `e4ffc9fcfd8833ffadc3b6f1e000fdee2a80e201` (includes the coverage configuration and report script).
+**Date:** October 23, 2026. **Version:** `e4ffc9fcfd8833ffadc3b6f1e000fdee2a80e201`
 
 | Run | Passed / total | Failed / skipped | Lines | Branches |
 | --- | ---: | --- | ---: | ---: |
