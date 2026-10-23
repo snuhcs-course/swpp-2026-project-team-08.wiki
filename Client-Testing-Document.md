@@ -1,3 +1,5 @@
+> The updated Client and Server testing document is available in [Testing Document](Testing-Document).
+
 <!-- AI-generated with GPT-6, 2026-10-23, reviewed by Haechan Jung -->
 
 # Client Testing Document

@@ -8,7 +8,7 @@
 
 ### Design Documentations
 - [Design Documentation](Design-Documentation)
-- [Client Testing Document](Client-Testing-Document)
+- [Testing Document](Testing-Document)
 
 ### AI Collaboration
 
