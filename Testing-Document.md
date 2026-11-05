@@ -360,26 +360,26 @@ For each supported case, review the target, proposed action, explanation and opt
 
 The following five key stories group the existing detailed requirements into complete user goals for UAT. Existing `I2-US`, `I2-AC`, `I2-NFR` and `I2-UI` IDs retain their iteration of origin for traceability. The 23 detailed stories in Sections 5.2–5.8 of the [Requirement Specification](Requirement-Specification) remain implementation commitments. Detailed requirements outside the fixed UAT scope may be added, deleted or modified in later revisions.
 
-**Freeze rule:** Finalize these five story statements and their 15 acceptance criteria in Iteration 3. They **must not be modified after Iteration 3**. Subsequent defect reports, implementation fixes and execution evidence must retain these IDs and expected conditions. Missing functionality is recorded as a failure or blocker, without removing a story or weakening its criteria.
+**Freeze rule:** Finalize these five story statements and their 13 acceptance criteria in Iteration 3. They **must not be modified after Iteration 3**. Subsequent defect reports, implementation fixes and execution evidence must retain these IDs and expected conditions. Missing functionality is recorded as a failure or blocker, without removing a story or weakening its criteria.
 
 | Key story | User goal | Supporting detailed requirements |
 | --- | --- | --- |
 | UAT-US-01 | Complete account and child profile setup | I2-US-01–04 |
 | UAT-US-02 | Record a meal and its after-meal responses | I2-US-05–08, 10–14 |
 | UAT-US-03 | Receive and save a relevant meal suggestion | I2-US-15–17 |
-| UAT-US-04 | Use a saved suggestion and record an actual try | I2-US-09, 18–19 |
-| UAT-US-05 | Find and revisit meal records | I2-US-20 and the inspection/continuation behavior of I2-US-21; deletion is outside this key story |
+| UAT-US-04 | Use a saved suggestion and record an actual try | I2-US-18–19 |
+| UAT-US-05 | Browse meal logs by calendar and open their details | I2-US-20 and the inspection behavior of I2-US-21; deletion is outside this key story |
 
 **Preparation and execution**
 
 - The coordinator supplies a test build, test environment and disposable accounts containing fictional data. Record the build/commit, device/OS, app language, tester and execution time. Use a fresh account for setup and a separate prepared account for history so its expected results remain exact.
-- Let **D0** be the test day, **D−1** the previous day, and **P** the last day of the previous month. Record the resolved dates before testing. Prepare labeled before/after photos for the history fixture; no photo analysis is required.
+- Let **D0** be the test day, **D−1** the previous day, **P** the last day of the previous month, and **Y** December 31 of the previous year. Record the resolved dates before testing. Prepare two visually distinct before/after images in a supported format and record their filenames and expected appearance. Provide a second clean test client signed into the same account for verifying photo retention without relying on the selecting device's local files; no photo analysis is required.
 - For setup, use caregiver name **UAT Caregiver**, a unique test email, child nickname **Mina**, a displayed age band, **Milk / Dairy** allergy, an explicit answer to additional required restrictions, and **Rice** as a Safe Food. Record the exact remaining answers. Supply a profile/meal fact sheet and ingredient/seasoning restriction checklist for suggestion evaluation.
-- For suggestions, prepare a reviewed meal containing **steamed potato — Tasted**, with a reported dry/crumbly texture difficulty, and prior **smooth pumpkin soup — Eaten**. Its recorded recipe must satisfy the test profile's restrictions. Use independent copies for normal generation, an immediate generation error and a request held without a response for at least 60 seconds. Keep one meal first saved before suggestion creation for the trial-eligibility check, and a second fresh saved suggestion for the tracked-ingredient trial run.
-- The coordinator prepares controllable failures for a review save rejected before committing, a generation error and a held generation response. The tester triggers each operation through the normal app UI. If the required environment or control is unavailable, record the case as Blocked; do not infer a pass from the normal path.
-- Capture actual results and screenshots/video for each `UAT-AC` ID. A story passes only when all three criteria, including each specified failure branch, pass. Record failures and blockers with reproduction steps and linked defects. For suggestions, retain the generated text and the reviewer's evidence for relevance, supported facts and every applicable restriction; reference examples guide judgment without requiring identical generated wording.
+- For suggestions, prepare a reviewed meal containing **steamed potato — Tasted**, with a reported dry/crumbly texture difficulty, and prior **smooth pumpkin soup — Eaten**. Its recorded recipe must satisfy the test profile's restrictions. Use independent copies for normal generation, an immediate generation error and a request held without a response for at least 60 seconds. For UAT-US-04, keep the saved suggestion S from UAT-US-03 and a second saved suggestion S2 in the same account, initially with no trials. Capture the full details of both. Prepare two distinct meals T1 and T2, dated D−1 and D0, each containing Potato soup with recorded outcomes Tasted and Eaten respectively. First save both meals after S's creation so they are available for recording its use.
+- The coordinator prepares controllable failures for a generation error and a held generation response. The tester triggers each operation through the normal app UI. If the required environment or control is unavailable, record the case as Blocked; do not infer a pass from the normal path.
+- Capture actual results and screenshots/video for each `UAT-AC` ID. A story passes only when all of its criteria, including each specified failure branch, pass. Record failures and blockers with reproduction steps and linked defects. For suggestions, retain the generated text and the reviewer's evidence for relevance, supported facts and every applicable restriction; reference examples guide judgment without requiring identical generated wording.
 
-For UAT-US-05, prepare **only these five saved meals** in the history account:
+For UAT-US-05, prepare **only these six saved meals** in the history account. Record the exact dates with meal logs in each displayed month/year for comparison with calendar markers:
 
 | Record | Meal date / type | Food and ingredients | Review state and inspection data |
 | --- | --- | --- | --- |
@@ -388,6 +388,7 @@ For UAT-US-05, prepare **only these five saved meals** in the history account:
 | H3 | D0 / Breakfast | Rice; Rice | Awaiting Review; no photo. |
 | H4 | D−1 / Lunch | Carrot stew; Carrot | Awaiting Review; no photo. |
 | H5 | P / Dinner | Potato soup; Potato | Reviewed; record its saved observations on the fixture sheet. |
+| H6 | Y / Breakfast | Oatmeal; Oats | Reviewed: food Tasted; no photo. |
 
 #### UAT-US-01 — Complete account and child profile setup
 
@@ -411,15 +412,13 @@ For UAT-US-05, prepare **only these five saved meals** in the history account:
 
 **Acceptance criteria**
 
-- **UAT-AC-02.1 — Given** I enter meal details and at least one valid food, **when** I save a check-in without a photo, **then** the meal is saved and becomes available for after-meal review.
-- **UAT-AC-02.2 — Given** I review that meal, **when** I record food outcomes and separately track an ingredient, **then** the food and ingredient responses remain independent; continuing is blocked while any required outcome is unanswered.
-- **UAT-AC-02.3 — Given** I have entered outcomes and optional difficulty reasons, **when** review saving succeeds, **then** the existing meal becomes Reviewed with those observations; if saving fails, the draft remains available for retry without creating another meal.
+- **UAT-AC-02.1 — Given** I am recording or reviewing a meal and want to attach a photo, **when** I select a supported image and save the meal or review, **then** the photo is uploaded and retained with that meal for later viewing.
+- **UAT-AC-02.2 — Given** the meal's foods are available for after-meal review, **when** I record each food's outcome and optionally add one or more difficulty reasons for any food, **then** the outcomes and all added reasons are saved with their respective foods in the same meal.
 
 **Test procedure**
 
-1. **UAT-AC-02.1:** In the setup account, note the existing meal count. Start a D0 Lunch at Home, skip the photo, and add **Rice** and **Vegetable stir-fry** with Carrot and Peas as ingredients. Save the check-in and open the saved meal. **Pass evidence:** one new meal exists with those details and no photo, and it is available for after-meal review. Record its identity/date/type for the remaining steps.
-2. **UAT-AC-02.2:** Open that meal's review and leave a required food outcome unanswered; attempt to continue. Then set Rice to Eaten and Vegetable stir-fry to Eaten, separately track Carrot, and leave its required outcome unanswered before trying again. Finally set Carrot to Tasted. **Pass evidence:** both incomplete attempts are blocked; after completion, stir-fry remains Eaten while Carrot is Tasted, and changing the ingredient's response does not overwrite the food response.
-3. **UAT-AC-02.3:** Add an optional supported difficulty reason to the tracked Carrot and record its selected label. Have the coordinator reject the next review save before it commits, then press Save. Check the error, retained draft and unchanged meal count. Remove the fault and retry; reopen the meal. **Pass evidence:** the failed attempt retains outcomes/reason for retry; success marks the original meal Reviewed with the same observations, and the meal count remains exactly one above the starting count.
+1. **UAT-AC-02.1:** Create a D0 Lunch at Home containing Rice and Vegetable stir-fry. Select the prepared before-meal image and save the check-in; record this meal as **M-P**. Reopen M-P on the clean test client and compare its photo with the prepared image. On the original client, open M-P's after-meal review, select the distinct after-meal image, enter valid food outcomes and save. Reopen M-P again on the clean client. **Pass evidence:** the image upload/save succeeds, and the correct before and after photos remain viewable with M-P after reopening, without access to the selecting device's local files. Retain the upload/save confirmation and later-view screenshots for both attachments.
+2. **UAT-AC-02.2:** Use a second saved meal, **M-R**, containing Rice, Vegetable stir-fry and Steamed potato. Open its after-meal review. Set Rice to Eaten and add one supported difficulty reason; set Vegetable stir-fry to Tasted and add two distinct supported reasons; set Steamed potato to Untouched and omit reasons. Record the exact selected labels, save, then leave and reopen M-R's details. **Pass evidence:** all three food outcomes and every added reason match the recorded inputs under their respective foods in M-R; the food with no optional reasons remains saved without invented reasons. The observations belong to the same meal that was reviewed.
 
 #### UAT-US-03 — Receive and save a relevant meal suggestion
 
@@ -443,31 +442,29 @@ For UAT-US-05, prepare **only these five saved meals** in the history account:
 
 **Acceptance criteria**
 
-- **UAT-AC-04.1 — Given** I have a saved suggestion, **when** I reopen it and attach it to a food in a new meal, **then** its explanation remains available and the attachment represents planned use until I separately confirm actual use.
-- **UAT-AC-04.2 — Given** an eligible meal first saved after suggestion creation and one target food or tracked ingredient are selected, **when** actual-use confirmation succeeds, **then** a dated trial links that suggestion, meal, and target without changing the recorded food outcome.
-- **UAT-AC-04.3 — Given** a trial has been saved, **when** I skip optional helpfulness feedback, **then** the trial remains recorded, Tried is shown, and selecting its trial-date link opens the corresponding meal.
+- **UAT-AC-04.1 — Given** I have saved multiple suggestions, **when** I return to Saved Suggestions later, **then** the saved suggestions appear together in a list and I can open each one to review its full details.
+- **UAT-AC-04.2 — Given** I have used a saved suggestion in a meal, **when** I explicitly record its use and later reopen that suggestion, **then** the use is saved against the relevant meal and food, and all recorded tries for that suggestion are shown together with their meal dates and links to the corresponding meal records.
 
 **Test procedure**
 
-1. **UAT-AC-04.1:** Reopen S and verify its explanation. Start a new meal, add **Potato soup** with Potato as an ingredient, attach S to that food through the saved-suggestion linking flow, and save the meal. Review it as food Tasted and separately tracked Potato Untouched; save without confirming actual use. **Pass evidence:** S's explanation remains available, the attachment is planned/pending, and neither meal saving nor review saving alone marks S Tried. Record this meal as **T** and its first-save time, which must be after S's creation.
-2. **UAT-AC-04.2:** Open S's Record a Try flow. Check that T is eligible and the prepared meal first saved before S is ineligible; use first-save time rather than meal date or later edit time. Select T and exactly one target food, then confirm actual use. Observe successful trial saving before optional helpfulness opens, and continue directly to step 3 for the saved-record inspection. **Pass evidence:** the dated trial identifies S, T and the selected target, while Potato soup remains Tasted.
-3. **UAT-AC-04.3:** Leave helpfulness unanswered and choose Skip for now. Reopen Saved Suggestions and S, then select the trial-date link. **Pass evidence:** the trial persists, S shows Tried despite skipped feedback, and the link opens T with food Tasted and tracked Potato Untouched unchanged. Repeat steps 1–3 with the second fresh saved suggestion, a new meal first saved after its creation, and Potato as the single tracked-ingredient trial target. Both target branches must preserve the recorded outcomes; separate pairs avoid relying on unspecified duplicate-trial rules.
+1. **UAT-AC-04.1:** Confirm that S and S2 are saved in the same account and capture their full details. Leave Saved Suggestions, close/reopen the app and return to the list. Open S and S2 individually and compare each with its captured content, scrolling through long details when needed. **Pass evidence:** both saved suggestions appear together in the list, and each opens its own full target, suggestion, explanation and any supplied serving tip rather than only a shortened list preview.
+2. **UAT-AC-04.2:** Using the fictional scenario that S was used for T1, open S's Record a Try flow, select T1 and its Potato soup food, and explicitly confirm use. Complete or skip any optional helpfulness screen to return to Saved Suggestions. Record a second use of the same S against T2 and its Potato soup food through the Add a Try flow. Leave the screen, reopen S and inspect all its recorded tries; open each meal-date link in turn. **Pass evidence:** both recorded tries appear together under S with T1's D−1 date and T2's D0 date. Each entry links to the matching meal and the relevant food, and each link opens its own corresponding meal record. Both uses remain recorded after reopening; saving S alone in UAT-US-03 did not create either try.
 
 #### UAT-US-05 — Find and revisit meal records
 
-**Story:** As a caregiver, I want to browse meal records by date and search their foods or ingredients, so that I can recall earlier responses and continue unfinished records.
+**Story:** As a caregiver, I want to browse meal logs using a calendar and open their details, so that I can review what was recorded on each day.
 
 **Acceptance criteria**
 
-- **UAT-AC-05.1 — Given** saved meals exist across multiple dates, **when** I select a calendar date, **then** its meals are shown; clearing the selection restores all-date scope regardless of the displayed calendar month.
-- **UAT-AC-05.2 — Given** a date, search query, and review filter are applied, **when** results are loaded, **then** only meals satisfying all active conditions appear; no matching results preserves those conditions.
-- **UAT-AC-05.3 — Given** I open a matching meal, **when** its details are displayed, **then** its saved food and ingredient responses, reasons, and available photos are shown, and an awaiting-review meal offers continuation of that same meal's review.
+- **UAT-AC-05.1 — Given** I open Meal History, **when** I navigate between months and years using the calendar controls, **then** the calendar displays the selected month and indicates dates with saved meal logs.
+- **UAT-AC-05.2 — Given** meal logs have been saved for a date, **when** I select that date on the calendar, **then** I can view the meal logs recorded for that date.
+- **UAT-AC-05.3 — Given** a date's meal logs are displayed, **when** I select a meal log, **then** I can view that meal's saved photos when available, foods, recorded ingredients, and recorded responses.
 
 **Test procedure**
 
-1. **UAT-AC-05.1:** Sign in to the dedicated H1–H5 history account. Clear search/review filters and select D0. Verify exactly H1, H2 and H3. Clear the selected date, then navigate the displayed calendar to the previous month without selecting another day. **Pass evidence:** clearing restores all five records, and changing the visible month leaves all-date scope intact, including records outside that month.
-2. **UAT-AC-05.2:** Select D0, search **Carrot**, and enable the awaiting-review/unreviewed-only filter. **Pass evidence:** exactly H2 appears; H1 fails the review filter, H3 fails the query, and H4 fails the date. Replace the query with **Vegetable** to check the food-name match for H2, then **zz-no-match**. Verify zero results with D0, the actual query and the review filter retained; restoring Carrot returns H2.
-3. **UAT-AC-05.3:** Open H2 from the matching results. Check its saved food/ingredient details, available before photo and Awaiting Review status, then choose Continue Review. Return to history, disable the review filter and open H1; compare its food Tasted, tracked Carrot Untouched, selected reason and both photos with the fixture sheet. **Pass evidence:** details match each saved record, and continuation opens H2's existing review rather than a new meal or a different record.
+1. **UAT-AC-05.1:** Sign in to the dedicated H1–H6 history account and open Meal History with search/review filters cleared. Use the calendar's month controls to view the month containing P, then its year/month controls to view December of the previous year containing Y, and return to D0's month. **Pass evidence:** the month/year heading and calendar grid match each selected month/year, and dates with saved logs are indicated consistently with the fixture sheet, including D0, P and Y when their months are displayed.
+2. **UAT-AC-05.2:** With D0's month displayed, select D0 and inspect its meal logs. **Pass evidence:** H1, H2 and H3 are available for that date, with their correct meal types and food summaries; records belonging to other dates are excluded from the selected date's results.
+3. **UAT-AC-05.3:** Open H1 from D0's logs and compare its before/after photos, Carrot soup, Carrot/Potato ingredients and saved food/ingredient responses with the fixture sheet. Return to D0's list and open H2; verify Vegetable medley, Carrot/Peas, its available before photo and its recorded/unanswered response state. **Pass evidence:** each selected log opens the correct meal's details, available photos match that meal, and foods, recorded ingredients and responses match the saved fixture without borrowing data from another log.
 
 ### Results (Iteration 4)
 
