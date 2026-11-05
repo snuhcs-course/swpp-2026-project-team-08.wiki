@@ -2,275 +2,167 @@
 
 # Testing Documentation
 
-## Test Responsibility & Schedule
+## 1. Test Responsibility & Schedule
 
-Each feature owner covers **Client, Server and database testing**, extending relevant Unit and Integration tests. One Integration test may verify several connected layers; duplicate tests for each layer are not required.
+| Proposed owner | Feature — Client, Server and database tests |
+| --- | --- |
+| Haechan Jung | Account and onboarding |
+| Doyeon Kim | Meal entry and editing |
+| Seoyeon Heo | Meal review and history |
+| Jaemin Kim | Recommendation generation and saving, including AI Workflow |
 
-### Feature Responsibilities
+- Feature authors submit tests with the implementation; feature owners maintain them and review gaps.
+- Before merge, affected tests and the changed project's full suite and lint must pass, plus Client typecheck or Server format checks. Another team member approves the PR.
+- PR CI runs for the affected `client/**` or `server/**` paths and corresponding workflow files. Coverage is recorded each iteration; numeric targets are not enforced by CI. No standalone push or nightly runs are configured.
 
-| Proposed owner | Feature | Client | Server | Database | AI Workflow |
-| --- | --- | --- | --- | --- | --- |
-| Haechan Jung | Account and onboarding | Inputs, sessions, save/retry | Authentication, validation, access control | Profiles/consents, duplicate accounts, rollback | — |
-| Doyeon Kim | Meal entry and editing | Food/ingredient edits, save results | Meal APIs, ingredient resolution, ownership | Meal relationships, updates, atomic writes | — |
-| Seoyeon Heo | Meal review and history | Review inputs, history/detail display | Review/query APIs, validation, ownership | Review persistence, retrieval, failed-update recovery | — |
-| Jaemin Kim | Recommendation generation and saving | Generation states, bookmarks, cache updates | Generation/save APIs, validation, ownership | Validated suggestions, bookmarks, meal links | Profile/restrictions, tools, output validation, retries, no invalid writes |
+Schedule: Iteration 2 establishes the baseline; Iteration 3 adds AI evaluation and the acceptance plan; Iteration 4 records acceptance results; Iteration 5 runs Alpha before Beta. Unit/Integration results accumulate throughout.
 
-AI Workflow tests use controlled fake LLM responses with the real graph, validation and retry logic. The October 23 baseline includes tool-call checks; the November 2–4 workflow changes use a prompt-supplied catalog without tool calls. Actual recommendation quality is evaluated separately.
+## 2. Unit & Integration Testing
 
-### New Code Policy
+### 2.1 Plan
 
-- **The author of new or changed code writes its tests and submits them in the same PR as the implementation. Final testing responsibility remains with the feature owner assigned in the table above.** The assigned owner reviews test completeness, follows up on gaps and failures, and confirms the feature has been adequately tested, regardless of who wrote the code or tests.
-- Add or update Unit tests and relevant Client/Server/database Integration tests for new or changed behavior. Changes to recommendation generation also require checking AI Workflow tests.
-- Where practical, bug fixes include a regression test that fails before the fix and passes afterward.
-- PR descriptions record commands, pass/fail results, omitted checks and reasons. Reviewers check for missing requirements, error handling, access control and persistence assertions.
+#### 2.1.1 Coverage goals — updated layers
 
-### When Tests Run
+**November 6 revision:** Client Rules and Utilities have separate targets. Server targets follow the seven layers in the current report. The table below replaces the earlier grouping for future evaluations.
 
-CI runs according to the changed paths. A single PR can include both Client and Server changes; in that case, both workflows run.
+| Component | Layer | Line target |
+| --- | --- | ---: |
+| Client | UI and routes | 70% |
+| Client | Hooks and Providers | 80% |
+| Client | Data | 80% |
+| Client | Rules | 95% |
+| Client | Utilities | 95% |
+| Server | HTTP API | 80% |
+| Server | Schemas and serialization | 95% |
+| Server | Services and rules | 80% |
+| Server | Recommendation workflow | 70% |
+| Server | Database and persistence | 80% |
+| Server | Core and security | 95% |
+| Server | Others | 80% |
 
-| When | Required checks | Execution |
+Deterministic rules, schemas and security use 95%; integration-heavy layers use 80%; UI and AI workflow use 70% alongside device and quality evaluations. Targets apply to combined Unit/Integration line coverage. Branch coverage is reported without a numeric target.
+
+<details>
+<summary>Previous goals and measurement scope (Iteration 2)</summary>
+
+The original goals were set after the October 23 measurements and are retained below.
+
+| Component | Original layer | Line target | Rationale |
+| --- | --- | ---: | --- |
+| Client | Rules and utilities | 95% | Input validation, boundaries and decision branches |
+| Client | Data: API, DTO, network, storage and Query | 80% | Request/response contracts and failure handling |
+| Client | Feature Hooks and Providers | 80% | State transitions, cache updates and recovery |
+| Client | UI components, screens and routes | 70% | Observable display, callbacks and screen behavior |
+| Server | Validation and utilities | 95% | DTO validation, valid input ranges and invalid-input handling |
+| Server | API and authentication | 80% | Request/response contracts, authentication and access control |
+| Server | Services and database | 80% | Persistence, ownership, rollback and failure recovery |
+| Server | Recommendation workflow | 70% | Tool calls, generated-result validation, retries and retry exhaustion |
+
+| Component | Original Iteration 2 scope | Current main scope |
 | --- | --- | --- |
-| After a developer or agent changes code, before declaring completion | Run affected tests first, followed by the changed project's full Unit/Integration suite and lint; also typecheck Client changes | Local execution with results reported |
-| When a PR opens or receives new commits affecting `client/**` or the Client CI file | Client Unit/Integration tests, lint and typecheck | Client CI |
-| When a PR opens or receives new commits affecting `server/**` or the Server CI file | Server Unit/Integration tests, lint and format checks, including AI Workflow tests | Server CI |
+| Client | All 199 runtime TS/TSX files, including unimported files; `.d.ts` and 13 type-only modules excluded | `src/**/*.ts` and `src/**/*.tsx`, including unimported files; excludes `.d.ts`, `types/`, `types.ts(x)`, `*Types.ts(x)`, and `src/util/{colors,fonts,strings}.ts` |
+| Server | All 64 Python files under `app/`, including unimported files; no executable application lines excluded | All `app/**/*.py`, including unimported files, except `app/features/onboarding/consent_version.py` and `app/features/meals/input_dto.py`; no extra line-exclusion patterns |
 
-The Client workflow is available in the linked branch version and runs when included in a matching PR. All applicable checks must pass. Standalone push and nightly test runs are not configured.
+</details>
 
-**Execution history, October 24–November 5, 2026:**
+#### 2.1.2 Frameworks and scope
 
-Seoyeon's [October 27 change](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/f37bd48) added a live client/API runner and photo/review persistence assertions. Her [October 30 change](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/ce19c58) made `npm test` include root-level, Unit and Integration test files, expanded the API runner's discovery, and added its CI job. The live scenario checked photo/review reload, rejection without saving a review, and access by another account.
-
-By November 5, the live photo scenario, dedicated runner and API CI job had been removed in [PR #26](https://github.com/snuhcs-course/swpp-2026-project-team-08/pull/26). That PR's underlying testing-guide/coverage commits, and the additional mobile regressions in [PR #28](https://github.com/snuhcs-course/swpp-2026-project-team-08/pull/28), were authored by Haechan Jung; Seoyeon merged those PRs. Their underlying changes are listed separately from Seoyeon's contributions under Scope & Exclusions.
-
-### Iteration Schedule
-
-| Stage | Proposed work | Expected evidence |
+| Component | Tools and isolation | Tests |
 | --- | --- | --- |
-| Iteration 3 | Review assigned features, strengthen boundary/error cases, collect coverage and draft acceptance/AI evaluation cases | Updated tests, baseline reports, known gaps and test plans |
-| Iteration 4 | Execute acceptance scenarios for implemented flows, fix failures and rerun affected tests | Acceptance results and regression evidence |
-| Iteration 5 | Conduct Alpha/Beta sessions for the available release, collect feedback, retest fixes and rerun full suites | Participant feedback, verified fixes and final results |
+| Client | Node `node:test` / `assert`, React, TanStack Query, jsdom; HTTP/device mocks and memory storage; c8 12.0.0 | Unit: rules, API/storage and component behavior. Integration: account, onboarding, meal and recommendation flows with real Providers/Query. |
+| Server | pytest 9.1.1, pytest-asyncio 1.4.0, HTTPX/FastAPI, isolated SQLite, `monkeypatch` and fake LLM; coverage.py 7.17.0 | Unit: validation, security and rules. Integration: API/service/database, ownership, rollback, migrations and recommendation workflows. |
 
-### References: Agent Verification Requirements
+Tests cover normal, invalid and boundary inputs, failures and recovery. Fixtures reset state and mocks. No live server, production database or real LLM is required. Native-device behavior, PostgreSQL compatibility, load testing and AI quality require separate checks.
 
-- [Server AGENTS.md](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/98a24c7c9cb04a5feaa850867ce0ecd5585f45b4/server/AGENTS.md), completion rules: agents must run `uv run pytest` and `uv run ruff check .` before finishing and report failures or checks they could not execute.
-- [Client AGENTS.md](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/98a24c7c9cb04a5feaa850867ce0ecd5585f45b4/client/AGENTS.md), Commands: “Run lint and typecheck before declaring any task done.” This file itself does not explicitly require the test suite.
-- [Client testing criteria](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/98a24c7c9cb04a5feaa850867ce0ecd5585f45b4/client/tests/test.md), new-test step 6: run the affected file first, followed by the full suite, lint and typechecking.
-- [Server testing criteria](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/98a24c7c9cb04a5feaa850867ce0ecd5585f45b4/server/tests/test.md), new-test step 6: run the affected file first, followed by the full suite and lint.
-- [Client CI](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/98a24c7c9cb04a5feaa850867ce0ecd5585f45b4/.github/workflows/client-ci.yml): Client PR triggers and test/lint/typecheck jobs.
-- [Server CI](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/98a24c7c9cb04a5feaa850867ce0ecd5585f45b4/.github/workflows/server-ci.yml): Server PR triggers and lint/format/test checks.
-- [Git Workflow](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/98a24c7c9cb04a5feaa850867ce0ecd5585f45b4/GIT_WORKFLOW.md), Review / merge rule: approval from another team member, passing required CI and renewed approval after behavior changes.
+Coverage includes unimported application files. Dependencies, tests/examples and generated files are excluded; Server scripts/migrations are outside `app/`. Additional file exclusions:
 
-## Unit & Integration Testing
+- **Client:** declarations and type-file patterns, plus `src/util/{colors,fonts,strings}.ts`; see [`.c8rc.json`](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685ba6f1d876fe7534f1c6d5deef71f25da0d/client/.c8rc.json). Entire excluded files, including any executable code, are omitted.
+- **Server:** `app/features/onboarding/consent_version.py` and `app/features/meals/input_dto.py`; see [`pyproject.toml`](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685ba6f1d876fe7534f1c6d5deef71f25da0d/server/pyproject.toml). No additional executable-line exclusions.
 
-### Plan
+Authoring details: [Client guide](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685ba6f1d876fe7534f1c6d5deef71f25da0d/client/tests/docs/test.md) · [Server guide](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685ba6f1d876fe7534f1c6d5deef71f25da0d/server/tests/docs/test.md).
 
-#### Frameworks
+#### 2.1.3 Reproduction
 
-##### Client
+Use the result's commit and lockfiles. Environment: macOS, Node 26.0.0 / npm 12.0.2, Python 3.12.3. No local `.env` or production credentials; API URLs unset and Server `ENVIRONMENT=local`.
 
-- **Test runner and assertions:** Node.js `node:test` and `node:assert/strict`.
-- **React integration:** real React/React DOM and TanStack Query in jsdom.
-- **Mocks:** `t.mock.method`, shared module mocks and in-memory native storage.
-- **Coverage:** c8 12.0.0 with inline TypeScript source maps.
-
-##### Server
-
-- **Test runner and assertions:** pytest 9.1.1 and Python assertions; pytest-asyncio 1.4.0 for async tests.
-- **API integration:** real FastAPI and SQLAlchemy services through HTTPX `ASGITransport`, with in-memory SQLite.
-- **Mocks:** pytest `monkeypatch` and `ScriptedChatModel` for external LLM responses.
-- **Coverage:** coverage.py 7.17.0 with line and branch measurement.
-
-#### Coverage goals
-
-##### Client
-
-The line-coverage targets below apply to subsequent evaluations. They were set after the initial measurement, so the current results are reported as a baseline. Branch coverage is also reported to identify missing decisions.
-
-Measure all 199 runtime TS/TSX source files, including unimported files at 0%. Exclude dependencies, tests and files that contain only type definitions with no executable code (`.d.ts` and the 13 modules listed in `.c8rc.json`). Revisit exclusions if those modules gain executable code.
-
-| Layer | Line coverage target | Priority |
-| --- | --- | --- |
-| Rules and utilities | 95% | Input validation, boundaries and decision branches |
-| Data: API, DTO, network, storage and Query | 80% | Request/response contracts and failure handling |
-| Feature Hooks and Providers | 80% | State transitions, cache updates and recovery |
-| UI components, screens and routes | 70% | Observable display, callbacks and screen behavior |
-
-Evaluate combined Unit/Integration coverage against each threshold.
-
-##### Server
-
-The line-coverage targets below apply to subsequent evaluations. The current results form the initial baseline; branch coverage is also reported to identify missing decisions.
-
-Measure all 64 Python source files under `server/app/`, including unimported modules. Exclude dependencies, tests, scripts, migrations and generated reports. No executable application lines are excluded; migration behavior is tested separately.
-
-| Layer | Line coverage target | Priority |
-| --- | --- | --- |
-| Validation and utilities | 95% | DTO validation, valid input ranges and invalid-input handling |
-| API and authentication | 80% | Request/response contracts, authentication and access control |
-| Services and database | 80% | Persistence, ownership, rollback and failure recovery |
-| Recommendation workflow | 70% | Tool calls, generated-result validation, retries and retry exhaustion |
-
-Evaluate combined Unit/Integration coverage against each Layer target. Each file belongs to one Layer: services/queries/models/database first, then generator/workflow, then routers/API/authentication, with remaining files under validation/utilities. DTOs defined inside a router count under API. Detailed mappings are recorded in `scripts/coverage_report.py`.
-
-#### Scope & Exclusions
-
-The inventories below cover test changes from October 24 through November 5, 2026 (Asia/Seoul). Seoyeon Heo's entries trace her non-merge commits. Additional entries use the dated `AI-generated`, `reviewed by` and `Changed` comments in snapshot [`4dc685b`](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/4dc685b), checked against the assertions. A review comment records AI-assisted review provenance; it does not establish sole authorship of every test in a shared file. Earlier Doyeon Kim comments are explicitly identified as prior provenance. Feature ownership remains as assigned above.
-
-##### Client
-
-- **Unit scope:** verify one function, module or component's observable behavior: rules/validation, API request and response transformations, storage, and UI display, enabled state and callbacks. Cover minimum/maximum and intermediate valid values, supported choices and meaningful combinations, plus invalid-input handling.
-- **Integration scope:** verify real application modules working together for authentication, onboarding, meal records and recommendation saving. Check persisted data and actual Query cache/observer updates, including success callbacks. Exercise storage/request failures, duplicate submissions, late responses and retry/recovery.
-- **Mock boundaries:** keep the logic under test real. Replace external dependencies with controlled HTTP responses, device mocks and in-memory storage. Integration tests use real React, Providers and QueryClient rather than simulated React/Query Hooks. Unit tests may isolate a single module by replacing its dependencies.
-- **Isolation between tests:** reset stored data, sessions and mocks; restore changed globals. Control response order, time or randomness when these affect the expected result.
-- **Outside this scope:** backend persistence/validation and AI output quality; native React Native input, navigation and device rendering. Static HTML and jsdom tests verify selected frontend contracts, not full mobile user flows. Unit/Integration tests require no live server; automated mobile E2E tests are not currently provided.
-
-**Regression cases added or updated by Seoyeon Heo, October 24–November 5, 2026:**
-
-Paths below are relative to `client/`. Commit links preserve the implementation at the time of each change; some tests were subsequently moved or updated.
-
-| Area / dates | Test files | Added or updated checks | Source commits |
-| --- | --- | --- | --- |
-| Ingredient entry, Oct 26–30 | `tests/meal-ingredient-input.test.cjs` | Initially tested catalog selection, normalized duplicates, loading/error states and retry. Updated with the free-text chip design: Done, blur and outside presses commit once; whitespace-only chips are discarded; duplicates and rejected additions stay editable; explicit removal deletes only the selected chip. Covers photo/no-photo entry and Korean names. | [Oct 26](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/d06cbe1), [Oct 27](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/6d22762), [Oct 30](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/ce19c58) |
-| Native date and dropdown controls, Oct 27 | `tests/meal-date-input.test.cjs`, `tests/native-dropdown.test.cjs` | Android confirms immediately and cancellation leaves the saved date unchanged; iOS edits remain pending until confirmation; web date parts clamp invalid days. Native menus preserve option IDs and selected states, reject unknown actions, and handle disabled/empty choices and dependent difficulty fields. | [Date picker](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/0dad425), [Dropdowns](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/6d22762) |
-| Onboarding and account recovery, Oct 26–27 | `tests/onboarding-provider.test.cjs`, `tests/caregiver-account.test.cjs`, `tests/integration/onboarding-flow.test.cjs`, `tests/integration/profile-onboarding.test.cjs`, `tests/unit/onboarding-rules.test.cjs`, `tests/unit/onboarding-api.test.cjs` | Account details prefill once; deliberately cleared fields remain empty through autosave, remount and later sign-in. Retired steps/answers are removed without losing retained answers; navigation and completion follow the reduced flow. Reset waits for an in-flight autosave. Account save/verification failures preserve edits and support retry, and API assertions cover the revised profile payload. | [Scope update](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/1fbf966), [Prefill regression](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/72da275), [Account/scope tests](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/f37bd48), [Autosave reset](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/459d1cc) |
-| Shared navigation, progress and photo footer, Oct 27–Nov 3 | `tests/unit/abc-design-ui.test.cjs` | Four-tab navigation in both languages and device inset handling; before-meal progress during forward/back navigation and photo-free entry; after-meal progress grouped into photo, outcome and difficulty steps. Photo footer callbacks retain validation and draft retry behavior. | [Navigation](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/bddf19e), [Footer](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/e7b4be7), [Progress](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/566547c), [Three-step review progress](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/9f13823) |
-| Meal history sheet and navigation, Oct 27 | `tests/unit/meal-log-sheet.test.cjs`, `tests/unit/meal-log-navigation.test.cjs` | Sheet presentation waits for layout; Android height calculations and compact/expanded detents preserve usable filters. Loading/error states take precedence over empty results; populated results retain review badges and meal actions. Page pushes, tab replacement and Back wait for dismissal; rapid taps, late events, reversed Android event order and returning to history navigate once and allow a fresh sheet. | [Sheet states](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/50b7d19), [Navigation races and filters](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/2ba4737) |
-| Recommendation card animation, Oct 28 | `tests/unit/recommendation-card.test.cjs` | Both card faces keep text outside 3D transforms; rapid taps start one flip; interruption and unmount handle late animation completion. Swiping is blocked during flipping and restored afterward; cancelled swipes spring back to center. | [Card regressions](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/68cdab3) |
-| Recommendation evidence and retry, Oct 30 | `tests/personalized-recommendation.test.cjs` | Legacy saved recommendations require explicit restriction answers and confirmed review evidence. Changed owner, allergies, ingredients or serving form invalidate the evidence. Retired traits remain compatible while serving/difficulty checks still apply. A failed generation preserves requested targets for explicit retry. | [Evidence and generation tests](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/ce19c58) |
-| Dietary pattern and safe foods, Nov 2 | `tests/integration/onboarding-flow.test.cjs`, `tests/integration/profile-onboarding.test.cjs`, `tests/unit/dietary-pattern-view.test.cjs`, `tests/unit/onboarding-api.test.cjs`, `tests/unit/onboarding-rules.test.cjs`, `tests/unit/safe-foods-view.test.cjs`, `tests/onboarding-provider.test.cjs` | Seven dietary choices select through their full rows; optional selection survives replacement, draft recovery, API save and profile editing without being inferred from legacy food groups. Invalid IDs or a lost server selection fail validation. Safe foods require a name but allow omitted cooking/presentation details; drafts restore and, at this commit, “none” remains mutually exclusive; only the remove control deletes a food, and legacy cooking text stays visible. The later Jaemin update removes the explicit “none” choice. | [Dietary pattern](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/b1208b4), [Safe foods](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/ebe2fbe) |
-| Acceptance and outcome sliders, Nov 2–3 | `tests/unit/acceptance-slider.test.cjs`, `tests/unit/after-meal-outcomes-view.test.cjs` | Acceptance dragging reaches every level, clamps beyond the track and snaps on release; optional values can be cleared, interrupted gestures recover, and accessibility adjustments stay in bounds in English/Korean. Outcome tests cover repeated selection, dragging and accessibility, ingredient confirmation gating, collapse/reselection retention, and the restored four-choice outcome scale including `unclear`. | [Acceptance slider](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/431dcb8), [Outcome cards](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/c17d891), [Four-choice scale](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/9f13823) |
-| Ingredient-specific review difficulties, Nov 2–3 | `tests/unit/after-meal-difficulties.test.cjs`, `tests/unit/after-meal-api.test.cjs`, `tests/integration/after-meal-recovery.test.cjs` | Selected ingredients have separate target IDs, parent-food labels and callbacks. Deselecting excludes final tags while retaining draft answers; editing removes deleted targets and retains matching ones. Ingredient difficulty edits autosave, survive submission failure, retry and restore after saving. API round trips preserve food/ingredient separation and selected values versus free-text notes, including Korean text, colons, newlines and texture subcategories across two saves under that contract. The November 4 update instead tests reason codes without notes, as recorded below. | [Ingredient difficulty recovery](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/9a26ad6), [Selection/note regression](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/12b08a6) |
-| Recommendation target selection, Nov 2–3 | `tests/integration/recommendation-targets.test.cjs`, `tests/unit/meal-suggestion-api.test.cjs`, `tests/unit/recommendation-target-sheet.test.cjs` | Offer reviewed foods rather than tracked ingredients; small eligible sets generate once, while invalid, duplicate or oversized selections are rejected. Existing/saved/dismissed cards survive refresh; failed or partial generation retries only missing cards. Changing the displayed selection reuses existing cards without duplicate generation. The target sheet opens with current selections, cancels without changes and applies confirmed choices. | [Food-only targets and retry](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/429e692), [Reselection and sheet](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/9f13823) |
-
-**Additional cases and supporting code identified from other reviewers' comments:**
-
-| Review comment / dates | Area / type | Checks added, updated or retained | Representative files / comment evidence |
-| --- | --- | --- | --- |
-| Haechan Jung, Nov 4 | Logout and account isolation — Integration | Logging out after editing or completing onboarding permits a real signup and saves only the new profile. An in-flight old draft write finishes before cleanup; cancelling logout retains the current account and edit. | [tests/integration/logout-signup.test.cjs](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/client/tests/integration/logout-signup.test.cjs#L1) |
-| Haechan Jung, Nov 4 | Empty meal drafts — Integration | Untouched entry creates no stored draft or cache entry. Changed dates, meal type, place and later steps restore; returning to defaults clears earlier autosaves in order. Legacy empty drafts stay hidden across midnight; failed cleanup retains data and supports retry. | [tests/integration/meal-empty-draft.test.cjs](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/client/tests/integration/meal-empty-draft.test.cjs#L1) |
-| Haechan Jung, Nov 3 | Date limits and historical dates — Unit | Start at today, reject future selection/month navigation, and stop backward navigation at January 1900. Native UTC conversion preserves historical date strings; localized month labels retain their numeric values, including December in past years. | [tests/meal-date-input.test.cjs](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/client/tests/meal-date-input.test.cjs#L1), [tests/native-dropdown.test.cjs](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/client/tests/native-dropdown.test.cjs#L1), [tests/unit/meal-log-calendar.test.cjs](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/client/tests/unit/meal-log-calendar.test.cjs#L1) |
-| Haechan Jung, Nov 3–4 | Native layout and gesture regressions — Unit | Slider labels align with stops and stay inside measured widths. Recommendation swipes retain gesture ownership while vertical scrolling remains available. Android sheet screens overlap in layout so measured touch coordinates match the visible sheet. | [tests/unit/acceptance-slider.test.cjs](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/client/tests/unit/acceptance-slider.test.cjs#L1), [tests/unit/recommendation-card.test.cjs](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/client/tests/unit/recommendation-card.test.cjs#L1), [tests/unit/meal-log-sheet.test.cjs](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/client/tests/unit/meal-log-sheet.test.cjs#L1) |
-| Haechan Jung, Nov 3–4 | Language, headers and entry states — Unit / Integration | English starts despite a stored Korean preference. Language save failure retains the displayed value and supports retry; the underlying MyPage action is tested while the final header hides its toggle. Shared Outcome headers preserve captions/errors, and empty food lists hide suggestion linking. | [tests/integration/account-session.test.cjs](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/client/tests/integration/account-session.test.cjs#L1), [tests/unit/my-page-language.test.cjs](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/client/tests/unit/my-page-language.test.cjs#L1), [tests/unit/abc-design-ui.test.cjs](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/client/tests/unit/abc-design-ui.test.cjs#L1) |
-| Haechan Jung, Nov 4 | Review and recommendation eligibility — Unit / Integration | Eaten foods/ingredients are excluded from difficulty targets and eaten foods from recommendation generation; all-eaten reviews skip the difficulty step and omit the suggestion action. Review writes round-trip supported reason codes without free-text notes and reject retired shape values. Generation requests contain food IDs only. | [tests/unit/after-meal-difficulties.test.cjs](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/client/tests/unit/after-meal-difficulties.test.cjs#L1), [tests/unit/after-meal-api.test.cjs](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/client/tests/unit/after-meal-api.test.cjs#L1), [tests/integration/recommendation-targets.test.cjs](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/client/tests/integration/recommendation-targets.test.cjs#L1), [tests/unit/abc-design-ui.test.cjs](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/client/tests/unit/abc-design-ui.test.cjs#L1) |
-| Jaemin Kim, Nov 2–3 | Onboarding/profile contract updates — Unit / Integration | Adapt rules, API mappings, draft recovery and profile editing to uppercase server option IDs and restriction lists. The dietary-pattern field is required in the request but may be null; cooking details are optional. Empty safe-food lists replace the explicit none choice, including restored forms. | [tests/unit/onboarding-api.test.cjs](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/client/tests/unit/onboarding-api.test.cjs#L1), [tests/unit/onboarding-rules.test.cjs](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/client/tests/unit/onboarding-rules.test.cjs#L1), [tests/integration/onboarding-flow.test.cjs](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/client/tests/integration/onboarding-flow.test.cjs#L1), [tests/onboarding-provider.test.cjs](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/client/tests/onboarding-provider.test.cjs#L1), [tests/unit/safe-foods-view.test.cjs](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/client/tests/unit/safe-foods-view.test.cjs#L1) |
-| Jaemin Kim, Nov 2–3 | Meal/photo and review contracts — Unit / Integration | Creation requests omit client-issued food/ingredient IDs and use uppercase enums; saving consumes the meal-detail response. Photo assertions use prepareMealWrite after the old API was removed. Nested food/ingredient outcomes and difficulty reason strings retain separate review targets through save/recovery. | [tests/unit/meal-checkin-api.test.cjs](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/client/tests/unit/meal-checkin-api.test.cjs#L1), [tests/integration/meal-checkin.test.cjs](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/client/tests/integration/meal-checkin.test.cjs#L1), [tests/meal-photos.test.cjs](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/client/tests/meal-photos.test.cjs#L1), [tests/unit/after-meal-api.test.cjs](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/client/tests/unit/after-meal-api.test.cjs#L1), [tests/integration/after-meal-recovery.test.cjs](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/client/tests/integration/after-meal-recovery.test.cjs#L1) |
-| Jaemin Kim, Nov 2 | Difficulty reason mapping — Unit | Every selectable difficulty maps to one of 77 server reason codes and back. Paths follow the server format; unsupported categories and malformed codes are rejected. | [tests/unit/difficulty-reasons.test.cjs](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/client/tests/unit/difficulty-reasons.test.cjs#L1) |
-| Jaemin Kim, Nov 2–3 | Food recommendation and saved-list contracts — Unit / Integration | Update food-only targets, uppercase statuses/reasons and saved-list filters to the new response shape. Preserve observed lists on failed save/removal or refresh, restore optimistic removals and retry without duplicating cards; keep legacy recommendation evidence compatible with the revised profile. | [tests/unit/meal-suggestion-api.test.cjs](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/client/tests/unit/meal-suggestion-api.test.cjs#L1), [tests/integration/recommendation-targets.test.cjs](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/client/tests/integration/recommendation-targets.test.cjs#L1), [tests/integration/suggestion-saving.test.cjs](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/client/tests/integration/suggestion-saving.test.cjs#L1), [tests/personalized-recommendation.test.cjs](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/client/tests/personalized-recommendation.test.cjs#L1) |
-| Haechan Jung, Oct 31–Nov 4 | Authoring examples — separate Unit / Integration examples | Unit examples demonstrate API responses, Hook state, Query, storage fallback, rules, UI and date boundaries. Integration examples connect real API/Query/Storage for response conversion, account-switch races and meal save/failure/retry/refetch recovery. These teaching examples are outside the default test command. | [tests/examples/unit/auth-api.test.cjs](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/client/tests/examples/unit/auth-api.test.cjs#L1), [tests/examples/unit/storage.test.cjs](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/client/tests/examples/unit/storage.test.cjs#L1), [tests/examples/integration/account-switch.test.cjs](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/client/tests/examples/integration/account-switch.test.cjs#L1), [tests/examples/integration/meal-query.test.cjs](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/client/tests/examples/integration/meal-query.test.cjs#L1), [tests/examples/integration/meal-saving.test.cjs](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/client/tests/examples/integration/meal-saving.test.cjs#L1) |
-
-**Earlier provenance — Doyeon Kim, October 15:** Review comments also appear in [tests/unit/auth-storage.test.cjs](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/client/tests/unit/auth-storage.test.cjs#L1), [tests/unit/meal-log.test.cjs](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/client/tests/unit/meal-log.test.cjs#L1), [tests/meal-photos.test.cjs](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/client/tests/meal-photos.test.cjs#L1). These shared files currently cover session storage/fallback, meal-history ordering/search/date/linked-card behavior and photo request mapping. The dates precede the update window, and later assertions also reflect other reviewers' changes.
-
-Supporting response fixtures reviewed by Jaemin on November 2–3 align profiles, meals and food recommendations with the revised contracts: [tests/fixtures/account-profile.cjs](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/client/tests/fixtures/account-profile.cjs#L1), [tests/fixtures/server-meal.cjs](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/client/tests/fixtures/server-meal.cjs#L1), [tests/fixtures/server-suggestion.cjs](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/client/tests/fixtures/server-suggestion.cjs#L1).
-
-Authoring criteria: [Client testing guide, November 5 version](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/client/tests/docs/test.md).
-
-##### Server
-
-- **Unit scope:** DTO validation, configuration and error contracts, recommendation validation and ingredient restrictions, and offline migration SQL generation. Exercise minimum/maximum and intermediate valid inputs, supported choices, invalid values and wrong types.
-- **Integration scope:** authentication, onboarding, ingredient lookup, meal writes/reviews and recommendation persistence through real API/service/database connections; recommendation graph context, validation and retries (tool-call checks belong to the October 23 baseline). Verify response contracts, ownership boundaries, stored results and preservation of existing data after rejected or failed writes.
-- **Mock boundaries:** replace external LLM responses, not the recommendation generator or graph. Inject storage failures only for recovery scenarios. HTTP requests run in-process; no running server, production database, real account or live LLM API is required.
-- **Isolation between tests:** create a fresh SQLite database, commit or roll back each request, restore dependency overrides and dispose resources. Shared helpers provide authentication and independent request data; accidental live LLM calls are blocked in Integration tests.
-- **Outside this scope:** Postgres-specific constraints, concurrency, timezone behavior and production migration compatibility; deployed-system/mobile E2E behavior, load testing and actual AI recommendation quality. SQLite results do not establish Postgres compatibility.
-
-**Regression cases added or updated by Seoyeon Heo, October 24–November 5, 2026:**
-
-Paths below are relative to `server/`; paths reflect the later Unit/Integration directory structure.
-
-| Area / dates | Test files | Added or updated checks | Source commits |
-| --- | --- | --- | --- |
-| Onboarding scope changes, Oct 26–27 | `tests/integration/test_onboarding.py`, `tests/unit/test_remove_exposure_migration.py` | Updated retained preference round trips; retired profile answers return 422 without creating a profile. Migration SQL checks verify scoped deletion and constraint updates while preserving unrelated categories/tables; downgrade restores the schema without fabricating deleted answers. | [Dietary approach removal](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/1fbf966), [Profile question removal](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/f37bd48) |
-| Free-text meal ingredients and atomic writes, Oct 27–30 | `tests/integration/test_meals_write.py`, `tests/integration/test_api_contract_edges.py` | Save/edit custom ingredients with or without seeded catalog data; normalized repeated names resolve to the same recorded ingredient. Duplicate ingredients or invalid suggestion links reject the write and roll back new rows; rejected edits preserve the saved meal. Blank ingredient updates return 422 and retain previous detail. Custom check-in ingredients use `MealIngredient`, remain outside the recommendation catalog and cannot resolve through the catalog API. Schema assertions include `meal_ingredients`. | [Free-text writes and rollback](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/6d22762), [Blank update regression](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/911aa78), [Storage isolation](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/ce19c58) |
-| Recorded ingredient migration, Oct 30 | `tests/integration/test_meal_ingredient_migration.py`, `tests/unit/test_remove_exposure_migration.py` | Apply the migration to an isolated legacy SQLite schema; preserve catalog rows and recorded ingredient IDs, populate normalized names, redirect food/suggestion-link foreign keys to `meal_ingredients`, and require an empty foreign-key violation check. Update offline migration expectations for the new schema. | [Migration regression](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/ce19c58) |
-| Dietary pattern and optional safe-food details, Nov 2 | `tests/integration/test_onboarding.py`, `tests/integration/test_onboarding_recovery.py`, `tests/unit/test_remove_exposure_migration.py` | Save/reload dietary patterns and preserve legacy values; update recovery request fixtures for the new field. Safe foods round-trip without preparation/presentation details, retain IDs on update, and reject blank names without replacing saved data. Migration checks cover the nullable dietary column and optional preparation while preserving rows and other constraints. | [Dietary pattern](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/b1208b4), [Optional details](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/ebe2fbe) |
-
-**Additional cases and supporting code identified from other reviewers' comments:**
-
-| Review comment / dates | Area / type | Checks added, updated or retained | Representative files / comment evidence |
-| --- | --- | --- | --- |
-| Jaemin Kim, Nov 2–3 | Profile validation and persistence — Unit / Integration | Rewrite onboarding validation for restriction lists, uppercase enums, replacement of safe foods in request order, required-but-nullable dietary pattern and optional preparation (blank becomes null). Rejected restrictions, removed fields or invalid patterns leave previous data intact. | [tests/unit/test_onboarding_validation.py](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/server/tests/unit/test_onboarding_validation.py#L1), [tests/integration/test_onboarding.py](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/server/tests/integration/test_onboarding.py#L1), [tests/integration/test_onboarding_recovery.py](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/server/tests/integration/test_onboarding_recovery.py#L1) |
-| Jaemin Kim, Nov 2 | Account model/API adaptation — Integration | Adapt email-change and account-deletion assertions to the new ORM. The shared suite checks server-issued verification codes, expiry/attempt handling and deletion of owned records. | [tests/integration/test_auth.py](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/server/tests/integration/test_auth.py#L1) |
-| Jaemin Kim, Nov 2 | Meal, review and recommendation contracts — Unit / Integration | Validate server-issued IDs, uppercase enums, per-food recommendation links and nested review results/reason codes. Exercise meal → review → recommendation → TRIED/history flows, replacement/removal of food links, ownership boundaries and rejected writes that preserve saved records. | [tests/unit/test_meal_validation.py](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/server/tests/unit/test_meal_validation.py#L1), [tests/integration/test_meals_write.py](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/server/tests/integration/test_meals_write.py#L1), [tests/integration/test_contract_api.py](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/server/tests/integration/test_contract_api.py#L1), [tests/integration/test_api_contract_edges.py](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/server/tests/integration/test_api_contract_edges.py#L1) |
-| Jaemin Kim, Nov 2 | Ingredient catalog and import — Unit / Integration | Use exact normalized catalog names; filter candidates by database restriction judgments. Every active restriction needs a NEVER judgment. Repeated imports replace judgments for listed ingredients; invalid files produce no writes, and raw assets match current enums. | [tests/unit/test_suggestion_ingredients.py](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/server/tests/unit/test_suggestion_ingredients.py#L1), [tests/integration/test_suggestion_catalog.py](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/server/tests/integration/test_suggestion_catalog.py#L1) |
-| Jaemin Kim, Nov 2–4 | Generated-output validation and retry — Unit / Integration | Run the real graph with ScriptedChatModel and a prompt-supplied ingredient catalog, without tool calls. Reject missing/unexpected/duplicate foods, blank required text, empty ingredients and unavailable or translated ingredient names. Invalid output supplies feedback for retry; exhaustion raises rejection instead of returning invalid suggestions. | [tests/unit/test_suggestion_validation.py](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/server/tests/unit/test_suggestion_validation.py#L1), [tests/integration/test_suggestion_workflow.py](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/server/tests/integration/test_suggestion_workflow.py#L1), [tests/helpers/fake_chat_model.py](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/server/tests/helpers/fake_chat_model.py#L1) |
-| Jaemin Kim, Nov 4 | Recommendation context and privacy — Integration | Actual API/service/SQLite tests inspect the fake model input: separate food/ingredient reasons; include safe foods with preparation and recent EATEN foods; deduplicate names using the latest form and enforce the recent-history limit. Exclude other users, unreviewed ingredient results and the target from familiar-food evidence; handle absent history. | [tests/integration/test_suggestion_context.py](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/server/tests/integration/test_suggestion_context.py#L1), [tests/integration/test_suggestion_workflow.py](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/server/tests/integration/test_suggestion_workflow.py#L1) |
-| Jaemin Kim, Oct 31–Nov 3 | Migration expectations — Unit | Update migration-head/chain assertions for the schema refactor and dietary-pattern/optional-preparation changes; keep mock-ingredient migration checks after the catalog API was removed. | [tests/unit/test_remove_exposure_migration.py](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/server/tests/unit/test_remove_exposure_migration.py#L1), [tests/unit/test_mock_ingredients_migration.py](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/server/tests/unit/test_mock_ingredients_migration.py#L1) |
-| Haechan Jung, Nov 2–4 | Shared API harness — supporting code and retained Integration coverage | Consolidate conftest, api_client and per-test session fixtures; share meal/review request factories and auth setup. Preserve existing API assertions during the refactor, isolate SQLite state and block accidental live LLM construction. This is harness/fixture work rather than a new set of feature assertions. | [tests/conftest.py](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/server/tests/conftest.py#L1), [tests/fixtures/meals.py](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/server/tests/fixtures/meals.py#L1), [tests/fixtures/reviews.py](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/server/tests/fixtures/reviews.py#L1), [tests/helpers/auth.py](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/server/tests/helpers/auth.py#L1) |
-| Haechan Jung, Nov 2–4 | Authoring examples — separate Unit / Integration examples | Unit examples cover transaction commit/rollback, auth dependencies, password/token checks, DTO boundaries, output rules and retry routing. Integration examples exercise profile round-trip, invalid updates, injected save failure/retry, ownership/idempotency and real generation with controlled invalid outputs. These examples are excluded from default pytest collection. | [tests/examples/unit/test_database_example.py](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/server/tests/examples/unit/test_database_example.py#L1), [tests/examples/unit/test_security_example.py](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/server/tests/examples/unit/test_security_example.py#L1), [tests/examples/integration/test_profile_example.py](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/server/tests/examples/integration/test_profile_example.py#L1), [tests/examples/integration/test_generation_example.py](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/server/tests/examples/integration/test_generation_example.py#L1) |
-
-**Earlier provenance — Doyeon Kim, October 18:** [tests/integration/test_auth.py](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/server/tests/integration/test_auth.py#L3) records a MyPage/child-profile contribution. Current account update/email-change/deletion checks in this shared file also contain later Jaemin and Haechan changes; they are not attributed wholly to the earlier review.
-
-Detailed authoring criteria: [`server/tests/test.md`](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/e4ffc9fcfd8833ffadc3b6f1e000fdee2a80e201/server/tests/test.md); [November 5 guide](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/server/tests/docs/test.md).
-
-#### Reproducible commands
-
-The baseline commands use the October 23 versions recorded in Results. The later commands use the November 5 snapshot [`4dc685b`](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/4dc685b). Each block starts from the application repository root.
-
-##### Client
-
-**October 23 baseline.** Environment: macOS, Node v26.0.0, npm 12.0.2.
+**Client — from repository root:**
 
 ```sh
 cd client
 npm ci --ignore-scripts
-npm test
-./node_modules/.bin/c8 --reports-dir coverage/unit --temp-directory coverage/unit/tmp node --test tests/unit/*.test.cjs
-./node_modules/.bin/c8 --reports-dir coverage/integration --temp-directory coverage/integration/tmp node --test tests/integration/*.test.cjs
-./node_modules/.bin/c8 --reports-dir coverage/combined --temp-directory coverage/combined/tmp node --test tests/unit/*.test.cjs tests/integration/*.test.cjs
-node scripts/coverage-layers.cjs
-```
-
-HTML/JSON reports: `client/coverage/{unit,integration,combined}/`; layer totals: `client/coverage/layers.json`.
-
-**November 5 version.** Run affected tests first, then the complete suite and checks:
-
-```sh
-cd client
-npm test
+npm run test:coverage
 npm run lint
-npx tsc --noEmit
+npx --no-install tsc --noEmit
 ```
 
-At this version, `npm test` includes `tests/*.test.cjs` as well as both categorized directories; running only `tests/unit/` and `tests/integration/` omits several regression files listed under Scope & Exclusions. The October 23 coverage commands above do not measure the full later suite.
-
-Run the separate authoring examples from `client/`:
-
-```sh
-node --test tests/examples/unit/*.test.cjs tests/examples/integration/*.test.cjs
-```
-
-##### Server
-
-**October 23 baseline.** Environment: macOS, Python 3.12.3; dependencies are recorded in `server/uv.lock`.
+**Server — from repository root:**
 
 ```sh
 cd server
-uv sync --locked
-uv run pytest
+uv sync --frozen --python 3.12.3
 uv run python scripts/coverage_report.py
 uv run ruff check .
+uv run ruff format --check .
 ```
 
-The report script measures Unit, Integration and combined runs separately and generates HTML/JSON reports under `server/coverage/{unit,integration,combined}/`. Layer totals: `server/coverage/layers.json`; screenshot view: `server/coverage/layers.html`.
+Each coverage command runs the full default suite, excluding authoring examples. Client includes root-level `tests/*.test.cjs`. Reports: each project's `coverage/layers.html` and `coverage/tests.log`.
 
-**November 5 version.** Run affected tests first, then the complete suite and checks:
+### 2.2 Results
 
-```sh
-cd server
-uv run pytest
-uv run ruff check .
-```
+#### 2.2.1 Iteration 3 — November 6, 2026
 
-Run the separate authoring examples from `server/`:
+**Commit:** [`4dc685b`](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/4dc685ba6f1d876fe7534f1c6d5deef71f25da0d), unchanged main snapshot.
 
-```sh
-uv run pytest tests/examples
-```
+**Environment:** as in Plan; TypeScript 6.0.3. Client uses a fresh lockfile install; Server reuses the Python environment with the matching lockfile.
 
-### Results
+**Executed:** `npm run test:coverage` in `client/`; `.venv/bin/python scripts/coverage_report.py` in `server/` (equivalent to the Plan's uv command). Lint, typecheck, format and device/UAT checks were not rerun.
 
-The October 24–November 5 inventories document source assertions and review comments. Tests and coverage were not rerun for this documentation update; the measurements below remain the October 23 baseline.
+| Combined suite | Passed / total | Failed / skipped | Lines | Branches | Functions |
+| --- | ---: | --- | ---: | ---: | ---: |
+| Client | 344 / 344 | 0 / 0 | 71.34% | 81.62% | 70.35% |
+| Server | 305 / 305 | 0 / 0 | 89.38% | 55.67% | Not reported |
 
-#### Client
+**Layer coverage against Plan 2.1.1.** Comparisons describe the baseline against the revised goals.
+
+| Component | Layer | Lines | Branches | Target | Comparison |
+| --- | --- | ---: | ---: | ---: | --- |
+| Client | UI and routes | 63.02% | 70.49% | 70% | Below |
+| Client | Hooks and Providers | 79.03% | 83.36% | 80% | Below |
+| Client | Data | 90.71% | 88.91% | 80% | At/above |
+| Client | Rules | 98.13% | 91.64% | 95% | At/above |
+| Client | Utilities | 100.00% | 95.23% | 95% | At/above |
+| Server | HTTP API | 95.44% | 77.50% | 80% | At/above |
+| Server | Schemas and serialization | 99.24% | 95.00% | 95% | At/above |
+| Server | Services and rules | 70.64% | 32.03% | 80% | Below |
+| Server | Recommendation workflow | 97.13% | 88.10% | 70% | At/above |
+| Server | Database and persistence | 94.96% | 28.57% | 80% | At/above |
+| Server | Core and security | 98.44% | 100.00% | 95% | At/above |
+| Server | Others | 72.58% | 25.00% | 80% | Below |
+
+**Changes from Iteration 2:** Goals now match the separate report layers, so stronger model/schema coverage does not hide service gaps. Current exclusions omit type/resource files, the consent constant and input dataclasses; measured lines change from 16,614 to 14,993 (Client) and 1,978 to 1,940 (Server). Client root-level tests are included. Different scopes prevent direct percentage-only comparisons.
+
+**Next actions:** Client UI/Hooks need screen-state and async-recovery tests. Server Services/Others need ownership, rollback and helper boundary cases. Database branch coverage remains low (28.57%) despite meeting its line target.
+
+<details>
+<summary>Iteration 3 evidence — coverage screenshots, reports and logs</summary>
+
+![Iteration 3 Client coverage report](https://raw.githubusercontent.com/wiki/snuhcs-course/swpp-2026-project-team-08/images/client-testing-coverage-2026-11-06.png)
+
+![Iteration 3 Server coverage report](https://raw.githubusercontent.com/wiki/snuhcs-course/swpp-2026-project-team-08/images/server-testing-coverage-2026-11-06.png)
+
+- [Client report](https://raw.githubusercontent.com/wiki/snuhcs-course/swpp-2026-project-team-08/evidence/iteration-3-2026-11-06/client/layers.html) · [Client test log](https://raw.githubusercontent.com/wiki/snuhcs-course/swpp-2026-project-team-08/evidence/iteration-3-2026-11-06/client/tests.log)
+- [Server report](https://raw.githubusercontent.com/wiki/snuhcs-course/swpp-2026-project-team-08/evidence/iteration-3-2026-11-06/server/layers.html) · [Server test log](https://raw.githubusercontent.com/wiki/snuhcs-course/swpp-2026-project-team-08/evidence/iteration-3-2026-11-06/server/tests.log) · [Per-file coverage data](https://raw.githubusercontent.com/wiki/snuhcs-course/swpp-2026-project-team-08/evidence/iteration-3-2026-11-06/server/targets.json)
+
+</details>
+
+<details>
+<summary>Iteration 2 — October 23, 2026: results and evidence</summary>
+
+Baseline: Client **193/193 passed, 45.99% lines**; Server **172/172 passed, 87.46% lines**. No failed or skipped tests.
+
+**Client**
+
+**Environment:** macOS, Node 26.0.0, npm 12.0.2. Install with `npm ci --ignore-scripts` at the recorded Client commit.
 
 **Commands used** (working directory: `client/`; coverage reports use `.c8rc.json`):
 
@@ -303,7 +195,9 @@ The combined run was repeated for the coverage report; all 193 tests passed and 
 - **Main gap:** UI/routes contain 9,602 of 16,614 measured lines (58%) but only 25.09% are covered. Hooks/Providers also have substantial gaps. Prioritize untested screen behavior and feature flows; passing tests do not establish complete feature coverage.
 
 
-#### Server
+**Server**
+
+**Environment:** macOS, Python 3.12.3. Install with `uv sync --locked` at the recorded Server commit.
 
 **Commands used** (working directory: `server/`; coverage settings use `pyproject.toml`):
 
@@ -335,6 +229,7 @@ Combined coverage covers 1,730 / 1,978 executable lines and 154 / 316 branch exi
 ![Server coverage by layer: Unit, Integration and combined](https://raw.githubusercontent.com/wiki/snuhcs-course/swpp-2026-project-team-08/images/server-testing-coverage-by-layer.png)
 - **Main gap:** Services and database has the lowest line and branch coverage. Remaining gaps concentrate in meal, recommendation, onboarding and authentication services. Prioritize service decisions and failure paths; SQLite tests do not establish Postgres compatibility, and the overridden production DB session path remains untested.
 
+</details>
 
 ## AI Module Testing (Iteration 3)
 

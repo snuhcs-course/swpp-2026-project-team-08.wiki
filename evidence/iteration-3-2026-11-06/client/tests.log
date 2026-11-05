@@ -1,0 +1,2083 @@
+Date (Asia/Seoul): 2026-11-06 01:48:18
+Commit: 4dc685ba6f1d876fe7534f1c6d5deef71f25da0d
+Working tree: clean
+Node: v26.0.0; c8: 12.0.0; TypeScript: 6.0.3
+Command: npm run test:coverage
+Test command: node --test --test-reporter=tap tests/*.test.cjs tests/unit/*.test.cjs tests/integration/*.test.cjs
+API_URL: (unset; live API test probes localhost:8000)
+EXPO_PUBLIC_API_URL: (unset)
+
+TAP version 13
+# Subtest: name save updates the account; failures keep the draft and prevent leaving
+ok 1 - name save updates the account; failures keep the draft and prevent leaving
+  ---
+  duration_ms: 1.467417
+  type: 'test'
+  ...
+# Subtest: email verification preserves mismatch handling and updates the session after retry
+ok 2 - email verification preserves mismatch handling and updates the session after retry
+  ---
+  duration_ms: 0.254417
+  type: 'test'
+  ...
+# Subtest: invalid email stays on the form and Back returns through each account mode
+ok 3 - invalid email stays on the form and Back returns through each account mode
+  ---
+  duration_ms: 0.957042
+  type: 'test'
+  ...
+# Subtest: sign-in loads the authenticated profile and persists the confirmed session
+ok 4 - sign-in loads the authenticated profile and persists the confirmed session
+  ---
+  duration_ms: 107.197542
+  type: 'test'
+  ...
+# Subtest: failed user lookup removes temporary tokens and leaves the user signed out
+ok 5 - failed user lookup removes temporary tokens and leaves the user signed out
+  ---
+  duration_ms: 9.587125
+  type: 'test'
+  ...
+# Subtest: switching accounts cancels the previous request and removes cached account data
+ok 6 - switching accounts cancels the previous request and removes cached account data
+  ---
+  duration_ms: 20.357541
+  type: 'test'
+  ...
+# Subtest: a delayed profile from the previous account cannot replace the current profile
+ok 7 - a delayed profile from the previous account cannot replace the current profile
+  ---
+  duration_ms: 16.321708
+  type: 'test'
+  ...
+# Subtest: English is the initial language despite a stored Korean preference
+ok 8 - English is the initial language despite a stored Korean preference
+  ---
+  duration_ms: 6.275167
+  type: 'test'
+  ...
+# Subtest: language save failure preserves the displayed language and a retry persists it
+ok 9 - language save failure preserves the displayed language and a retry persists it
+  ---
+  duration_ms: 4.686625
+  type: 'test'
+  ...
+# Subtest: sign-out clears tokens, profile, and cached account data
+ok 10 - sign-out clears tokens, profile, and cached account data
+  ---
+  duration_ms: 7.277875
+  type: 'test'
+  ...
+# Subtest: failed review preserves the draft; retry updates storage, detail cache, and the Home observer
+ok 11 - failed review preserves the draft; retry updates storage, detail cache, and the Home observer
+  ---
+  duration_ms: 69.585833
+  type: 'test'
+  ...
+# Subtest: skipping a delayed photo preserves answers and ignores the stale selection
+ok 12 - skipping a delayed photo preserves answers and ignores the stale selection
+  ---
+  duration_ms: 25.974459
+  type: 'test'
+  ...
+# Subtest: cancelling suggestion linking leaves the saved draft unchanged
+ok 13 - cancelling suggestion linking leaves the saved draft unchanged
+  ---
+  duration_ms: 10.403167
+  type: 'test'
+  ...
+# Subtest: editing while linking returns to selection and persists the edited food and link
+ok 14 - editing while linking returns to selection and persists the edited food and link
+  ---
+  duration_ms: 12.838625
+  type: 'test'
+  ...
+# Subtest: relinking replaces the previous target and unlinking persists removal
+ok 15 - relinking replaces the previous target and unlinking persists removal
+  ---
+  duration_ms: 8.717292
+  type: 'test'
+  ...
+# Subtest: removed food or suggestion cannot create a stale link
+ok 16 - removed food or suggestion cannot create a stale link
+  ---
+  duration_ms: 8.58425
+  type: 'test'
+  ...
+# Subtest: ingredient difficulty edits autosave, survive food editing and failed submission, and restore after save
+ok 17 - ingredient difficulty edits autosave, survive food editing and failed submission, and restore after save
+  ---
+  duration_ms: 35.611292
+  type: 'test'
+  ...
+# Subtest: stored after-meal draft and result are tied to one meal and preserve the before photo
+ok 18 - stored after-meal draft and result are tied to one meal and preserve the before photo
+  ---
+  duration_ms: 7.084292
+  type: 'test'
+  ...
+# Subtest: photo-free review saves only opted-in ingredients and preserves answers when toggled
+ok 19 - photo-free review saves only opted-in ingredients and preserves answers when toggled
+  ---
+  duration_ms: 0.72
+  type: 'test'
+  ...
+# Subtest: texture dimensions survive storage while smell and arrangement replace only their own tags
+ok 20 - texture dimensions survive storage while smell and arrangement replace only their own tags
+  ---
+  duration_ms: 1.294708
+  type: 'test'
+  ...
+# Subtest: logout after abandoned edit allows real signup and saves only the new profile
+ok 21 - logout after abandoned edit allows real signup and saves only the new profile
+  ---
+  duration_ms: 148.519417
+  type: 'test'
+  ...
+# Subtest: logout after restored edit allows real signup and saves only the new profile
+ok 22 - logout after restored edit allows real signup and saves only the new profile
+  ---
+  duration_ms: 36.28825
+  type: 'test'
+  ...
+# Subtest: logout after no edit allows real signup and saves only the new profile
+ok 23 - logout after no edit allows real signup and saves only the new profile
+  ---
+  duration_ms: 17.651583
+  type: 'test'
+  ...
+# Subtest: logout after save failure with retry allows real signup and saves only the new profile
+ok 24 - logout after save failure with retry allows real signup and saves only the new profile
+  ---
+  duration_ms: 26.233417
+  type: 'test'
+  ...
+# Subtest: logout waits for an in-flight old draft write before clearing it
+ok 25 - logout waits for an in-flight old draft write before clearing it
+  ---
+  duration_ms: 29.101542
+  type: 'test'
+  ...
+# Subtest: cancelling logout preserves the current edit and account
+ok 26 - cancelling logout preserves the current edit and account
+  ---
+  duration_ms: 22.554292
+  type: 'test'
+  ...
+# Subtest: server save refreshes the active list and stores the server ID in the completion receipt
+ok 27 - server save refreshes the active list and stores the server ID in the completion receipt
+  ---
+  duration_ms: 69.206
+  type: 'test'
+  ...
+# Subtest: server save failure preserves the list and draft; retry completes without duplicates
+ok 28 - server save failure preserves the list and draft; retry completes without duplicates
+  ---
+  duration_ms: 26.199333
+  type: 'test'
+  ...
+# Subtest: local storage save failure preserves the list and draft; retry completes without duplicates
+ok 29 - local storage save failure preserves the list and draft; retry completes without duplicates
+  ---
+  duration_ms: 15.312541
+  type: 'test'
+  ...
+# Subtest: failed list refresh retains existing meals and retry displays the successful save
+ok 30 - failed list refresh retains existing meals and retry displays the successful save
+  ---
+  duration_ms: 17.926625
+  type: 'test'
+  ...
+# Subtest: final save is queued after pending drafts, never overwritten by an earlier autosave
+ok 31 - final save is queued after pending drafts, never overwritten by an earlier autosave
+  ---
+  duration_ms: 0.712209
+  type: 'test'
+  ...
+# Subtest: acceptance and pending suggestion links survive draft/final writes without recording a try
+ok 32 - acceptance and pending suggestion links survive draft/final writes without recording a try
+  ---
+  duration_ms: 0.803083
+  type: 'test'
+  ...
+# Subtest: leaving untouched details creates no stored draft or cache entry and reopening needs no Continue
+ok 33 - leaving untouched details creates no stored draft or cache entry and reopening needs no Continue
+  ---
+  duration_ms: 33.004292
+  type: 'test'
+  ...
+# Subtest: date, meal type, place and later steps survive exit and restore
+ok 34 - date, meal type, place and later steps survive exit and restore
+  ---
+  duration_ms: 52.388125
+  type: 'test'
+  ...
+# Subtest: returning date to its initial value removes an earlier autosave in queue order
+ok 35 - returning date to its initial value removes an earlier autosave in queue order
+  ---
+  duration_ms: 1.075834
+  type: 'test'
+  ...
+# Subtest: legacy empty drafts stay hidden after midnight but changed dates and unknown IDs survive
+ok 36 - legacy empty drafts stay hidden after midnight but changed dates and unknown IDs survive
+  ---
+  duration_ms: 0.274041
+  type: 'test'
+  ...
+# Subtest: failed removal keeps the previous draft and reports failure; retry clears it
+ok 37 - failed removal keeps the previous draft and reports failure; retry clears it
+  ---
+  duration_ms: 8.538708
+  type: 'test'
+  ...
+# Subtest: loaded meals follow date selection and submitted search; clearing search restores the list
+ok 38 - loaded meals follow date selection and submitted search; clearing search restores the list
+  ---
+  duration_ms: 102.380292
+  type: 'test'
+  ...
+# Subtest: failed list request reports an error and retry loads meals
+ok 39 - failed list request reports an error and retry loads meals
+  ---
+  duration_ms: 21.567542
+  type: 'test'
+  ...
+# Subtest: a response owned by another account is rejected instead of displayed
+ok 40 - a response owned by another account is rejected instead of displayed
+  ---
+  duration_ms: 10.229375
+  type: 'test'
+  ...
+# Subtest: empty list is a successful empty state
+ok 41 - empty list is a successful empty state
+  ---
+  duration_ms: 7.918375
+  type: 'test'
+  ...
+# Subtest: restored draft keeps its step and edits are persisted without storing the password
+ok 42 - restored draft keeps its step and edits are persisted without storing the password
+  ---
+  duration_ms: 86.585542
+  type: 'test'
+  ...
+# Subtest: invalid draft cannot finish or send a profile write
+ok 43 - invalid draft cannot finish or send a profile write
+  ---
+  duration_ms: 5.030542
+  type: 'test'
+  ...
+# Subtest: successful completion restores vegetarian restrictions and all consents (AI training: false)
+ok 44 - successful completion restores vegetarian restrictions and all consents (AI training: false)
+  ---
+  duration_ms: 10.769208
+  type: 'test'
+  ...
+# Subtest: successful completion restores vegetarian restrictions and all consents (AI training: true)
+ok 45 - successful completion restores vegetarian restrictions and all consents (AI training: true)
+  ---
+  duration_ms: 6.766917
+  type: 'test'
+  ...
+# Subtest: failed completion preserves the draft and retry commits profile before clearing it
+ok 46 - failed completion preserves the draft and retry commits profile before clearing it
+  ---
+  duration_ms: 7.674625
+  type: 'test'
+  ...
+# Subtest: duplicate finish calls share the in-progress guard and submit only once
+ok 47 - duplicate finish calls share the in-progress guard and submit only once
+  ---
+  duration_ms: 6.266375
+  type: 'test'
+  ...
+# Subtest: draft write failure is visible and retry saves the edited value
+ok 48 - draft write failure is visible and retry saves the edited value
+  ---
+  duration_ms: 5.980417
+  type: 'test'
+  ...
+# Subtest: corrupt stored draft reports load error and can be reloaded after storage recovery
+ok 49 - corrupt stored draft reports load error and can be reloaded after storage recovery
+  ---
+  duration_ms: 9.638083
+  type: 'test'
+  ...
+# Subtest: reset clears draft and password without committing a profile
+ok 50 - reset clears draft and password without committing a profile
+  ---
+  duration_ms: 13.98375
+  type: 'test'
+  ...
+# Subtest: reset waits for an in-flight autosave and keeps storage empty until another edit
+ok 51 - reset waits for an in-flight autosave and keeps storage empty until another edit
+  ---
+  duration_ms: 19.245667
+  type: 'test'
+  ...
+# Subtest: pattern replacement, draft recovery, server save and profile editing retain exact selection
+ok 52 - pattern replacement, draft recovery, server save and profile editing retain exact selection
+  ---
+  duration_ms: 11.382083
+  type: 'test'
+  ...
+# Subtest: the dietary pattern step leads directly to safe foods in both directions
+ok 53 - the dietary pattern step leads directly to safe foods in both directions
+  ---
+  duration_ms: 0.896209
+  type: 'test'
+  ...
+# Subtest: a retired saved step preserves answers and removes obsolete draft fields
+ok 54 - a retired saved step preserves answers and removes obsolete draft fields
+  ---
+  duration_ms: 1.098167
+  type: 'test'
+  ...
+# Subtest: saved profile, language, and in-progress draft remain independent
+ok 55 - saved profile, language, and in-progress draft remain independent
+  ---
+  duration_ms: 0.989292
+  type: 'test'
+  ...
+# Subtest: failed profile write preserves the previous profile and recoverable draft
+ok 56 - failed profile write preserves the previous profile and recoverable draft
+  ---
+  duration_ms: 0.766583
+  type: 'test'
+  ...
+# Subtest: 1 food items automatically generate food cards once, including with tracked ingredients
+ok 57 - 1 food items automatically generate food cards once, including with tracked ingredients
+  ---
+  duration_ms: 134.718042
+  type: 'test'
+  ...
+# Subtest: 2 food items automatically generate food cards once, including with tracked ingredients
+ok 58 - 2 food items automatically generate food cards once, including with tracked ingredients
+  ---
+  duration_ms: 20.218875
+  type: 'test'
+  ...
+# Subtest: 3 food items automatically generate food cards once, including with tracked ingredients
+ok 59 - 3 food items automatically generate food cards once, including with tracked ingredients
+  ---
+  duration_ms: 14.918625
+  type: 'test'
+  ...
+# Subtest: empty meal does not automatically generate
+ok 60 - empty meal does not automatically generate
+  ---
+  duration_ms: 9.382208
+  type: 'test'
+  ...
+# Subtest: four foods does not automatically generate
+ok 61 - four foods does not automatically generate
+  ---
+  duration_ms: 11.692708
+  type: 'test'
+  ...
+# Subtest: unreviewed meal does not automatically generate
+ok 62 - unreviewed meal does not automatically generate
+  ---
+  duration_ms: 12.058584
+  type: 'test'
+  ...
+# Subtest: waits for existing cards before generating and preserves saved/dismissed food cards
+ok 63 - waits for existing cards before generating and preserves saved/dismissed food cards
+  ---
+  duration_ms: 24.312417
+  type: 'test'
+  ...
+# Subtest: cached targets wait for the focus refresh and do not regenerate existing cards
+ok 64 - cached targets wait for the focus refresh and do not regenerate existing cards
+  ---
+  duration_ms: 12.86675
+  type: 'test'
+  ...
+# Subtest: failed automatic generation retains all targets for explicit retry without looping
+ok 65 - failed automatic generation retains all targets for explicit retry without looping
+  ---
+  duration_ms: 6.012167
+  type: 'test'
+  ...
+# Subtest: a partial server result retries only the missing food card
+ok 66 - a partial server result retries only the missing food card
+  ---
+  duration_ms: 17.029041
+  type: 'test'
+  ...
+# Subtest: automatic targets can be changed to existing cards without generating duplicates
+ok 67 - automatic targets can be changed to existing cards without generating duplicates
+  ---
+  duration_ms: 12.538666
+  type: 'test'
+  ...
+# Subtest: adding a new target reuses an existing card and only generates the missing card
+ok 68 - adding a new target reuses an existing card and only generates the missing card
+  ---
+  duration_ms: 12.8445
+  type: 'test'
+  ...
+# Subtest: all-eaten meals never generate recommendations or show old cards
+ok 69 - all-eaten meals never generate recommendations or show old cards
+  ---
+  duration_ms: 5.202166
+  type: 'test'
+  ...
+# Subtest: mixed meals generate only non-eaten foods and hide existing eaten cards
+ok 70 - mixed meals generate only non-eaten foods and hide existing eaten cards
+  ---
+  duration_ms: 4.944667
+  type: 'test'
+  ...
+# Subtest: saving updates the meal observer and refetches the saved list without losing another card
+ok 71 - saving updates the meal observer and refetches the saved list without losing another card
+  ---
+  duration_ms: 96.183667
+  type: 'test'
+  ...
+# Subtest: failed save preserves both observed lists and an explicit retry adds the card once
+ok 72 - failed save preserves both observed lists and an explicit retry adds the card once
+  ---
+  duration_ms: 21.496875
+  type: 'test'
+  ...
+# Subtest: removal hides only the selected card while pending and commits the pending meal status
+ok 73 - removal hides only the selected card while pending and commits the pending meal status
+  ---
+  duration_ms: 11.300667
+  type: 'test'
+  ...
+# Subtest: failed removal restores the exact list before refetch completes; retry removes only that card
+ok 74 - failed removal restores the exact list before refetch completes; retry removes only that card
+  ---
+  duration_ms: 38.285958
+  type: 'test'
+  ...
+# Subtest: failed saved-list refresh keeps existing data and retry reflects the successful save
+ok 75 - failed saved-list refresh keeps existing data and retry reflects the successful save
+  ---
+  duration_ms: 21.905791
+  type: 'test'
+  ...
+# Subtest: Android confirmation commits the selected local date immediately and closes
+ok 76 - Android confirmation commits the selected local date immediately and closes
+  ---
+  duration_ms: 2.520167
+  type: 'test'
+  ...
+# Subtest: Android cancellation or system back closes without saving
+ok 77 - Android cancellation or system back closes without saving
+  ---
+  duration_ms: 0.5435
+  type: 'test'
+  ...
+# Subtest: iOS wheel edits wait for confirmation and closing discards pending changes
+ok 78 - iOS wheel edits wait for confirmation and closing discards pending changes
+  ---
+  duration_ms: 0.24625
+  type: 'test'
+  ...
+# Subtest: web dropdown confirmation still uses selected parts and clamps the day
+ok 79 - web dropdown confirmation still uses selected parts and clamps the day
+  ---
+  duration_ms: 0.105083
+  type: 'test'
+  ...
+# Subtest: Meal Details opens one native picker on mobile and keeps web date parts
+ok 80 - Meal Details opens one native picker on mobile and keeps web date parts
+  ---
+  duration_ms: 30.31275
+  type: 'test'
+  ...
+# Subtest: native pickers cap selection at now and future confirmations cannot be saved
+ok 81 - native pickers cap selection at now and future confirmations cannot be saved
+  ---
+  duration_ms: 0.625084
+  type: 'test'
+  ...
+# Subtest: new date inputs start today and opening an old draft preserves its date
+ok 82 - new date inputs start today and opening an old draft preserves its date
+  ---
+  duration_ms: 0.152917
+  type: 'test'
+  ...
+# Subtest: web date options end at today and switching from a past December clamps the month
+ok 83 - web date options end at today and switching from a past December clamps the month
+  ---
+  duration_ms: 13.474125
+  type: 'test'
+  ...
+# Subtest: native UTC selection preserves historical dates without changing stored date strings
+ok 84 - native UTC selection preserves historical dates without changing stored date strings
+  ---
+  duration_ms: 16.096292
+  type: 'test'
+  ...
+# Subtest: Done finishes an inline ingredient chip (photo: true)
+ok 85 - Done finishes an inline ingredient chip (photo: true)
+  ---
+  duration_ms: 14.1355
+  type: 'test'
+  ...
+# Subtest: Done finishes an inline ingredient chip (photo: false)
+ok 86 - Done finishes an inline ingredient chip (photo: false)
+  ---
+  duration_ms: 2.702625
+  type: 'test'
+  ...
+# Subtest: blur trims surrounding whitespace and preserves the entered spelling
+ok 87 - blur trims surrounding whitespace and preserves the entered spelling
+  ---
+  duration_ms: 3.55025
+  type: 'test'
+  ...
+# Subtest: clicking empty space finishes the chip without requiring a catalog selection
+ok 88 - clicking empty space finishes the chip without requiring a catalog selection
+  ---
+  duration_ms: 5.228333
+  type: 'test'
+  ...
+# Subtest: Done and outside clicks discard blank placeholder chips
+ok 89 - Done and outside clicks discard blank placeholder chips
+  ---
+  duration_ms: 67.534208
+  type: 'test'
+  ...
+# Subtest: duplicates remain editable without adding a repeated chip
+ok 90 - duplicates remain editable without adding a repeated chip
+  ---
+  duration_ms: 22.028583
+  type: 'test'
+  ...
+# Subtest: a rejected addition keeps the ingredient chip editable
+ok 91 - a rejected addition keeps the ingredient chip editable
+  ---
+  duration_ms: 4.936917
+  type: 'test'
+  ...
+# Subtest: submit, blur, pointer, and touch events only finish the chip once
+ok 92 - submit, blur, pointer, and touch events only finish the chip once
+  ---
+  duration_ms: 3.898167
+  type: 'test'
+  ...
+# Subtest: touching within the input preserves editing and long text stays in the chip list
+ok 93 - touching within the input preserves editing and long text stays in the chip list
+  ---
+  duration_ms: 3.87575
+  type: 'test'
+  ...
+# Subtest: finished chips support removal and adding another ingredient
+ok 94 - finished chips support removal and adding another ingredient
+  ---
+  duration_ms: 14.373625
+  type: 'test'
+  ...
+# Subtest: only the explicit removal button deletes an ingredient and has a mobile touch target
+ok 95 - only the explicit removal button deletes an ingredient and has a mobile touch target
+  ---
+  duration_ms: 2.353375
+  type: 'test'
+  ...
+# Subtest: Korean free-text names can be finished through the check-in view
+ok 96 - Korean free-text names can be finished through the check-in view
+  ---
+  duration_ms: 11.291458
+  type: 'test'
+  ...
+# Subtest: meal suggestions do not request the ingredient catalog
+ok 97 - meal suggestions do not request the ingredient catalog
+  ---
+  duration_ms: 0.128667
+  type: 'test'
+  ...
+# Subtest: shared editor preserves the after-meal caller without catalog validation props
+ok 98 - shared editor preserves the after-meal caller without catalog validation props
+  ---
+  duration_ms: 2.714542
+  type: 'test'
+  ...
+# Subtest: saving a meal keeps the before photo; manual after-meal review may omit its photo
+ok 99 - saving a meal keeps the before photo; manual after-meal review may omit its photo
+  ---
+  duration_ms: 6.423042
+  type: 'test'
+  ...
+# Subtest: native menus preserve ids, show selection, and ignore unknown action events
+ok 100 - native menus preserve ids, show selection, and ignore unknown action events
+  ---
+  duration_ms: 2.087791
+  type: 'test'
+  ...
+# Subtest: disabled and empty native dropdowns expose no menu or selection action
+ok 101 - disabled and empty native dropdowns expose no menu or selection action
+  ---
+  duration_ms: 0.135958
+  type: 'test'
+  ...
+# Subtest: shared age and cooking dropdowns use native menus and retain unlisted display values
+ok 102 - shared age and cooking dropdowns use native menus and retain unlisted display values
+  ---
+  duration_ms: 0.467833
+  type: 'test'
+  ...
+# Subtest: web keeps its custom dropdown and commits the original option id on selection
+ok 103 - web keeps its custom dropdown and commits the original option id on selection
+  ---
+  duration_ms: 0.291292
+  type: 'test'
+  ...
+# Subtest: profile age editing uses native menus with localized labels and stable ids
+ok 104 - profile age editing uses native menus with localized labels and stable ids
+  ---
+  duration_ms: 1.365875
+  type: 'test'
+  ...
+# Subtest: calendar uses native year menus newest first and scrolls web years to selection
+ok 105 - calendar uses native year menus newest first and scrolls web years to selection
+  ---
+  duration_ms: 18.694
+  type: 'test'
+  ...
+# Subtest: past calendar years expose December in native month menus
+ok 106 - past calendar years expose December in native month menus
+  ---
+  duration_ms: 2.498209
+  type: 'test'
+  ...
+# Subtest: difficulty category, texture question, and value menus preserve dependent selection rules
+ok 107 - difficulty category, texture question, and value menus preserve dependent selection rules
+  ---
+  duration_ms: 4.462083
+  type: 'test'
+  ...
+# Subtest: historical year menus keep month labels paired with their numeric values
+ok 108 - historical year menus keep month labels paired with their numeric values
+  ---
+  duration_ms: 22.574667
+  type: 'test'
+  ...
+# Subtest: a fresh signed-in draft is prefilled once and cleared account fields stay empty through autosave and remount
+ok 109 - a fresh signed-in draft is prefilled once and cleared account fields stay empty through autosave and remount
+  ---
+  duration_ms: 15.081166
+  type: 'test'
+  ...
+# Subtest: restoration preserves empty and whitespace account fields alongside later answers
+ok 110 - restoration preserves empty and whitespace account fields alongside later answers
+  ---
+  duration_ms: 3.440417
+  type: 'test'
+  ...
+# Subtest: signing in after fresh signed-out initialization still prefills the account once
+ok 111 - signing in after fresh signed-out initialization still prefills the account once
+  ---
+  duration_ms: 5.430125
+  type: 'test'
+  ...
+# Subtest: signing in preserves restored blanks and account fields already edited while signed out
+ok 112 - signing in preserves restored blanks and account fields already edited while signed out
+  ---
+  duration_ms: 3.991
+  type: 'test'
+  ...
+# Subtest: profile editing cannot restore a cleared account field when another answer changes
+ok 113 - profile editing cannot restore a cleared account field when another answer changes
+  ---
+  duration_ms: 3.074958
+  type: 'test'
+  ...
+# Subtest: safe foods add without optional details and restore drafts
+ok 114 - safe foods add without optional details and restore drafts
+  ---
+  duration_ms: 4.526125
+  type: 'test'
+  ...
+# Subtest: legacy recommendation requires explicit restriction answers and confirmed review evidence
+ok 115 - legacy recommendation requires explicit restriction answers and confirmed review evidence
+  ---
+  duration_ms: 8.2525
+  type: 'test'
+  ...
+# Subtest: legacy saved evidence stops being actionable when its owner, safety or serving form changes
+ok 116 - legacy saved evidence stops being actionable when its owner, safety or serving form changes
+  ---
+  duration_ms: 0.233917
+  type: 'test'
+  ...
+# Subtest: failed server generation preserves requested targets for a successful explicit retry
+ok 117 - failed server generation preserves requested targets for a successful explicit retry
+  ---
+  duration_ms: 65.510166
+  type: 'test'
+  ...
+# Subtest: legacy forms ignore retired traits while preserving serving and difficulty checks
+ok 118 - legacy forms ignore retired traits while preserving serving and difficulty checks
+  ---
+  duration_ms: 0.209458
+  type: 'test'
+  ...
+# Subtest: new food dialog has empty inputs, disabled save, and no inferred food name
+ok 119 - new food dialog has empty inputs, disabled save, and no inferred food name
+  ---
+  duration_ms: 26.117916
+  type: 'test'
+  ...
+# Subtest: editing keeps caregiver food and optional details; adding does not change title after typing
+ok 120 - editing keeps caregiver food and optional details; adding does not change title after typing
+  ---
+  duration_ms: 13.262708
+  type: 'test'
+  ...
+# Subtest: replacement dialog is centered and exposes body and small gray hint separately
+ok 121 - replacement dialog is centered and exposes body and small gray hint separately
+  ---
+  duration_ms: 1.1915
+  type: 'test'
+  ...
+# Subtest: photo-free empty list has only entry guidance and the full-width add action
+ok 122 - photo-free empty list has only entry guidance and the full-width add action
+  ---
+  duration_ms: 8.649792
+  type: 'test'
+  ...
+# Subtest: photo empty list has guidance but hides the suggestion entry
+ok 123 - photo empty list has guidance but hides the suggestion entry
+  ---
+  duration_ms: 16.969042
+  type: 'test'
+  ...
+# Subtest: after-meal photo choice has no example photo, analysis action, or inferred results
+ok 124 - after-meal photo choice has no example photo, analysis action, or inferred results
+  ---
+  duration_ms: 2.116875
+  type: 'test'
+  ...
+# Subtest: height-fit photo reserves the full frame height and clips horizontal overflow
+ok 125 - height-fit photo reserves the full frame height and clips horizontal overflow
+  ---
+  duration_ms: 0.253833
+  type: 'test'
+  ...
+# Subtest: button press does not forward a native event into an optional food argument
+ok 126 - button press does not forward a native event into an optional food argument
+  ---
+  duration_ms: 2.373791
+  type: 'test'
+  ...
+# Subtest: save failure has a dedicated retry screen with the same meal and no extra foods
+ok 127 - save failure has a dedicated retry screen with the same meal and no extra foods
+  ---
+  duration_ms: 58.801708
+  type: 'test'
+  ...
+# Subtest: draft suggestion linking opens explicitly and shows actual source meal metadata
+ok 128 - draft suggestion linking opens explicitly and shows actual source meal metadata
+  ---
+  duration_ms: 6.476625
+  type: 'test'
+  ...
+# Subtest: onboarding review has the four summary cards without changing profile answers
+ok 129 - onboarding review has the four summary cards without changing profile answers
+  ---
+  duration_ms: 21.46675
+  type: 'test'
+  ...
+# Subtest: onboarding progress follows the eight remaining screens in both languages
+ok 130 - onboarding progress follows the eight remaining screens in both languages
+  ---
+  duration_ms: 134.248667
+  type: 'test'
+  ...
+# Subtest: account keeps the small password helper separate from the error
+ok 131 - account keeps the small password helper separate from the error
+  ---
+  duration_ms: 7.860666
+  type: 'test'
+  ...
+# Subtest: onboarding option ids equal the server enum values without their category
+ok 132 - onboarding option ids equal the server enum values without their category
+  ---
+  duration_ms: 0.161417
+  type: 'test'
+  ...
+# Subtest: ongoing meal entry shows real draft metadata and only an explicit continue action
+ok 133 - ongoing meal entry shows real draft metadata and only an explicit continue action
+  ---
+  duration_ms: 22.052792
+  type: 'test'
+  ...
+# Subtest: ongoing meal entry handles a photo-free empty draft without fake meal information
+ok 134 - ongoing meal entry handles a photo-free empty draft without fake meal information
+  ---
+  duration_ms: 6.099958
+  type: 'test'
+  ...
+# Subtest: saved-meal home renders real pending-review metadata and current Figma sections
+ok 135 - saved-meal home renders real pending-review metadata and current Figma sections
+  ---
+  duration_ms: 170.933833
+  type: 'test'
+  ...
+# Subtest: fresh home shows Sunday-first calendar and honest empty saved-suggestion state
+ok 136 - fresh home shows Sunday-first calendar and honest empty saved-suggestion state
+  ---
+  duration_ms: 13.601833
+  type: 'test'
+  ...
+# Subtest: home record read errors show retry instead of declaring a fresh account
+ok 137 - home record read errors show retry instead of declaring a fresh account
+  ---
+  duration_ms: 1.475625
+  type: 'test'
+  ...
+# Subtest: all tabs share four-tab navigation in both languages without Insight
+ok 138 - all tabs share four-tab navigation in both languages without Insight
+  ---
+  duration_ms: 37.006333
+  type: 'test'
+  ...
+# Subtest: bottom navigation absorbs device insets instead of adding extra bottom padding
+ok 139 - bottom navigation absorbs device insets instead of adding extra bottom padding
+  ---
+  duration_ms: 24.541291
+  type: 'test'
+  ...
+# Subtest: pressing a pending home card passes the existing meal ID without creating a new meal
+ok 140 - pressing a pending home card passes the existing meal ID without creating a new meal
+  ---
+  duration_ms: 3.045041
+  type: 'test'
+  ...
+# Subtest: before-meal segments follow current screens forward, backward, and without a photo
+ok 141 - before-meal segments follow current screens forward, backward, and without a photo
+  ---
+  duration_ms: 461.021542
+  type: 'test'
+  ...
+# Subtest: after-meal progress groups photos, outcomes and difficulties into three steps
+ok 142 - after-meal progress groups photos, outcomes and difficulties into three steps
+  ---
+  duration_ms: 221.139875
+  type: 'test'
+  ...
+# Subtest: difficulty Continue and Skip save directly without a suggestion confirmation step
+ok 143 - difficulty Continue and Skip save directly without a suggestion confirmation step
+  ---
+  duration_ms: 4.4675
+  type: 'test'
+  ...
+# Subtest: after-meal photo footer preserves navigation, photo validation, and draft retry
+ok 144 - after-meal photo footer preserves navigation, photo validation, and draft retry
+  ---
+  duration_ms: 5.371292
+  type: 'test'
+  ...
+# Subtest: MyPage header hides the language toggle in both languages
+ok 145 - MyPage header hides the language toggle in both languages
+  ---
+  duration_ms: 48.766875
+  type: 'test'
+  ...
+# Subtest: Outcome uses the shared header and preserves progress, caption and save errors
+ok 146 - Outcome uses the shared header and preserves progress, caption and save errors
+  ---
+  duration_ms: 0.914959
+  type: 'test'
+  ...
+# Subtest: outcome Continue saves directly with no difficulty targets; mixed meals still open difficulties
+ok 147 - outcome Continue saves directly with no difficulty targets; mixed meals still open difficulties
+  ---
+  duration_ms: 3.05475
+  type: 'test'
+  ...
+# Subtest: all-eaten review completion offers Home without a suggestion action
+ok 148 - all-eaten review completion offers Home without a suggestion action
+  ---
+  duration_ms: 0.550833
+  type: 'test'
+  ...
+# Subtest: dragging updates every acceptance level, clamps outside the track, and snaps on release
+ok 149 - dragging updates every acceptance level, clamps outside the track, and snaps on release
+  ---
+  duration_ms: 48.467375
+  type: 'test'
+  ...
+# Subtest: tapping the rail selects without clearing; tapping the selected label clears the optional value
+ok 150 - tapping the rail selects without clearing; tapping the selected label clears the optional value
+  ---
+  duration_ms: 9.21975
+  type: 'test'
+  ...
+# Subtest: unmeasured and interrupted gestures remain usable
+ok 151 - unmeasured and interrupted gestures remain usable
+  ---
+  duration_ms: 15.522584
+  type: 'test'
+  ...
+# Subtest: en: accessible adjustments announce labels and stay within bounds
+ok 152 - en: accessible adjustments announce labels and stay within bounds
+  ---
+  duration_ms: 26.755542
+  type: 'test'
+  ...
+# Subtest: ko: accessible adjustments announce labels and stay within bounds
+ok 153 - ko: accessible adjustments announce labels and stay within bounds
+  ---
+  duration_ms: 28.450334
+  type: 'test'
+  ...
+# Subtest: middle labels align with slider stops while edge labels stay inside
+ok 154 - middle labels align with slider stops while edge labels stay inside
+  ---
+  duration_ms: 11.618708
+  type: 'test'
+  ...
+# Subtest: account wipe removes profile, draft, meals, and photos for the child
+ok 155 - account wipe removes profile, draft, meals, and photos for the child
+  ---
+  duration_ms: 1.0585
+  type: 'test'
+  ...
+# Subtest: saved profiles can be cleared
+ok 156 - saved profiles can be cleared
+  ---
+  duration_ms: 0.196917
+  type: 'test'
+  ...
+# Subtest: review meal loads by ID and maps server ingredient IDs into review request
+ok 157 - review meal loads by ID and maps server ingredient IDs into review request
+  ---
+  duration_ms: 3.362
+  type: 'test'
+  ...
+# Subtest: food edit sends IDs only for existing foods and maps the new food to its server ID
+ok 158 - food edit sends IDs only for existing foods and maps the new food to its server ID
+  ---
+  duration_ms: 0.353708
+  type: 'test'
+  ...
+# Subtest: ingredient difficulties survive API saving and restore to their own review targets
+ok 159 - ingredient difficulties survive API saving and restore to their own review targets
+  ---
+  duration_ms: 114.82325
+  type: 'test'
+  ...
+# Subtest: tasteType/sweet: food and ingredient reason codes survive repeated API saves without notes
+ok 160 - tasteType/sweet: food and ingredient reason codes survive repeated API saves without notes
+  ---
+  duration_ms: 9.477
+  type: 'test'
+  ...
+# Subtest: color/other: food and ingredient reason codes survive repeated API saves without notes
+ok 161 - color/other: food and ingredient reason codes survive repeated API saves without notes
+  ---
+  duration_ms: 1.099625
+  type: 'test'
+  ...
+# Subtest: arrangement/other: food and ingredient reason codes survive repeated API saves without notes
+ok 162 - arrangement/other: food and ingredient reason codes survive repeated API saves without notes
+  ---
+  duration_ms: 5.416917
+  type: 'test'
+  ...
+# Subtest: texture/firm: food and ingredient reason codes survive repeated API saves without notes
+ok 163 - texture/firm: food and ingredient reason codes survive repeated API saves without notes
+  ---
+  duration_ms: 3.63125
+  type: 'test'
+  ...
+# Subtest: notSure/notSure: food and ingredient reason codes survive repeated API saves without notes
+ok 164 - notSure/notSure: food and ingredient reason codes survive repeated API saves without notes
+  ---
+  duration_ms: 8.318584
+  type: 'test'
+  ...
+# Subtest: retired shape/note is rejected before sending a review
+ok 165 - retired shape/note is rejected before sending a review
+  ---
+  duration_ms: 0.532125
+  type: 'test'
+  ...
+# Subtest: retired shape/notSure is rejected before sending a review
+ok 166 - retired shape/notSure is rejected before sending a review
+  ---
+  duration_ms: 0.10075
+  type: 'test'
+  ...
+# Subtest: en: selected ingredients get distinct editors with parent names and target-specific callbacks
+ok 167 - en: selected ingredients get distinct editors with parent names and target-specific callbacks
+  ---
+  duration_ms: 8.221791
+  type: 'test'
+  ...
+# Subtest: ko: selected ingredients get distinct editors with parent names and target-specific callbacks
+ok 168 - ko: selected ingredients get distinct editors with parent names and target-specific callbacks
+  ---
+  duration_ms: 0.336209
+  type: 'test'
+  ...
+# Subtest: deselection hides a target and excludes final tags while preserving draft tags for reselection
+ok 169 - deselection hides a target and excludes final tags while preserving draft tags for reselection
+  ---
+  duration_ms: 0.397
+  type: 'test'
+  ...
+# Subtest: editing keeps matching ingredient tags and inputs while removing deleted ingredients and foods
+ok 170 - editing keeps matching ingredient tags and inputs while removing deleted ingredients and foods
+  ---
+  duration_ms: 0.108917
+  type: 'test'
+  ...
+# Subtest: eaten foods and ingredients are excluded while separately untouched ingredients remain
+ok 171 - eaten foods and ingredients are excluded while separately untouched ingredients remain
+  ---
+  duration_ms: 0.155084
+  type: 'test'
+  ...
+# Subtest: en: four choices, repeated selection, dragging and accessible upper boundary
+ok 172 - en: four choices, repeated selection, dragging and accessible upper boundary
+  ---
+  duration_ms: 30.9645
+  type: 'test'
+  ...
+# Subtest: ko: four choices, repeated selection, dragging and accessible upper boundary
+ok 173 - ko: four choices, repeated selection, dragging and accessible upper boundary
+  ---
+  duration_ms: 11.873167
+  type: 'test'
+  ...
+# Subtest: ingredient cards gate Continue, retain removed answers, and survive collapsing
+ok 174 - ingredient cards gate Continue, retain removed answers, and survive collapsing
+  ---
+  duration_ms: 12.423625
+  type: 'test'
+  ...
+# Subtest: unclear answers appear as the final slider choice
+ok 175 - unclear answers appear as the final slider choice
+  ---
+  duration_ms: 0.278416
+  type: 'test'
+  ...
+# Subtest: AI suggestions remain separate from independently confirmed food and ingredient outcomes
+ok 176 - AI suggestions remain separate from independently confirmed food and ingredient outcomes
+  ---
+  duration_ms: 1.855791
+  type: 'test'
+  ...
+# Subtest: food edits retain matching ingredient IDs and drop removed ingredient outcomes
+ok 177 - food edits retain matching ingredient IDs and drop removed ingredient outcomes
+  ---
+  duration_ms: 0.196167
+  type: 'test'
+  ...
+# Subtest: difficulty tags keep multiple values but replace single-choice categories
+ok 178 - difficulty tags keep multiple values but replace single-choice categories
+  ---
+  duration_ms: 4.116542
+  type: 'test'
+  ...
+# Subtest: legacy follow-up drafts resume at difficulties without changing current steps
+ok 179 - legacy follow-up drafts resume at difficulties without changing current steps
+  ---
+  duration_ms: 1.941917
+  type: 'test'
+  ...
+# Subtest: final review follows pending autosaves and rejects unanswered results
+ok 180 - final review follows pending autosaves and rejects unanswered results
+  ---
+  duration_ms: 5.098125
+  type: 'test'
+  ...
+# Subtest: legacy reviews resume safely and omit retired feedback from saved results
+ok 181 - legacy reviews resume safely and omit retired feedback from saved results
+  ---
+  duration_ms: 1.1535
+  type: 'test'
+  ...
+# Subtest: feedback uses a strict boolean property and migrates both legacy answers
+ok 182 - feedback uses a strict boolean property and migrates both legacy answers
+  ---
+  duration_ms: 0.508667
+  type: 'test'
+  ...
+# Subtest: signup sends the documented request and maps the response
+ok 183 - signup sends the documented request and maps the response
+  ---
+  duration_ms: 2.264875
+  type: 'test'
+  ...
+# Subtest: signup propagates request failures
+ok 184 - signup propagates request failures
+  ---
+  duration_ms: 0.444125
+  type: 'test'
+  ...
+# Subtest: login sends the documented request and maps the response
+ok 185 - login sends the documented request and maps the response
+  ---
+  duration_ms: 0.114
+  type: 'test'
+  ...
+# Subtest: login propagates request failures
+ok 186 - login propagates request failures
+  ---
+  duration_ms: 0.075416
+  type: 'test'
+  ...
+# Subtest: read user sends the documented request and maps the response
+ok 187 - read user sends the documented request and maps the response
+  ---
+  duration_ms: 0.11
+  type: 'test'
+  ...
+# Subtest: read user propagates request failures
+ok 188 - read user propagates request failures
+  ---
+  duration_ms: 0.136042
+  type: 'test'
+  ...
+# Subtest: rename user sends the documented request and maps the response
+ok 189 - rename user sends the documented request and maps the response
+  ---
+  duration_ms: 0.091333
+  type: 'test'
+  ...
+# Subtest: rename user propagates request failures
+ok 190 - rename user propagates request failures
+  ---
+  duration_ms: 0.058458
+  type: 'test'
+  ...
+# Subtest: request email change sends the documented request and maps the response
+ok 191 - request email change sends the documented request and maps the response
+  ---
+  duration_ms: 0.109916
+  type: 'test'
+  ...
+# Subtest: request email change propagates request failures
+ok 192 - request email change propagates request failures
+  ---
+  duration_ms: 0.297
+  type: 'test'
+  ...
+# Subtest: confirm email change sends the documented request and maps the response
+ok 193 - confirm email change sends the documented request and maps the response
+  ---
+  duration_ms: 0.392666
+  type: 'test'
+  ...
+# Subtest: confirm email change propagates request failures
+ok 194 - confirm email change propagates request failures
+  ---
+  duration_ms: 0.476458
+  type: 'test'
+  ...
+# Subtest: delete account sends the documented request and maps the response
+ok 195 - delete account sends the documented request and maps the response
+  ---
+  duration_ms: 0.67825
+  type: 'test'
+  ...
+# Subtest: delete account propagates request failures
+ok 196 - delete account propagates request failures
+  ---
+  duration_ms: 0.417791
+  type: 'test'
+  ...
+# Subtest: signup rejects malformed server responses
+ok 197 - signup rejects malformed server responses
+  ---
+  duration_ms: 0.344583
+  type: 'test'
+  ...
+# Subtest: login rejects malformed server responses
+ok 198 - login rejects malformed server responses
+  ---
+  duration_ms: 0.116875
+  type: 'test'
+  ...
+# Subtest: read user rejects malformed server responses
+ok 199 - read user rejects malformed server responses
+  ---
+  duration_ms: 0.111083
+  type: 'test'
+  ...
+# Subtest: a 401 renews the session and retries the original request once
+ok 200 - a 401 renews the session and retries the original request once
+  ---
+  duration_ms: 57.6365
+  type: 'test'
+  ...
+# Subtest: rejected refresh preserves the old session and does not retry the request
+ok 201 - rejected refresh preserves the old session and does not retry the request
+  ---
+  duration_ms: 0.811542
+  type: 'test'
+  ...
+# Subtest: malformed tokens preserves the old session and does not retry the request
+ok 202 - malformed tokens preserves the old session and does not retry the request
+  ---
+  duration_ms: 0.289791
+  type: 'test'
+  ...
+# Subtest: simultaneous unauthorized requests share one token refresh
+ok 203 - simultaneous unauthorized requests share one token refresh
+  ---
+  duration_ms: 0.505583
+  type: 'test'
+  ...
+# Subtest: account change during refresh rejects stale tokens without replacing the new session
+ok 204 - account change during refresh rejects stale tokens without replacing the new session
+  ---
+  duration_ms: 0.369458
+  type: 'test'
+  ...
+# Subtest: a second unauthorized response stops after one retry
+ok 205 - a second unauthorized response stops after one retry
+  ---
+  duration_ms: 2.089208
+  type: 'test'
+  ...
+# Subtest: login failures never trigger session refresh
+ok 206 - login failures never trigger session refresh
+  ---
+  duration_ms: 0.502375
+  type: 'test'
+  ...
+# Subtest: auth session stores tokens in SecureStore and user in AsyncStorage
+ok 207 - auth session stores tokens in SecureStore and user in AsyncStorage
+  ---
+  duration_ms: 2.019333
+  type: 'test'
+  ...
+# Subtest: auth session migrates plaintext AsyncStorage tokens into SecureStore
+ok 208 - auth session migrates plaintext AsyncStorage tokens into SecureStore
+  ---
+  duration_ms: 0.652792
+  type: 'test'
+  ...
+# Subtest: stored UUID user session is cleared after the ID change
+ok 209 - stored UUID user session is cleared after the ID change
+  ---
+  duration_ms: 0.212834
+  type: 'test'
+  ...
+# Subtest: auth session falls back to AsyncStorage when SecureStore is unavailable
+ok 210 - auth session falls back to AsyncStorage when SecureStore is unavailable
+  ---
+  duration_ms: 0.192792
+  type: 'test'
+  ...
+# Subtest: auth failures map server codes and network errors
+ok 211 - auth failures map server codes and network errors
+  ---
+  duration_ms: 0.935583
+  type: 'test'
+  ...
+# Subtest: email-change uses a server-issued code instead of a local 123456
+ok 212 - email-change uses a server-issued code instead of a local 123456
+  ---
+  duration_ms: 0.13475
+  type: 'test'
+  ...
+# Subtest: Expo Go uses the Metro LAN host when no API URL is set
+ok 213 - Expo Go uses the Metro LAN host when no API URL is set
+  ---
+  duration_ms: 0.123167
+  type: 'test'
+  ...
+# Subtest: accepts valid date 1900-01-01
+ok 214 - accepts valid date 1900-01-01
+  ---
+  duration_ms: 1.167583
+  type: 'test'
+  ...
+# Subtest: accepts valid date 2200-12-31
+ok 215 - accepts valid date 2200-12-31
+  ---
+  duration_ms: 0.097916
+  type: 'test'
+  ...
+# Subtest: accepts valid date 2000-02-29
+ok 216 - accepts valid date 2000-02-29
+  ---
+  duration_ms: 0.046416
+  type: 'test'
+  ...
+# Subtest: accepts valid date 2024-02-29
+ok 217 - accepts valid date 2024-02-29
+  ---
+  duration_ms: 0.043542
+  type: 'test'
+  ...
+# Subtest: accepts valid date 2026-04-30
+ok 218 - accepts valid date 2026-04-30
+  ---
+  duration_ms: 0.042542
+  type: 'test'
+  ...
+# Subtest: accepts valid date 2026-12-31
+ok 219 - accepts valid date 2026-12-31
+  ---
+  duration_ms: 0.032584
+  type: 'test'
+  ...
+# Subtest: rejects invalid date "1899-12-31"
+ok 220 - rejects invalid date "1899-12-31"
+  ---
+  duration_ms: 0.04825
+  type: 'test'
+  ...
+# Subtest: rejects invalid date "2201-01-01"
+ok 221 - rejects invalid date "2201-01-01"
+  ---
+  duration_ms: 0.033833
+  type: 'test'
+  ...
+# Subtest: rejects invalid date "1900-02-29"
+ok 222 - rejects invalid date "1900-02-29"
+  ---
+  duration_ms: 0.043167
+  type: 'test'
+  ...
+# Subtest: rejects invalid date "2100-02-29"
+ok 223 - rejects invalid date "2100-02-29"
+  ---
+  duration_ms: 0.033834
+  type: 'test'
+  ...
+# Subtest: rejects invalid date "2026-02-29"
+ok 224 - rejects invalid date "2026-02-29"
+  ---
+  duration_ms: 0.030584
+  type: 'test'
+  ...
+# Subtest: rejects invalid date "2026-04-31"
+ok 225 - rejects invalid date "2026-04-31"
+  ---
+  duration_ms: 0.044959
+  type: 'test'
+  ...
+# Subtest: rejects invalid date "2026-00-01"
+ok 226 - rejects invalid date "2026-00-01"
+  ---
+  duration_ms: 0.032625
+  type: 'test'
+  ...
+# Subtest: rejects invalid date "2026-13-01"
+ok 227 - rejects invalid date "2026-13-01"
+  ---
+  duration_ms: 0.033083
+  type: 'test'
+  ...
+# Subtest: rejects invalid date "2026-01-00"
+ok 228 - rejects invalid date "2026-01-00"
+  ---
+  duration_ms: 0.028833
+  type: 'test'
+  ...
+# Subtest: rejects invalid date "2026-01-32"
+ok 229 - rejects invalid date "2026-01-32"
+  ---
+  duration_ms: 0.033166
+  type: 'test'
+  ...
+# Subtest: rejects invalid date "2026-1-01"
+ok 230 - rejects invalid date "2026-1-01"
+  ---
+  duration_ms: 0.028
+  type: 'test'
+  ...
+# Subtest: rejects invalid date ""
+ok 231 - rejects invalid date ""
+  ---
+  duration_ms: 0.027791
+  type: 'test'
+  ...
+# Subtest: rejects invalid date null
+ok 232 - rejects invalid date null
+  ---
+  duration_ms: 0.028459
+  type: 'test'
+  ...
+# Subtest: rejects invalid date 20261023
+ok 233 - rejects invalid date 20261023
+  ---
+  duration_ms: 0.026166
+  type: 'test'
+  ...
+# Subtest: calendar includes all 29 days of 2024-2 in complete weeks
+ok 234 - calendar includes all 29 days of 2024-2 in complete weeks
+  ---
+  duration_ms: 1.094875
+  type: 'test'
+  ...
+# Subtest: calendar includes all 28 days of 2026-2 in complete weeks
+ok 235 - calendar includes all 28 days of 2026-2 in complete weeks
+  ---
+  duration_ms: 0.099458
+  type: 'test'
+  ...
+# Subtest: calendar includes all 30 days of 2026-4 in complete weeks
+ok 236 - calendar includes all 30 days of 2026-4 in complete weeks
+  ---
+  duration_ms: 0.120584
+  type: 'test'
+  ...
+# Subtest: calendar includes all 31 days of 2026-1 in complete weeks
+ok 237 - calendar includes all 31 days of 2026-1 in complete weeks
+  ---
+  duration_ms: 0.096333
+  type: 'test'
+  ...
+# Subtest: shifts month index 0 by -1 across year boundaries
+ok 238 - shifts month index 0 by -1 across year boundaries
+  ---
+  duration_ms: 0.074875
+  type: 'test'
+  ...
+# Subtest: shifts month index 11 by 1 across year boundaries
+ok 239 - shifts month index 11 by 1 across year boundaries
+  ---
+  duration_ms: 0.03325
+  type: 'test'
+  ...
+# Subtest: shifts month index 5 by 0 across year boundaries
+ok 240 - shifts month index 5 by 0 across year boundaries
+  ---
+  duration_ms: 0.028125
+  type: 'test'
+  ...
+# Subtest: shifts month index 5 by 12 across year boundaries
+ok 241 - shifts month index 5 by 12 across year boundaries
+  ---
+  duration_ms: 0.02675
+  type: 'test'
+  ...
+# Subtest: all seven radio rows select through the complete label/description row
+ok 242 - all seven radio rows select through the complete label/description row
+  ---
+  duration_ms: 29.766125
+  type: 'test'
+  ...
+# Subtest: every selectable difficulty maps to one of the 77 server reasons and back
+ok 243 - every selectable difficulty maps to one of the 77 server reasons and back
+  ---
+  duration_ms: 5.745792
+  type: 'test'
+  ...
+# Subtest: reasons follow the server path format
+ok 244 - reasons follow the server path format
+  ---
+  duration_ms: 0.394416
+  type: 'test'
+  ...
+# Subtest: unsupported categories and malformed reasons are rejected
+ok 245 - unsupported categories and malformed reasons are rejected
+  ---
+  duration_ms: 0.6725
+  type: 'test'
+  ...
+# Subtest: meal write sends uppercase values and no IDs, grouping suggestion links per food
+ok 246 - meal write sends uppercase values and no IDs, grouping suggestion links per food
+  ---
+  duration_ms: 8.751208
+  type: 'test'
+  ...
+# Subtest: meal write rejects a response whose foods do not match the request
+ok 247 - meal write rejects a response whose foods do not match the request
+  ---
+  duration_ms: 1.051833
+  type: 'test'
+  ...
+# Subtest: saved suggestions and meal details use the new collection routes
+ok 248 - saved suggestions and meal details use the new collection routes
+  ---
+  duration_ms: 0.556667
+  type: 'test'
+  ...
+# Subtest: valid calendar dates
+ok 249 - valid calendar dates
+  ---
+  duration_ms: 1.0025
+  type: 'test'
+  ...
+# Subtest: unconfirmed AI and incomplete/empty meals cannot be saved
+ok 250 - unconfirmed AI and incomplete/empty meals cannot be saved
+  ---
+  duration_ms: 0.470583
+  type: 'test'
+  ...
+# Subtest: stored input is validated, including child ownership and duplicate foods
+ok 251 - stored input is validated, including child ownership and duplicate foods
+  ---
+  duration_ms: 0.176708
+  type: 'test'
+  ...
+# Subtest: calendar defaults to today and rejects future dates and month navigation
+ok 252 - calendar defaults to today and rejects future dates and month navigation
+  ---
+  duration_ms: 36.819625
+  type: 'test'
+  ...
+# Subtest: calendar stops at January 1900 and still allows moving forward
+ok 253 - calendar stops at January 1900 and still allows moving forward
+  ---
+  duration_ms: 2.852666
+  type: 'test'
+  ...
+# Subtest: a page push waits until native sheet dismissal completes
+ok 254 - a page push waits until native sheet dismissal completes
+  ---
+  duration_ms: 32.994
+  type: 'test'
+  ...
+# Subtest: leaving during sheet presentation waits for presentation and then dismissal
+ok 255 - leaving during sheet presentation waits for presentation and then dismissal
+  ---
+  duration_ms: 6.232166
+  type: 'test'
+  ...
+# Subtest: tab replacements and back actions wait for the sheet before replaying
+ok 256 - tab replacements and back actions wait for the sheet before replaying
+  ---
+  duration_ms: 4.980542
+  type: 'test'
+  ...
+# Subtest: Android handles its transition-complete event arriving before the appear event
+ok 257 - Android handles its transition-complete event arriving before the appear event
+  ---
+  duration_ms: 3.3075
+  type: 'test'
+  ...
+# Subtest: rapid taps and late native dismissal events navigate only once
+ok 258 - rapid taps and late native dismissal events navigate only once
+  ---
+  duration_ms: 2.85125
+  type: 'test'
+  ...
+# Subtest: returning to Meal History presents a fresh sheet and can leave again
+ok 259 - returning to Meal History presents a fresh sheet and can leave again
+  ---
+  duration_ms: 8.9645
+  type: 'test'
+  ...
+# Subtest: native user dismissal and navigation before sheet mounting do not wait indefinitely
+ok 260 - native user dismissal and navigation before sheet mounting do not wait indefinitely
+  ---
+  duration_ms: 7.044583
+  type: 'test'
+  ...
+# Subtest: native sheet waits for layout, leaves controls interactive, and closes on blur
+ok 261 - native sheet waits for layout, leaves controls interactive, and closes on blur
+  ---
+  duration_ms: 29.016125
+  type: 'test'
+  ...
+# Subtest: Android uses its stack height and long calendars retain a usable compact sheet
+ok 262 - Android uses its stack height and long calendars retain a usable compact sheet
+  ---
+  duration_ms: 4.623333
+  type: 'test'
+  ...
+# Subtest: loading and errors take precedence over an empty sheet
+ok 263 - loading and errors take precedence over an empty sheet
+  ---
+  duration_ms: 6.247583
+  type: 'test'
+  ...
+# Subtest: empty history offers check-in and an unmatched search displays its query
+ok 264 - empty history offers check-in and an unmatched search displays its query
+  ---
+  duration_ms: 0.706417
+  type: 'test'
+  ...
+# Subtest: populated sheet preserves review badges and navigation without gesture refresh
+ok 265 - populated sheet preserves review badges and navigation without gesture refresh
+  ---
+  duration_ms: 6.851291
+  type: 'test'
+  ...
+# Subtest: search and date/review filters stay at the top of the meal sheet and retain their actions
+ok 266 - search and date/review filters stay at the top of the meal sheet and retain their actions
+  ---
+  duration_ms: 3.951959
+  type: 'test'
+  ...
+# Subtest: minimum height shows just the filter rows until the sheet expands
+ok 267 - minimum height shows just the filter rows until the sheet expands
+  ---
+  duration_ms: 5.321458
+  type: 'test'
+  ...
+# Subtest: detent changes switch minimum mode and measured filters resize the minimum height
+ok 268 - detent changes switch minimum mode and measured filters resize the minimum height
+  ---
+  duration_ms: 3.389375
+  type: 'test'
+  ...
+# Subtest: iOS navigation stays above the native sheet without hiding accessible content
+ok 269 - iOS navigation stays above the native sheet without hiding accessible content
+  ---
+  duration_ms: 9.996334
+  type: 'test'
+  ...
+# Subtest: calendar uses Sunday-first weeks and ISO month keys
+ok 270 - calendar uses Sunday-first weeks and ISO month keys
+  ---
+  duration_ms: 3.653834
+  type: 'test'
+  ...
+# Subtest: meal list sorts latest first and prefers the before photo thumbnail
+ok 271 - meal list sorts latest first and prefers the before photo thumbnail
+  ---
+  duration_ms: 9.658
+  type: 'test'
+  ...
+# Subtest: frontend search matches food names or ingredients and can hide reviewed meals
+ok 272 - frontend search matches food names or ingredients and can hide reviewed meals
+  ---
+  duration_ms: 0.16625
+  type: 'test'
+  ...
+# Subtest: server meal details drive history search, review filter, and linked suggestion cards
+ok 273 - server meal details drive history search, review filter, and linked suggestion cards
+  ---
+  duration_ms: 0.934458
+  type: 'test'
+  ...
+# Subtest: meal history requests use the authenticated v1 collection and delete route
+ok 274 - meal history requests use the authenticated v1 collection and delete route
+  ---
+  duration_ms: 170.9795
+  type: 'test'
+  ...
+# Subtest: food cards join stored outcomes, difficulties, and linked suggestions
+ok 275 - food cards join stored outcomes, difficulties, and linked suggestions
+  ---
+  duration_ms: 0.259583
+  type: 'test'
+  ...
+# Subtest: meal date parts stay stable for a fixed ISO date
+ok 276 - meal date parts stay stable for a fixed ISO date
+  ---
+  duration_ms: 5.649875
+  type: 'test'
+  ...
+# Subtest: bookmarking a linked suggestion toggles the saved flag without dropping it on a later unsave
+ok 277 - bookmarking a linked suggestion toggles the saved flag without dropping it on a later unsave
+  ---
+  duration_ms: 0.138916
+  type: 'test'
+  ...
+# Subtest: meal history food and ingredient cards preserve managed suggestion routing
+ok 278 - meal history food and ingredient cards preserve managed suggestion routing
+  ---
+  duration_ms: 0.131667
+  type: 'test'
+  ...
+# Subtest: photo readability waits for the web Image.getSize callbacks
+ok 279 - photo readability waits for the web Image.getSize callbacks
+  ---
+  duration_ms: 0.976958
+  type: 'test'
+  ...
+# Subtest: saving a meal keeps the before photo; manual after-meal review may omit its photo
+ok 280 - saving a meal keeps the before photo; manual after-meal review may omit its photo
+  ---
+  duration_ms: 3.72425
+  type: 'test'
+  ...
+# Subtest: autosaves are ordered, recover edits and migrate interrupted legacy analysis safely
+ok 281 - autosaves are ordered, recover edits and migrate interrupted legacy analysis safely
+  ---
+  duration_ms: 1.852125
+  type: 'test'
+  ...
+# Subtest: new food is blank and unconfirmed legacy photo fixtures cannot become caregiver foods
+ok 282 - new food is blank and unconfirmed legacy photo fixtures cannot become caregiver foods
+  ---
+  duration_ms: 1.166666
+  type: 'test'
+  ...
+# Subtest: legacy origin becomes provenance while explicit confirmation is preserved
+ok 283 - legacy origin becomes provenance while explicit confirmation is preserved
+  ---
+  duration_ms: 0.433708
+  type: 'test'
+  ...
+# Subtest: legacy completed receipts preserve confirmed records even when their source was AI
+ok 284 - legacy completed receipts preserve confirmed records even when their source was AI
+  ---
+  duration_ms: 0.113334
+  type: 'test'
+  ...
+# Subtest: legacy goal drafts and receipts retain meals while discarding retired data
+ok 285 - legacy goal drafts and receipts retain meals while discarding retired data
+  ---
+  duration_ms: 5.191042
+  type: 'test'
+  ...
+# Subtest: retired food history is removed from legacy drafts, editors, receipts and meals
+ok 286 - retired food history is removed from legacy drafts, editors, receipts and meals
+  ---
+  duration_ms: 0.605125
+  type: 'test'
+  ...
+# Subtest: legacy food traits are removed from meals, drafts and editor data
+ok 287 - legacy food traits are removed from meals, drafts and editor data
+  ---
+  duration_ms: 0.51
+  type: 'test'
+  ...
+# Subtest: meal suggestions list includes all statuses and generation sends food targets only
+ok 288 - meal suggestions list includes all statuses and generation sends food targets only
+  ---
+  duration_ms: 4.025709
+  type: 'test'
+  ...
+# Subtest: generation rejects a response that does not match the requested foods
+ok 289 - generation rejects a response that does not match the requested foods
+  ---
+  duration_ms: 0.180042
+  type: 'test'
+  ...
+# Subtest: saved, dismissed, and undo decisions use the v1 decision route
+ok 290 - saved, dismissed, and undo decisions use the v1 decision route
+  ---
+  duration_ms: 0.271958
+  type: 'test'
+  ...
+# Subtest: every dismiss reason maps to a server value and old values are rejected
+ok 291 - every dismiss reason maps to a server value and old values are rejected
+  ---
+  duration_ms: 0.236458
+  type: 'test'
+  ...
+# Subtest: responses with old lowercase values or the old shape are rejected
+ok 292 - responses with old lowercase values or the old shape are rejected
+  ---
+  duration_ms: 0.154542
+  type: 'test'
+  ...
+# Subtest: target choices contain reviewed foods only and exclude tracked ingredients
+ok 293 - target choices contain reviewed foods only and exclude tracked ingredients
+  ---
+  duration_ms: 0.170417
+  type: 'test'
+  ...
+# Subtest: MyPage toggles both ways and retains the language on a failed save, then retries
+ok 294 - MyPage toggles both ways and retains the language on a failed save, then retries
+  ---
+  duration_ms: 18.602042
+  type: 'test'
+  ...
+# Subtest: empty food summaries show nothing and skip none
+ok 295 - empty food summaries show nothing and skip none
+  ---
+  duration_ms: 1.014666
+  type: 'test'
+  ...
+# Subtest: caregiver line and email send rules follow the My Page rules
+ok 296 - caregiver line and email send rules follow the My Page rules
+  ---
+  duration_ms: 0.337375
+  type: 'test'
+  ...
+# Subtest: review return drops the from=review origin so Previous leaves review
+ok 297 - review return drops the from=review origin so Previous leaves review
+  ---
+  duration_ms: 1.123042
+  type: 'test'
+  ...
+# Subtest: discard waits out an in-flight save so a deleted draft is not rewritten
+ok 298 - discard waits out an in-flight save so a deleted draft is not rewritten
+  ---
+  duration_ms: 0.174042
+  type: 'test'
+  ...
+# Subtest: onboarding write prefixes restriction categories and never sends safe food IDs
+ok 299 - onboarding write prefixes restriction categories and never sends safe food IDs
+  ---
+  duration_ms: 2.722625
+  type: 'test'
+  ...
+# Subtest: none answers become ALLERGY.NONE or are omitted
+ok 300 - none answers become ALLERGY.NONE or are omitted
+  ---
+  duration_ms: 0.12025
+  type: 'test'
+  ...
+# Subtest: server profile restores app shape with server IDs
+ok 301 - server profile restores app shape with server IDs
+  ---
+  duration_ms: 0.332709
+  type: 'test'
+  ...
+# Subtest: missing categories restore as none answers and empty lists
+ok 302 - missing categories restore as none answers and empty lists
+  ---
+  duration_ms: 0.07525
+  type: 'test'
+  ...
+# Subtest: onboarding API reads and writes the authenticated account path
+ok 303 - onboarding API reads and writes the authenticated account path
+  ---
+  duration_ms: 0.433791
+  type: 'test'
+  ...
+# Subtest: API converts dietary pattern null to null without touching restrictions
+ok 304 - API converts dietary pattern null to null without touching restrictions
+  ---
+  duration_ms: 0.103375
+  type: 'test'
+  ...
+# Subtest: API converts dietary pattern vegan to VEGAN without touching restrictions
+ok 305 - API converts dietary pattern vegan to VEGAN without touching restrictions
+  ---
+  duration_ms: 0.122
+  type: 'test'
+  ...
+# Subtest: API converts dietary pattern lacto_vegetarian to LACTO_VEGETARIAN without touching restrictions
+ok 306 - API converts dietary pattern lacto_vegetarian to LACTO_VEGETARIAN without touching restrictions
+  ---
+  duration_ms: 0.06825
+  type: 'test'
+  ...
+# Subtest: API converts dietary pattern ovo_vegetarian to OVO_VEGETARIAN without touching restrictions
+ok 307 - API converts dietary pattern ovo_vegetarian to OVO_VEGETARIAN without touching restrictions
+  ---
+  duration_ms: 0.064583
+  type: 'test'
+  ...
+# Subtest: API converts dietary pattern lacto_ovo_vegetarian to LACTO_OVO_VEGETARIAN without touching restrictions
+ok 308 - API converts dietary pattern lacto_ovo_vegetarian to LACTO_OVO_VEGETARIAN without touching restrictions
+  ---
+  duration_ms: 0.055334
+  type: 'test'
+  ...
+# Subtest: API converts dietary pattern pescatarian to PESCATARIAN without touching restrictions
+ok 309 - API converts dietary pattern pescatarian to PESCATARIAN without touching restrictions
+  ---
+  duration_ms: 0.054333
+  type: 'test'
+  ...
+# Subtest: API converts dietary pattern flexitarian to FLEXITARIAN without touching restrictions
+ok 310 - API converts dietary pattern flexitarian to FLEXITARIAN without touching restrictions
+  ---
+  duration_ms: 0.0535
+  type: 'test'
+  ...
+# Subtest: API converts dietary pattern no_specific_pattern to NO_SPECIFIC_PATTERN without touching restrictions
+ok 311 - API converts dietary pattern no_specific_pattern to NO_SPECIFIC_PATTERN without touching restrictions
+  ---
+  duration_ms: 0.065667
+  type: 'test'
+  ...
+# Subtest: save fails when the server loses the selected pattern; unknown patterns are rejected
+ok 312 - save fails when the server loses the selected pattern; unknown patterns are rejected
+  ---
+  duration_ms: 0.141834
+  type: 'test'
+  ...
+# Subtest: safe food cooking method is optional and an empty value is sent as null
+ok 313 - safe food cooking method is optional and an empty value is sent as null
+  ---
+  duration_ms: 0.096167
+  type: 'test'
+  ...
+# Subtest: responses with unknown restriction values or the old shape are rejected
+ok 314 - responses with unknown restriction values or the old shape are rejected
+  ---
+  duration_ms: 0.113667
+  type: 'test'
+  ...
+# Subtest: password requires at least eight characters
+ok 315 - password requires at least eight characters
+  ---
+  duration_ms: 0.988833
+  type: 'test'
+  ...
+# Subtest: account rejects {"caregiverName":" "} before continuing or finishing
+ok 316 - account rejects {"caregiverName":" "} before continuing or finishing
+  ---
+  duration_ms: 0.218875
+  type: 'test'
+  ...
+# Subtest: account rejects {"caregiverEmail":"invalid"} before continuing or finishing
+ok 317 - account rejects {"caregiverEmail":"invalid"} before continuing or finishing
+  ---
+  duration_ms: 0.047333
+  type: 'test'
+  ...
+# Subtest: consent rejects {"consent":{"accountPrivacy":false,"photoAnalysis":true,"aiTraining":false}} before continuing or finishing
+ok 318 - consent rejects {"consent":{"accountPrivacy":false,"photoAnalysis":true,"aiTraining":false}} before continuing or finishing
+  ---
+  duration_ms: 0.048041
+  type: 'test'
+  ...
+# Subtest: consent rejects {"consent":{"accountPrivacy":true,"photoAnalysis":false,"aiTraining":false}} before continuing or finishing
+ok 319 - consent rejects {"consent":{"accountPrivacy":true,"photoAnalysis":false,"aiTraining":false}} before continuing or finishing
+  ---
+  duration_ms: 0.035875
+  type: 'test'
+  ...
+# Subtest: child rejects {"childName":" "} before continuing or finishing
+ok 320 - child rejects {"childName":" "} before continuing or finishing
+  ---
+  duration_ms: 0.0355
+  type: 'test'
+  ...
+# Subtest: child rejects {"ageRange":""} before continuing or finishing
+ok 321 - child rejects {"ageRange":""} before continuing or finishing
+  ---
+  duration_ms: 0.034667
+  type: 'test'
+  ...
+# Subtest: allergies rejects {"allergies":[]} before continuing or finishing
+ok 322 - allergies rejects {"allergies":[]} before continuing or finishing
+  ---
+  duration_ms: 0.056167
+  type: 'test'
+  ...
+# Subtest: restrictions rejects {"restrictions":[]} before continuing or finishing
+ok 323 - restrictions rejects {"restrictions":[]} before continuing or finishing
+  ---
+  duration_ms: 0.045125
+  type: 'test'
+  ...
+# Subtest: account step rejects a short password while optional steps allow skipping
+ok 324 - account step rejects a short password while optional steps allow skipping
+  ---
+  duration_ms: 0.044834
+  type: 'test'
+  ...
+# Subtest: dietary pattern step and safe foods are optional and may stay empty
+ok 325 - dietary pattern step and safe foods are optional and may stay empty
+  ---
+  duration_ms: 0.0525
+  type: 'test'
+  ...
+# Subtest: retired steps are omitted on restore and resume at the dietary pattern step
+ok 326 - retired steps are omitted on restore and resume at the dietary pattern step
+  ---
+  duration_ms: 10.388042
+  type: 'test'
+  ...
+# Subtest: saved vegetarian restrictions survive a draft restore even without an input screen
+ok 327 - saved vegetarian restrictions survive a draft restore even without an input screen
+  ---
+  duration_ms: 0.469667
+  type: 'test'
+  ...
+# Subtest: none is exclusive and toggling a choice preserves the input array
+ok 328 - none is exclusive and toggling a choice preserves the input array
+  ---
+  duration_ms: 0.252084
+  type: 'test'
+  ...
+# Subtest: safe foods require a nonblank name; cooking method is optional
+ok 329 - safe foods require a nonblank name; cooking method is optional
+  ---
+  duration_ms: 0.34525
+  type: 'test'
+  ...
+# Subtest: safe food warnings match a selected allergy but ignore none
+ok 330 - safe food warnings match a selected allergy but ignore none
+  ---
+  duration_ms: 0.201333
+  type: 'test'
+  ...
+# Subtest: draft validation rejects missing fields and invalid consent types
+ok 331 - draft validation rejects missing fields and invalid consent types
+  ---
+  duration_ms: 0.083834
+  type: 'test'
+  ...
+# Subtest: dietary pattern is optional and a draft without it restores as unanswered
+ok 332 - dietary pattern is optional and a draft without it restores as unanswered
+  ---
+  duration_ms: 0.255583
+  type: 'test'
+  ...
+# Subtest: invalid persisted profile and draft are rejected at their boundaries
+ok 333 - invalid persisted profile and draft are rejected at their boundaries
+  ---
+  duration_ms: 2.375416
+  type: 'test'
+  ...
+# Subtest: both card sides keep text outside 3D transforms throughout repeated flips
+ok 334 - both card sides keep text outside 3D transforms throughout repeated flips
+  ---
+  duration_ms: 15.709875
+  type: 'test'
+  ...
+# Subtest: rapid taps start one flip and disabled cards ignore taps
+ok 335 - rapid taps start one flip and disabled cards ignore taps
+  ---
+  duration_ms: 2.744583
+  type: 'test'
+  ...
+# Subtest: an interrupted flip clears the transform and allows another flip
+ok 336 - an interrupted flip clears the transform and allows another flip
+  ---
+  duration_ms: 2.716666
+  type: 'test'
+  ...
+# Subtest: unmount stops the flip and ignores its late completion
+ok 337 - unmount stops the flip and ignores its late completion
+  ---
+  duration_ms: 1.776833
+  type: 'test'
+  ...
+# Subtest: swiping stays blocked during a flip and works again after completion
+ok 338 - swiping stays blocked during a flip and works again after completion
+  ---
+  duration_ms: 2.976709
+  type: 'test'
+  ...
+# Subtest: a cancelled swipe springs a native animated value back to center before and after flipping
+ok 339 - a cancelled swipe springs a native animated value back to center before and after flipping
+  ---
+  duration_ms: 3.713125
+  type: 'test'
+  ...
+# Subtest: Choose targets opens with all foods and current selections even when no targets need generation
+ok 340 - Choose targets opens with all foods and current selections even when no targets need generation
+  ---
+  duration_ms: 28.731291
+  type: 'test'
+  ...
+# Subtest: en: form stays available and only the remove control deletes a food
+ok 341 - en: form stays available and only the remove control deletes a food
+  ---
+  duration_ms: 2.140084
+  type: 'test'
+  ...
+# Subtest: ko: form stays available and only the remove control deletes a food
+ok 342 - ko: form stays available and only the remove control deletes a food
+  ---
+  duration_ms: 0.380875
+  type: 'test'
+  ...
+# Subtest: legacy free-text cooking methods remain visible in a restored form
+ok 343 - legacy free-text cooking methods remain visible in a restored form
+  ---
+  duration_ms: 0.147958
+  type: 'test'
+  ...
+# Subtest: saved suggestion preview shows the first sentence or the complete unpunctuated text
+ok 344 - saved suggestion preview shows the first sentence or the complete unpunctuated text
+  ---
+  duration_ms: 0.91725
+  type: 'test'
+  ...
+1..344
+# tests 344
+# suites 0
+# pass 344
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5381.088458
