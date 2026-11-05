@@ -5,6 +5,7 @@
 <!-- AI-generated with Claude Sonnet 5.5, 2026-10-23, reviewed by Jaemin Kim (row 0.2 only) -->
 <!-- AI-generated with GPT-6, 2026-10-23, reviewed by qdrptd (row 0.4 only) -->
 <!-- AI-generated with GPT-6, 2026-10-23, reviewed by qdrptd (row 0.5 only) -->
+<!-- AI-generated with Claude Sonnet 5.5, 2026-11-06, reviewed by Jaemin Kim (row 0.6 only) -->
 | Version | Date | Key changes |
 | --- | --- | --- |
 | 0.0 | 2026-10-09 | Initial draft |
@@ -13,6 +14,7 @@
 | 0.3 | 2026-10-23 | Updated system architecture diagram, component choices, and implementation status |
 | 0.4 | 2026-10-23 | Updated RN mobile app architecture and TanStack Query design |
 | 0.5 | 2026-10-23 | Added database tables, exact column names, and key relationships |
+| 0.6 | 2026-11-06 | Redesigned database schema: rewrote 2.4 (ER diagram, columns, enumerated values, design decisions) and updated the parts of 2.1 (PostgreSQL), 2.3 (API summary by feature), and 2.5 (inputs, usable-ingredient catalog from the database, `food_recommendations` storage) that depend on it |
 
 ## 2. System Design
 
@@ -37,10 +39,8 @@ flowchart LR
 | RN Mobile App | Presents the app, handles caregiver input, and keeps unfinished meal entries on the device. | One codebase can serve Android and iOS, so caregivers can test the app on either platform. |
 | CloudFront | Provides the app’s HTTPS endpoint and forwards API requests to the server. | It gives the mobile app an HTTPS endpoint without requiring the team to manage TLS certificates on EC2. |
 | FastAPI (EC2) | Handles authenticated requests, reads and writes application data, and starts suggestion generation. | FastAPI provides request validation and automatic API documentation, while its learning curve is relatively low for the team. |
-| PostgreSQL (RDS) | Stores account, meal, review, and suggestion data. | PostgreSQL provides related account, meal, review, and suggestion records consistent with foreign keys and transactions, while using JSONB for structured food snapshots and review results. |
+| PostgreSQL (RDS) | Stores account, child profile, meal, review, and suggestion data, and the ingredient catalog with its restriction judgements (see [2.4](#24-database-design)). | The data is highly relational (an account owns a profile and meals, a meal has foods, a food has suggestions), so foreign keys with cascading deletes and transactions keep the records consistent. Short lists such as restrictions and difficulty reasons are stored in JSON columns. |
 | LangGraph workflow and LLM via OpenRouter | Generates food suggestions and checks the results before saving them. | LangGraph makes the generation, validation, and retry steps explicit. OpenRouter allows the team to change the model through configuration. |
-
-**Not Implemented Yet:** Uploading photo, sending emails. Suggestion generation uses a mock restriction profile, so it should not yet be described as fully personalized to each child’s saved restrictions.
 
 ### 2.2 RN Mobile App Design
 
@@ -80,7 +80,16 @@ The app keeps the current account and selected child in providers. When the acco
 
 The backend lives in the `server/` directory of the main repository. It is a FastAPI application backed by PostgreSQL, using async SQLAlchemy for data access and Alembic for schema migrations. Code is organized by feature: each feature has its own router and service, and all database tables are defined in one place. The full rationale and coding rules are kept next to the code in [`server/docs/architecture.md`](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/main/server/docs/architecture.md).
 
-So far the server provides sign-up, login, and a "current user" endpoint (`/api/v1/auth/*`); meal logs (`/api/v1/children/{child_id}/meals`: save, list, monthly counts, detail, after-meal review, linked suggestions, delete); and a health check. Recommendation features will follow the same structure.
+All endpoints act on the logged-in account's own data, so no URL carries a child id: an account has exactly one child profile (see [2.4](#24-database-design)). The server provides:
+
+| Feature | Endpoints under `/api/v1` |
+| --- | --- |
+| Account (`auth`) | `POST /auth/signup`, `POST /auth/login`, `POST /auth/refresh`, `GET`/`PATCH`/`DELETE /auth/me`, `POST /auth/email-change`, `POST /auth/email-change/confirm` |
+| Onboarding (child profile) | `GET /onboarding`, `PUT /onboarding` |
+| Meals | `PUT /meals`, `GET /meals`, `GET`/`DELETE /meals/{meal_id}`, `PUT /meals/{meal_id}/foods`, `PUT /meals/{meal_id}/review` |
+| Suggestions | `GET /suggestions`, `GET`/`POST /meals/{meal_id}/suggestions`, `PUT`/`DELETE /suggestions/{suggestion_id}/decision` |
+
+It also provides a health check.
 
 #### 2.3.1 Layered Architecture
 
@@ -156,48 +165,179 @@ Endpoints are served under `/api/v1`. Backward-incompatible changes are not trac
 ### 2.4 Database Design
 
 <!-- AI-generated with GPT-6, 2026-10-23, reviewed by qdrptd -->
-NurtureBites uses PostgreSQL for accounts, child profiles, saved meals, after-meal reviews, and suggestions. The current schema has one child profile per account. The table below lists all columns in the current database models.
+<!-- AI-generated with Claude Sonnet 5.5, 2026-11-06, reviewed by Jaemin Kim -->
+NurtureBites stores its data in PostgreSQL. The server reads and writes it through async SQLAlchemy models, and the schema changes only through Alembic migrations (the latest revision is `0025_dietary_pattern`). The schema has 13 tables. Each account owns exactly one child profile, and everything else (meals, recommendations, consents) belongs to the account.
 
-| Table | Columns |
+The diagram shows every table, its relationships, and its key columns. Every table also has `created_at` and `updated_at`, except `user_consents`, which has `recorded_at`; they are omitted from the diagram. All foreign keys use `ON DELETE CASCADE`.
+
+```mermaid
+erDiagram
+  users ||--o| user_profiles : "has one"
+  users ||--o| user_email_change_attempts : "pending change"
+  users ||--o{ user_consents : records
+  users ||--o{ meals : logs
+  users ||--o{ food_recommendations : receives
+  user_profiles ||--o{ user_profile_safe_foods : lists
+  meals ||--o{ meal_foods : contains
+  meal_foods ||--o{ meal_food_ingredients : "made of"
+  meal_foods ||--o{ food_recommendations : "origin of"
+  food_recommendations ||--o{ food_recommendation_tries : "tried as"
+  meal_foods ||--o{ food_recommendation_tries : "tried food"
+  ingredients ||--o{ ingredient_restrictions : "judged by"
+
+  users {
+    bigint id PK
+    string email UK
+    string hashed_password
+    string full_name
+  }
+  user_email_change_attempts {
+    bigint user_id PK, FK
+    string new_email
+    string code_hash
+    datetime expires_at
+  }
+  user_consents {
+    bigint id PK
+    bigint user_id FK
+    string kind
+    boolean granted
+    string document_version
+  }
+  user_profiles {
+    bigint user_id PK, FK
+    string child_name
+    string age_group
+    json restrictions
+    string dietary_pattern "nullable"
+  }
+  user_profile_safe_foods {
+    bigint id PK
+    bigint user_id FK
+    string name
+    string preparation "nullable"
+    string presentation_note "nullable"
+  }
+  meals {
+    bigint id PK
+    bigint user_id FK
+    date meal_date
+    string meal_type
+    string setting
+    text before_photo_uri
+    text after_photo_uri
+  }
+  meal_foods {
+    bigint id PK
+    bigint meal_id FK
+    string name
+    string cooking_method
+    smallint acceptance
+    string outcome "NULL = not reviewed"
+    json difficulty_reasons
+  }
+  meal_food_ingredients {
+    bigint id PK
+    bigint meal_food_id FK
+    string name
+    string outcome "NULL = not reviewed"
+    json difficulty_reasons
+  }
+  food_recommendations {
+    bigint id PK
+    bigint user_id FK
+    bigint origin_food_id FK
+    text what_to_try
+    text why_this_may_help
+    json ingredients
+    string cooking_method
+    string status
+  }
+  food_recommendation_tries {
+    bigint id PK
+    bigint food_recommendation_id FK
+    bigint food_id FK
+    string feedback "nullable"
+  }
+  ingredients {
+    bigint id PK
+    string korean_name UK
+    string english_name
+  }
+  ingredient_restrictions {
+    bigint id PK
+    bigint ingredient_id FK
+    string restriction_type
+    string degree
+  }
+```
+
+| Table | Purpose | Columns |
+| --- | --- | --- |
+| `users` | Caregiver accounts. | `id` (PK), `email` (unique), `hashed_password`, `full_name`, `created_at`, `updated_at` |
+| `user_email_change_attempts` | The one pending e-mail change of an account. | `user_id` (PK, FK → `users.id`), `new_email`, `code_hash`, `expires_at`, `created_at`, `updated_at` |
+| `user_consents` | Consent history; a new row is added when an answer or the consent text version changes. | `id` (PK), `user_id` (FK → `users.id`), `kind`, `granted`, `document_version`, `recorded_at` |
+| `user_profiles` | The child profile of an account. | `user_id` (PK, FK → `users.id`), `child_name`, `age_group`, `restrictions`, `dietary_pattern`, `created_at`, `updated_at` |
+| `user_profile_safe_foods` | Foods the child reliably eats, as entered by the caregiver. | `id` (PK), `user_id` (FK → `user_profiles.user_id`), `name`, `preparation`, `presentation_note`, `created_at`, `updated_at` |
+| `meals` | One saved meal. | `id` (PK), `user_id` (FK → `users.id`), `meal_date`, `meal_type`, `setting`, `before_photo_uri`, `after_photo_uri`, `saved_at`, `created_at`, `updated_at` |
+| `meal_foods` | A food in a meal, with its after-meal review result. | `id` (PK), `meal_id` (FK → `meals.id`), `name`, `cooking_method`, `serving_note`, `acceptance`, `outcome`, `difficulty_reasons`, `created_at`, `updated_at` |
+| `meal_food_ingredients` | An ingredient the caregiver entered for a food, with its own review result. | `id` (PK), `meal_food_id` (FK → `meal_foods.id`), `name`, `outcome`, `difficulty_reasons`, `created_at`, `updated_at` |
+| `food_recommendations` | A suggestion generated for one food. | `id` (PK), `user_id` (FK → `users.id`), `origin_food_id` (FK → `meal_foods.id`), `what_to_try`, `why_this_may_help`, `serving_tip`, `ingredients`, `cooking_method`, `causes`, `status`, `dismiss_reasons`, `saved_at`, `created_at`, `updated_at` |
+| `food_recommendation_tries` | Records that a suggestion was tried on a later meal food, with optional feedback. Unique per (`food_recommendation_id`, `food_id`). | `id` (PK), `food_recommendation_id` (FK → `food_recommendations.id`), `food_id` (FK → `meal_foods.id`), `feedback`, `created_at`, `updated_at` |
+| `ingredients` | Shared ingredient catalog used only to generate suggestions. At least one of the two names is required. | `id` (PK), `korean_name` (unique), `english_name`, `created_at`, `updated_at` |
+| `ingredient_restrictions` | How an ingredient relates to a restriction. Unique per (`ingredient_id`, `restriction_type`). | `id` (PK), `ingredient_id` (FK → `ingredients.id`), `restriction_type`, `degree`, `created_at`, `updated_at` |
+
+Enumerated columns are stored as uppercase strings. The values are defined once in the server code (`StrEnum` classes in `server/app/models/`), and the API validates them. The database has no native enum types or `CHECK` constraints for them.
+
+| Column | Allowed values |
 | --- | --- |
-| `users` | `id` (PK), `email`, `hashed_password`, `full_name`, `pending_email`, `email_change_code_hash`, `email_change_expires_at`, `created_at`, `updated_at` |
-| `user_profiles` | `user_id` (PK, FK → `users.id`), `child_name`, `age_group`, `allergy_status`, `restriction_status`, `smell_sensitivity`, `preferred_temperature`, `new_food_response`, `safe_food_status`, `created_at`, `updated_at` |
-| `user_profile_choices` | `user_id` (PK, FK → `user_profiles.user_id`), `category` (PK), `position` (PK), `code`, `custom_name` |
-| `safe_foods` | `id` (PK), `user_id` (FK → `user_profiles.user_id`), `position`, `name`, `preparation`, `presentation_note`, `created_at`, `updated_at` |
-| `user_consents` | `id` (PK), `user_id` (FK → `users.id`), `kind`, `granted`, `document_version`, `recorded_at` |
-| `meals` | `id` (PK), `user_id` (FK → `users.id`), `meal_date`, `meal_type`, `setting`, `before_photo_uri`, `after_photo_uri`, `saved_at`, `created_at`, `updated_at` |
-| `meal_foods` | `meal_id` (PK, FK → `meals.id`), `id` (PK), `name`, `cooking_method`, `serving_note`, `acceptance`, `created_at`, `updated_at` |
-| `ingredients` | `id` (PK), `name`, `created_at`, `updated_at` |
-| `meal_food_ingredients` | `meal_id` (PK), `food_id` (PK), `ingredient_id` (PK, FK → `ingredients.id`) |
-| `review_food_results` | `meal_id` (PK, FK → `meals.id`), `food_id` (PK), `food_snapshot`, `outcome`, `difficulties` |
-| `review_ingredient_results` | `meal_id` (PK), `food_id` (PK), `ingredient_id` (PK), `outcome`, `difficulties` |
-| `suggestions` | `id` (PK), `user_id` (FK → `users.id`), `meal_id`, `food_id`, `ingredient_id`, `food_snapshot`, `what_to_try`, `why_this_may_help`, `serving_tip`, `status`, `dismiss_reasons`, `saved_at`, `created_at` |
-| `suggestion_meal_links` | `id` (PK), `meal_id`, `suggestion_id` (FK → `suggestions.id`), `food_id`, `ingredient_id` (FK → `ingredients.id`), `feedback`, `created_at`, `updated_at` |
+| `user_profiles.age_group` | `UNDER_2`, `AGE_2_3`, `AGE_4_5`, `AGE_6_8`, `AGE_9_12`, `AGE_13_PLUS` |
+| `user_profiles.dietary_pattern` | `VEGAN`, `LACTO_VEGETARIAN`, `OVO_VEGETARIAN`, `LACTO_OVO_VEGETARIAN`, `PESCATARIAN`, `FLEXITARIAN`, `NO_SPECIFIC_PATTERN`; `NULL` means not answered |
+| `user_profiles.restrictions` (list items) and `ingredient_restrictions.restriction_type` | 20 `RestrictionType` values written as `CATEGORY.VALUE`: `ALLERGY.` + `NONE`, `PEANUTS`, `TREE_NUTS`, `MILK_DAIRY`, `EGGS`, `SOY`, `WHEAT`, `FISH`, `SHELLFISH`, `SESAME`; `VEGETARIAN.` + `DAIRY`, `EGGS`, `SEAFOOD`, `POULTRY`, `RED_MEAT`, `LEGUMES_SOY`, `NUTS_SEEDS`; `DIETARY_APPROACH.` + `GLUTEN_FREE`, `CASEIN_FREE`, `LACTOSE_FREE` |
+| `meals.meal_type` | `BREAKFAST`, `LUNCH`, `DINNER`, `SNACK` |
+| `meals.setting` | `HOME`, `RESTAURANT`, `SCHOOL`, `OTHERS` |
+| `meal_foods.cooking_method`, `food_recommendations.cooking_method` | `RAW`, `BOILED`, `STEAMED`, `PAN_FRIED`, `STIR_FRIED`, `BAKED_ROASTED`, `MASHED_BLENDED`, `OTHER` |
+| `meal_foods.outcome`, `meal_food_ingredients.outcome` | `EATEN`, `TASTED`, `UNTOUCHED`, `UNCLEAR`; `NULL` means not reviewed yet |
+| `meal_foods.difficulty_reasons`, `meal_food_ingredients.difficulty_reasons` (list items) | 77 `DifficultyReason` values: `CATEGORY.VALUE`, or `TEXTURE.SUBCATEGORY.VALUE` for texture (for example `SMELL.FRUIT`, `TEXTURE.HARDNESS.HARD`). Categories: `SMELL` (13), `TASTE` (5), `ARRANGEMENT` (4), `PIECE_SIZE` (3), `TEMPERATURE` (4), `COLOR` (6), `TEXTURE` (41), `NOT_SURE` (1) |
+| `ingredient_restrictions.degree` | `NEVER`, `DEPENDS_ON_PRODUCT`, `ALWAYS` |
+| `food_recommendations.status` | `PENDING`, `SAVED`, `DISMISSED`, `TRIED` |
+| `food_recommendations.dismiss_reasons` (list items) | `RESTRICTION`, `DISLIKE`, `NOT_FIT`, `TOO_MUCH_PREPARATION`, `INGREDIENT_HARD_TO_GET`, `ALREADY_TRIED` |
+| `food_recommendation_tries.feedback` | `HELPFUL`, `NOT_HELPFUL`, `NOT_SURE`; `NULL` means no feedback |
+| `user_consents.kind` | `ACCOUNT_PRIVACY`, `PHOTO_ANALYSIS`, `AI_TRAINING` |
 
-`meal_foods` identifies a food by the pair (`meal_id`, `id`). `meal_food_ingredients` connects that food to the shared `ingredients` catalog through a composite foreign key. `review_ingredient_results` similarly belongs to a `review_food_results` row. A saved suggestion can be connected to a later meal food through `suggestion_meal_links`.
+**Key database design decisions**
 
-Review results and suggestions store `food_snapshot` as PostgreSQL JSONB, preserving the food details used at that point in time. The `difficulties` and `dismiss_reasons` columns also use JSONB. In `suggestions`, the original `meal_id`, `food_id`, and `ingredient_id` are stored identifiers rather than foreign keys to the original records. Database schema changes are tracked with Alembic migrations.
+| Decision | Rationale |
+| --- | --- |
+| One child profile per account, keyed by the account id | The current scope is one child per caregiver, so endpoints need no child id and every query is limited to the logged-in user. |
+| All restrictions in one list on the profile | Allergies, vegetarian food groups, and dietary approaches are judged against ingredients in the same way, so one list of `RestrictionType` values serves the profile, the ingredient catalog, and the API. `ALLERGY.NONE` records an explicit "no allergies" answer. The dietary pattern is a separate column because it describes the family's eating style and does not filter ingredients. |
+| Review results stored on the food or ingredient they describe | `outcome` and `difficulty_reasons` are columns of `meal_foods` and `meal_food_ingredients`, and a `NULL` outcome means "not reviewed". Reading a meal needs no extra join, saving a review is an update of existing rows, and an ingredient has a result only when the caregiver reviewed that ingredient. |
+| Short lists stored as JSON columns | `restrictions`, `difficulty_reasons`, `ingredients`, and `dismiss_reasons` are small lists that are always read and written with their row and never filtered in SQL. A join table would add rows and joins without any benefit. |
+| Caregiver-entered ingredients are separate from the catalog | `meal_food_ingredients.name` is free text with one row per food and does not reference `ingredients`. Caregivers are not limited to the catalog, and catalog updates never change saved meals. The catalog only tells the AI which ingredients it may use. |
+| A missing judgement means "not usable" | An ingredient is usable for a child only if it has a `NEVER` judgement for every one of the child's restrictions. A missing row, `DEPENDS_ON_PRODUCT`, and `ALWAYS` all exclude it, so incomplete data fails safe. The catalog and its judgements are loaded from `server/assets/*.jsonl` by `server/scripts/load_ingredients.py` (currently 1,613 ingredients and 18,711 judgements). |
+| A suggestion belongs to the food it was made for | `origin_food_id` ties a suggestion to its food, and the suggestion text is stored on the row. When a caregiver links a suggestion to a later meal food, a `food_recommendation_tries` row is added and the status becomes `TRIED`. |
+| Database-generated ids and cascading deletes | Ids are `bigint` identity values (the API sends them as strings), so the client never invents ids for new rows. Every foreign key cascades, so deleting an account, a meal, or a food leaves no orphan rows. |
 
-**Source code:** [database models](https://github.com/snuhcs-course/swpp-2026-project-team-08/tree/311740171b1e500f619dd319f2414e86a958e8c6/server/app/models) · [Alembic migrations](https://github.com/snuhcs-course/swpp-2026-project-team-08/tree/311740171b1e500f619dd319f2414e86a958e8c6/server/migrations/versions)
+**Source code:** [database models](https://github.com/snuhcs-course/swpp-2026-project-team-08/tree/4dc685ba6f1d876fe7534f1c6d5deef71f25da0d/server/app/models) · [Alembic migrations](https://github.com/snuhcs-course/swpp-2026-project-team-08/tree/4dc685ba6f1d876fe7534f1c6d5deef71f25da0d/server/migrations/versions)
 
 ### 2.5 AI Design
 
 <!-- AI-generated with Claude Sonnet 5.5, 2026-10-23, reviewed by Jaemin Kim -->
 #### 2.5.1 Overview and Key Decisions
 
-The AI component generates **personalized suggestions**: for each food (or ingredient inside a food) the caregiver picks after an after-meal review, it proposes one small next step to try. A suggestion has three parts: `what_to_try`, `why_this_may_help`, and `serving_tip`. The idea is to change a few features of the target (cooking method, texture, temperature, shape, side dishes) a little toward foods the child already eats well, never changing the dish drastically.
+The AI component generates **personalized suggestions**: for each reviewed food the caregiver picks after an after-meal review, it proposes one small next step to try. A suggestion has `what_to_try`, `why_this_may_help`, and `serving_tip`, plus the suggested dish's `ingredients` and `cooking_method` and the `causes` it addresses. The suggestion starts from the reasons the child found the food difficult (for example, too hard or too hot), changes one thing that directly reduces them, and, when possible, connects the change to a food the child already eats well (safe foods and past `EATEN` foods). It never changes the dish drastically.
 
 The AI runs inside the FastAPI server as part of the `suggestions` feature. The mobile app never talks to a model; it only calls the suggestion endpoint.
 
 ```mermaid
 flowchart LR
-  App["RN Mobile App"] -->|"POST /meals/{id}/suggestions<br/>(selected targets)"| Router
+  App["RN Mobile App"] -->|"POST /meals/{id}/suggestions<br/>(selected food ids)"| Router
   subgraph Server["FastAPI server: suggestions feature"]
     Router --> Service
-    Service -->|"read profile, safe foods,<br/>review history"| DB[("PostgreSQL")]
-    Service -->|"foods, restrictions,<br/>child context"| Workflow["LangGraph workflow"]
+    Service -->|"read reviewed foods, restrictions,<br/>usable ingredients, safe and EATEN foods"| DB[("PostgreSQL")]
+    Service -->|"foods, usable ingredients,<br/>familiar foods"| Workflow["LangGraph workflow"]
     Workflow -->|"validated suggestions"| Service
-    Service -->|"save as pending"| DB
+    Service -->|"save as PENDING<br/>(food_recommendations)"| DB
   end
   Workflow <-->|"chat completion"| LLM["LLM via OpenRouter"]
 ```
@@ -216,7 +356,7 @@ flowchart LR
 | Call the LLM from the server, not from the app | The API key must stay secret, and everything the prompt needs (child profile, safe foods, review history) is already in the server's database. The app stays thin. |
 | Use a LangGraph workflow instead of one LLM call | Generation must be followed by a check and, on failure, a retry with feedback. A graph makes this loop explicit (`prepare → compose → validate → compose …`) and gives the team a reusable template for future multi-step AI features. |
 | Reach the model through OpenRouter | One API key and endpoint for many models, so the model can be swapped by configuration. |
-| Never trust the LLM's answer for safety | An allergy-related mistake is the most harmful failure. The prompt lists the only ingredients that may be used, and a separate pure-function validator re-checks the output against the same catalog and the child's restrictions. A result that still fails after the retries is rejected and never saved. |
+| Never trust the LLM's answer for safety | An allergy-related mistake is the most harmful failure. The prompt lists the only ingredients that may be used (those with a `NEVER` judgement for every one of the child's restrictions, see [2.4](#24-database-design)), and a separate pure-function validator re-checks the output against the same list. A result that still fails after the retries is rejected and never saved. |
 | Keep the workflow inside the feature | Only `suggestions` uses an LLM now, so the LLM client and prompts live in `features/suggestions/workflow/`. They move to `core/` only when a second feature needs them. |
 
 <!-- AI-generated with Claude Sonnet 5.5, 2026-10-23, reviewed by Jaemin Kim -->
@@ -236,13 +376,13 @@ flowchart LR
 
 | Node | Kind | Role |
 | --- | --- | --- |
-| `prepare` | plain function | Builds the first conversation: the system prompt plus a user message with the targets, the child's information, and the list of ingredients the child may use. Resets `results`, `problems`, and `attempts`. |
-| `compose` | LLM call | Asks the model for structured suggestions for all targets at once. If the previous round had problems, a retry message that lists them is appended to the conversation. Increments `attempts`. |
-| `validate` | pure function | Checks the suggestions against the request and the child's restrictions and stores the list of problems. |
+| `prepare` | plain function | Builds the first conversation: the system prompt plus a user message with the foods (and their review results), the foods the child already eats well, and the list of ingredients the child may use. Resets `results`, `problems`, and `attempts`. |
+| `compose` | LLM call | Asks the model for structured suggestions for all foods at once. If the previous round had problems, a retry message that lists them is appended to the conversation. Increments `attempts`. |
+| `validate` | pure function | Checks the suggestions against the request and the usable-ingredient list and stores the list of problems. |
 
 After `validate`, the graph stops if there are no problems or if `compose` has already run three times (the first try plus two retries). Otherwise it goes back to `compose`.
 
-The graph is invoked through a single entry point, `generate_suggestions(foods, restrictions, child)`, so the service never touches the graph directly. The graph returns only `results` and `problems`. If `problems` is not empty, the entry point raises `GenerationRejectedError`, the service turns it into the `GENERATION_FAILED` error (HTTP 502), and nothing is saved.
+The graph is invoked through a single entry point, `generate_suggestions(foods, catalog, *, familiar=None, llm=None)`, so the service never touches the graph directly. The graph returns only `results` and `problems`. If `problems` is not empty, the entry point raises `GenerationRejectedError`; the service wraps any failure, including this one and the timeout, into the `GENERATION_FAILED` error (HTTP 502), and nothing is saved.
 
 #### 2.5.3 Data Structures
 
@@ -257,108 +397,107 @@ classDiagram
     name : str
     ingredients
     cooking_method
-    serving_note
     outcome
-    difficulties
-    parent_food
+    difficulty_reasons
+    ingredient_results
   }
-  class Difficulty {
-    category
-    subcategory
-    value
+  class IngredientResult {
+    name : str
+    outcome : str
+    difficulty_reasons
   }
-  class ChildRestrictions {
-    ids : set of RestrictionId
+  class Catalog {
+    names : usable ingredient names
   }
-  class ChildContext {
-    age_group
-    smell_sensitivity
-    preferred_temperature
-    new_food_response
-    difficult_textures
-    difficult_tastes
-    presentation_preferences
-    other_restrictions
-    refused_foods
-    refused_ingredients
+  class FamiliarFoods {
+    safe_foods
+    eaten_foods
   }
-  class SafeFoodInfo {
+  class FamiliarSafeFood {
     name
     preparation
     presentation_note
+  }
+  class FamiliarEatenFood {
+    name
+    cooking_method
+    ingredients
   }
   class GeneratedSuggestion {
     food_id : str
     what_to_try : str
     why_this_may_help : str
     serving_tip : str
-    used_ingredients
+    ingredients
+    cooking_method
+    causes : str
   }
   class ValidationProblem {
     kind
     food_id
     field
     ingredient
-    restrictions
   }
 
-  FoodInput --> Difficulty
-  ChildContext --> SafeFoodInfo
+  FoodInput --> IngredientResult
+  FamiliarFoods --> FamiliarSafeFood
+  FamiliarFoods --> FamiliarEatenFood
   GeneratedSuggestion ..> FoodInput : food_id refers to id
   ValidationProblem ..> GeneratedSuggestion : describes a flaw in
 ```
 
-**Inputs.** Each target becomes a `FoodInput`. Its `id` is not a database id but the position of the target in the request (`"0"`, `"1"`, …), because the same food can be requested both as a whole and through one of its ingredients, so database ids are not unique among targets. For an ingredient target, `name` is the ingredient name and `parent_food` is the food it belonged to.
+**Request checks.** Before anything is read for the model, the service requires that the meal belongs to the account, that at least one of its foods has been reviewed, and that every requested food is a distinct, reviewed food of that meal (`outcome` is not NULL). It also requires the account's child profile, because the profile holds the restrictions.
+
+**Inputs.** Each requested food becomes a `FoodInput`. Its `id` is not a database id but the position of the food in the request (`"0"`, `"1"`, …), a short key the model copies back so each answer can be matched to its food.
 
 | Workflow input | Built from |
 | --- | --- |
-| `FoodInput` | The selected targets and the after-meal review: food snapshot (name, ingredients, cooking method, serving note), outcome, and recorded difficulties (e.g. texture – hard). |
-| `ChildRestrictions` | The `allergy` and `restriction` choices of the child's profile whose code is a known restriction id. |
-| `ChildContext` | The rest of the profile (age group, smell sensitivity, preferred temperature, response to new food, difficult textures and tastes, presentation preferences), the child's safe foods, allergies or restrictions that are not known ids (such as a name the caregiver typed), and the most recent foods and ingredients the child left `untouched` (up to 10 each). |
+| `FoodInput` | The requested `meal_foods` rows: name, ingredient names, cooking method, `outcome`, and `difficulty_reasons`. `ingredient_results` holds only the ingredients the caregiver reviewed separately (`meal_food_ingredients.outcome` is not NULL), each with its own outcome and reasons. |
+| `Catalog` | The names of the ingredients the child may use: those with a `NEVER` judgement for every restriction in the profile (`ALLERGY.NONE` excluded). It is read with one query. A child with no restrictions may use every named ingredient. |
+| `FamiliarFoods` | The foods the child already eats well: the profile's safe foods (up to 30, with preparation and presentation note) and the foods from past meals whose outcome is `EATEN` (up to 20, newest first, one per name, without the requested foods, with cooking method and ingredient names). It is context only and may be empty. |
 
-**Output.** The model returns one structured answer containing a list of suggestions. It is parsed with Pydantic (`SuggestionsDraft`) because it is external data, then converted to `GeneratedSuggestion` dataclasses. Besides the three texts that are stored, each suggestion lists `used_ingredients`, which exists only so the result can be validated. The API response shape (`SuggestionResponse`) is unchanged.
+**Output.** The model returns one structured answer containing a list of suggestions. It is parsed with Pydantic (`SuggestionsDraft`) because it is external data, then converted to `GeneratedSuggestion` dataclasses. Each suggestion carries the dish it proposes (`ingredients` and `cooking_method`) in addition to the texts, and `causes`, a sentence naming the difficulty reasons it addresses.
 
-**Storage.** Accepted suggestions are saved in `user_suggestions` with status `pending`, together with the food snapshot of the selected food. The caregiver later saves or dismisses each one.
+**Storage.** Accepted suggestions are saved as `food_recommendations` rows with status `PENDING`, each linked to its requested food by `origin_food_id` (see [2.4](#24-database-design)). The caregiver later saves or dismisses each one, and a suggestion that has been tried can no longer be changed.
 
 #### 2.5.4 Prompt and Safety Design
 
 **Prompt.** The system prompt (written in Korean; the model is asked to write the suggestion texts in English) tells the model to:
 
-- change a few features of the target slightly toward the child's safe foods rather than change much at once,
-- use only ingredients from the given list and copy their names exactly into `used_ingredients`,
-- respect the child's restrictions,
+- use only ingredients from the given usable list and copy their names exactly into `ingredients`,
+- start from the reasons the child found the food difficult: pick at least one reason and change the cooking, preparation, or serving in one way that directly reduces it, instead of giving a generic suggestion,
+- read the per-ingredient results to tell whether one ingredient or the whole dish was the problem, and prefer changing that ingredient when only one was difficult,
+- never guess a reason when the outcome is `UNCLEAR` or the only reason is `NOT_SURE`, and never invent reactions that were not recorded,
+- connect the suggestion to one related familiar food (safe food or past `EATEN` food) and name it in `why_this_may_help`, but only if one is truly related; a familiar food's record applies only to the cooking and serving form written there, and its ingredients are never used unless they are on the usable list,
 - use gentle wording that never pressures the child to eat,
-- write exactly one suggestion per target and reuse the target's `id` as `food_id`.
+- write the four texts (`what_to_try`, `why_this_may_help`, `serving_tip`, `causes`) in one or two English sentences each, and one suggestion per food with the food's `id` as `food_id`.
 
-The user message has sections for the targets (with their features), the child's safe foods, recently untouched foods and ingredients, the child's profile information, and the usable ingredient list.
+The user message has sections, in this order, for the foods (with outcome, difficulty reasons, and ingredient results), the familiar foods (safe foods and past `EATEN` foods, left out when there are none), and the usable ingredient list, which is always last. The rules are kept in [`server/docs/recommendation-policy.md`](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/main/server/docs/recommendation-policy.md).
 
-**Ingredient catalog and restrictions.** Ingredients come from a catalog in which every ingredient has Korean and English names and the restriction ids it falls under (for example, milk falls under `milk`, `lactose-free`, and `casein-free`). Restriction ids are a 20-member enum (14 allergies and 6 dietary restrictions) that must equal the ids the mobile app uses in the profile. The usable list placed in the prompt is the catalog minus every ingredient that shares a restriction id with the child. Names are matched after normalizing case and spaces, and only whole names match. The catalog is currently a mock data file; replacing it only requires changing the function that loads it.
+**Ingredient catalog and restrictions.** The catalog is the `ingredients` table together with its `ingredient_restrictions` judgements (see [2.4](#24-database-design)). Each judgement says, for one ingredient and one `RestrictionType`, whether the ingredient is `NEVER`, `DEPENDS_ON_PRODUCT`, or `ALWAYS` a problem for that restriction. The 20 `RestrictionType` values must equal the ids the mobile app uses in the profile ([restriction id list](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/main/docs/food-ingredient-restriction-ids.md)). The usable list placed in the prompt contains only the ingredients with a `NEVER` judgement for every restriction of the child, so a missing judgement, `DEPENDS_ON_PRODUCT`, and `ALWAYS` all exclude an ingredient. Names are matched after normalizing case and spaces, and only whole names match.
 
 **Two layers of control.** The prompt list makes the first attempt likely to be safe. The validator is the actual guarantee: it is a pure function, independent of the model, that returns a list of problems and never raises.
 
 | Problem kind | Meaning |
 | --- | --- |
 | `missing_food`, `unexpected_food`, `duplicate_food` | The set of `food_id`s does not match the targets. |
-| `blank_field` | One of the three texts is empty. |
-| `empty_ingredients` | `used_ingredients` is empty. |
-| `unknown_ingredient` | An ingredient is not in the catalog. |
-| `restricted_ingredient` | An ingredient falls under a restriction id the child has (the ids are reported). |
+| `blank_field` | One of the four texts (`what_to_try`, `why_this_may_help`, `serving_tip`, `causes`) is empty. |
+| `empty_ingredients` | `ingredients` is empty. |
+| `unavailable_ingredient` | An ingredient is not in the child's usable list. It is either restricted for this child or unknown, and the two cases are not distinguished. |
 
 Problems are plain data without natural-language text. Only `prompts.py` turns them into a retry instruction, so wording can change without touching the validator.
-
-Restrictions that have no known id are given to the model as text only; they are not checked in code.
 
 #### 2.5.5 Implementation-level Design Decisions
 
 | Decision | Reason |
 | --- | --- |
-| Data in graph **state**, dependencies in **context** | Targets, restrictions, and child information are the data of one request and live in the state. The LLM client is a dependency passed through the runtime context, so nodes are plain module-level functions, the graph is compiled once, and tests can pass a fake model. |
+| Data in graph **state**, dependencies in **context** | The foods, the usable ingredients, and the familiar foods are the data of one request and live in the state. The LLM client is a dependency passed through the runtime context, so nodes are plain module-level functions, the graph is compiled once, and tests can pass a fake model. |
 | Separate `InputState`, `OutputState`, and full `GraphState` | The caller can only pass inputs and receives only results and problems; internal values such as the conversation and the attempt counter stay private. |
 | Structured output parsed by Pydantic, then converted to dataclasses | LLM output is external data and needs runtime validation. Inside the workflow everything else is a plain dataclass, as in the rest of the server. |
 | Validation as a pure function, not a graph node with its own logic | Safety rules can be unit-tested without the graph or a model. |
 | At most three `compose` runs; reject if still invalid | Retries with concrete feedback fix most mistakes, while a hard cap bounds cost and latency. A result that never passed validation is never stored. |
 | 60-second timeout around the whole generation, and any failure becomes `GENERATION_FAILED` | The request must not hang on a slow model, and the app needs only one failure signal. |
-| The workflow reads no database and opens no session | The service gathers everything first (`queries.py`, `inputs.py`). The workflow stays a deterministic function of its inputs plus the model, which keeps it easy to test. |
+| The workflow reads no database and opens no session | The service gathers everything first (the requested foods, `catalog.py` for the usable ingredients, `familiar.py` for the familiar foods). The workflow stays a deterministic function of its inputs plus the model, which keeps it easy to test. |
 | Reading another feature's data through models, not its service | A feature's service never calls another feature's service. The profile data is read directly from the models. |
 | No LLM tool in the current workflow | All information the model needs is known before the call, so it is placed in the prompt. A tool would only be added if the model had to look something up during generation. |
 | Model name and API key are settings | `SUGGESTION_MODEL` and `OPENROUTER_API_KEY` can be changed per environment without code changes. |
