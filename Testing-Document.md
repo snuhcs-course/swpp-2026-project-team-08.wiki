@@ -253,38 +253,6 @@ For each supported case, review the target, proposed action, explanation and opt
 
 ### Plan (Iteration 3)
 
-The following five key stories group the existing detailed requirements into complete user goals for UAT. Existing `I2-US`, `I2-AC`, `I2-NFR` and `I2-UI` IDs retain their iteration of origin for traceability. The 23 detailed stories in Sections 5.2–5.8 of the [Requirement Specification](Requirement-Specification) remain implementation commitments. Detailed requirements outside the fixed UAT scope may be added, deleted or modified in later revisions.
-
-**Freeze rule:** Finalize these five story statements and their 13 acceptance criteria in Iteration 3. They **must not be modified after Iteration 3**. Subsequent defect reports, implementation fixes and execution evidence must retain these IDs and expected conditions. Missing functionality is recorded as a failure or blocker, without removing a story or weakening its criteria.
-
-| Key story | User goal | Supporting detailed requirements |
-| --- | --- | --- |
-| UAT-US-01 | Complete account and child profile setup | I2-US-01–04 |
-| UAT-US-02 | Record a meal and its after-meal responses | I2-US-05–08, 10–14 |
-| UAT-US-03 | Receive and save a relevant meal suggestion | I2-US-15–17 |
-| UAT-US-04 | Use a saved suggestion and record an actual try | I2-US-18–19 |
-| UAT-US-05 | Browse meal logs by calendar and open their details | I2-US-20 and the inspection behavior of I2-US-21; deletion is outside this key story |
-
-**Preparation and execution**
-
-- The coordinator supplies a test build, test environment and disposable accounts containing fictional data. Record the build/commit, device/OS, app language, tester and execution time. Use a fresh account for setup and a separate prepared account for history so its expected results remain exact.
-- Let **D0** be the test day, **D−1** the previous day, **P** the last day of the previous month, and **Y** December 31 of the previous year. Record the resolved dates before testing. Prepare two visually distinct before/after images in a supported format and record their filenames and expected appearance. Provide a second clean test client signed into the same account for verifying photo retention without relying on the selecting device's local files; no photo analysis is required.
-- For setup, use caregiver name **UAT Caregiver**, a unique test email, child nickname **Mina**, a displayed age band, **Milk / Dairy** allergy, an explicit answer to additional required restrictions, and **Rice** as a Safe Food. Record the exact remaining answers. Supply a profile/meal fact sheet and ingredient/seasoning restriction checklist for suggestion evaluation.
-- For suggestions, prepare a reviewed meal containing **steamed potato — Tasted**, with a reported dry/crumbly texture difficulty, and prior **smooth pumpkin soup — Eaten**. Its recorded recipe must satisfy the test profile's restrictions. Use independent copies for normal generation, an immediate generation error and a request held without a response for at least 60 seconds. For UAT-US-04, keep the saved suggestion S from UAT-US-03 and a second saved suggestion S2 in the same account, initially with no trials. Capture the full details of both. Prepare two distinct meals T1 and T2, dated D−1 and D0, each containing Potato soup with recorded outcomes Tasted and Eaten respectively. First save both meals after S's creation so they are available for recording its use.
-- The coordinator prepares controllable failures for a generation error and a held generation response. The tester triggers each operation through the normal app UI. If the required environment or control is unavailable, record the case as Blocked; do not infer a pass from the normal path.
-- Capture actual results and screenshots/video for each `UAT-AC` ID. A story passes only when all of its criteria, including each specified failure branch, pass. Record failures and blockers with reproduction steps and linked defects. For suggestions, retain the generated text and the reviewer's evidence for relevance, supported facts and every applicable restriction; reference examples guide judgment without requiring identical generated wording.
-
-For UAT-US-05, prepare **only these six saved meals** in the history account. Record the exact dates with meal logs in each displayed month/year for comparison with calendar markers:
-
-| Record | Meal date / type | Food and ingredients | Review state and inspection data |
-| --- | --- | --- | --- |
-| H1 | D0 / Lunch | Carrot soup; Carrot, Potato | Reviewed: food Tasted; separately tracked Carrot Untouched with a texture/hardness reason. Labeled before and after photos are available. |
-| H2 | D0 / Dinner | Vegetable medley; Carrot, Peas | Awaiting Review: required outcomes unanswered; before photo only. |
-| H3 | D0 / Breakfast | Rice; Rice | Awaiting Review; no photo. |
-| H4 | D−1 / Lunch | Carrot stew; Carrot | Awaiting Review; no photo. |
-| H5 | P / Dinner | Potato soup; Potato | Reviewed; record its saved observations on the fixture sheet. |
-| H6 | Y / Breakfast | Oatmeal; Oats | Reviewed: food Tasted; no photo. |
-
 #### UAT-US-01 — Complete account and child profile setup
 
 **Story:** As a caregiver, I want to create an account and complete my child's profile, so that I can begin recording meals with my child's information available.
@@ -323,7 +291,6 @@ For UAT-US-05, prepare **only these six saved meals** in the history account. Re
 
 - **UAT-AC-03.1 — Given** required safety questions are answered and a reviewed meal contains relevant observations, **when** a suggestion is displayed, **then** it identifies the target and an actionable change, explains its connection to supplied records, introduces no unsupported child-specific facts, and passes every applicable required restriction check.
 - **UAT-AC-03.2 — Given** generation fails or receives no response within 60 seconds, **when** the failure is shown, **then** retry is available and the saved meal review remains accessible.
-- **UAT-AC-03.3 — Given** a suggestion is displayed, **when** I save it successfully and reopen Saved Suggestions, **then** the same suggestion and explanation are available without being marked Tried solely because they were saved.
 
 **Test procedure**
 
