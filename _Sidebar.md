@@ -14,3 +14,7 @@
 
 - [AI Collaboration Report – Iteration 1](AI-Collaboration-Report-%E2%80%93-Iteration-1)
   - [Iteration 1 – Prompt Log](Iteration-1-%E2%80%93-Prompt-Log)
+- [AI Collaboration Report – Iteration 2](AI-Collaboration-Report)
+  - [Iteration 2 – Prompt Log](Iteration-2---Prompt-Log)
+- [AI Collaboration Report – Iteration 3](AI-Collaboration-Report---Iteration-3)
+  - [Iteration 3 – Prompt Log](Iteration-3---Prompt-Log)
