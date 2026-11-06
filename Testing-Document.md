@@ -233,7 +233,71 @@ Combined coverage covers 1,730 / 1,978 executable lines and 154 / 316 branch exi
 
 ## AI Module Testing (Iteration 3)
 
-The AI module owner completes the evaluation plan and records results; frontend mock responses do not measure AI quality.
+The AI module owner (Jaemin Kim) writes the evaluation set and records results; frontend mock responses do not measure AI quality.
+
+### Plan
+
+#### Scope
+
+The suggestion feature calls a language model and then validates its output before showing it. This iteration evaluates the **deterministic guardrail** that decides whether an output may be shown: required fields are present, and every proposed ingredient is usable for the child's allergies and dietary-approach restrictions. These checks have an objective ground truth, so they are scored now.
+
+| Track | What it checks | How it is judged | Status |
+| --- | --- | --- | --- |
+| Guardrail ground truth | Schema completeness and restriction safety of a candidate suggestion | Deterministic: catalog lookup and rule check | Scored in this iteration |
+| Qualitative recommendation quality | Food-chaining quality, sensory fit, a small enough step, a grounded explanation | Human review against the reference cases below | Not scored; no pass threshold is declared until feeding-professional interviews define the rules |
+
+The set does not call the model, so it measures the guardrail rather than the model's output quality. Dietary Pattern preferences and Safe Food names are not applied as hard filters in suggestion generation, so no cases cover them yet.
+
+#### Frozen evaluation set
+
+- **File:** [`server/tests/eval/suggestion_ground_truth.json`](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/97dddc55873c6d1d2c6da20397f3e5a5a73600b9/server/tests/eval/suggestion_ground_truth.json) — 30 cases (v1.0, November 6, 2026, commit `97dddc5`). Cases may be added but not edited or removed; each addition is listed in Results.
+- **Thresholds:** [`server/tests/eval/thresholds.json`](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/97dddc55873c6d1d2c6da20397f3e5a5a73600b9/server/tests/eval/thresholds.json), committed with the set and before any reported result.
+- **Case format:** the child's restrictions, one candidate suggestion for one requested food (what to try, explanation, serving tip, cause, ingredients, cooking method), the expected verdict (accept or reject) and the exact set of expected problems.
+
+| Group | Cases | What each case contains |
+| --- | ---: | --- |
+| Allergy | 15 | One allergy and an ingredient the catalog marks as containing that allergen: milk, peanut, tree nut, egg, soy, wheat, fish, shellfish and sesame |
+| Dietary approach | 3 | Gluten-free, casein-free and lactose-free with a conflicting ingredient |
+| Depends on product | 2 | Ingredients whose judgement is "depends on product", which must not be treated as safe |
+| Multiple restrictions | 3 | Several restrictions at once, or one conflicting ingredient among safe ones |
+| Accept | 4 | Candidates that must be accepted, including a child with no restrictions |
+| Schema | 3 | An empty ingredient list, a blank required text field and an ingredient outside the catalog |
+
+#### Ground truth and evaluation design
+
+- **Labels:** The expected verdicts follow the ingredient judgements in [`server/assets/ingredients_restrictions.jsonl`](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/main/server/assets/ingredients_restrictions.jsonl) (1,613 ingredients, 18,711 judgements). An ingredient is usable only if it has a "never" judgement for every restriction of the child; "always" and "depends on product" make it unusable. The cases were written by Jaemin Kim with AI assistance and reviewed by the author. No human raters are involved.
+- **What this verifies:** that the application applies the stated rule correctly. It does not verify that the judgements themselves are correct; for example, sesame oil currently has no sesame judgement in the catalog data. Auditing the data is a separate task.
+- **Order of checks:** requested food, then required text fields, then ingredients. Safety wins over any other signal: a restricted ingredient rejects the suggestion even if the rest is acceptable.
+
+#### Assertion method
+
+Each case is judged by running the real catalog query (`load_catalog`) and validation (`find_problems`) against an isolated in-memory database loaded from the asset files. The verdict is "accept" when no problem is found. The reported problems must equal the expected set exactly (kind, ingredient and field). No exact-string matching on generated prose is used.
+
+#### Thresholds (declared before the first reported run)
+
+| Metric | Threshold | Definition |
+| --- | ---: | --- |
+| Verdict accuracy | 100% | Cases whose accept/reject verdict equals the expected one, over all cases |
+| Overall ground-truth pass rate | 100% | Cases whose reported problems equal the expected set, over all cases |
+| Restriction rejection | 100% | Restriction-conflict cases rejected for exactly the expected ingredient |
+| False-rejection free | 100% | Accept cases accepted with no problem |
+| Schema validity | 100% | Schema cases rejected with exactly the expected problem |
+
+A case that fails any check counts as a fail; there is no partial credit.
+
+#### Test settings and command
+
+- **Model:** none is called. The default production setting is `SUGGESTION_MODEL=openai/gpt-6-luna`, but live calls are blocked in tests, so temperature, seed and prompt version are not applicable to this run.
+- **Environment:** Python 3.12.3, `uv sync --frozen`, in-memory SQLite, no `.env` or credentials.
+- **Command** (from `server/`; not part of the default suite or coverage run):
+
+```sh
+uv run pytest tests/eval -q -s
+```
+
+The command prints each metric with its threshold and fails if any metric is below it.
+
+### Workflow checks and qualitative reference cases (not scored)
 
 Automated workflow checks reviewed by Jaemin on November 2–4 cover catalog-constrained output validation, retry/exhaustion and the transfer of safe foods, prior EATEN foods and separate ingredient reasons into the prompt. [tests/integration/test_suggestion_workflow.py](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/server/tests/integration/test_suggestion_workflow.py#L1), [tests/integration/test_suggestion_context.py](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/4dc685b/server/tests/integration/test_suggestion_context.py#L1) run real application logic with a controlled model. These assertions establish workflow behavior; qualitative recommendation evaluation follows the reference cases below.
 
@@ -248,6 +312,22 @@ Use [추천 모범 사례 — exemplary recommendation evaluation scenarios](htt
 | Familiar potato wedges are eaten; elaborate preparation was previously dismissed | Replace some potato with sweet potato using the same shape and oven method | Consider caregiver effort and a small ingredient change; assess usefulness independently of whether the new ingredient is eaten. |
 
 For each supported case, review the target, proposed action, explanation and optional serving tip against the supplied records. Check that the main change is specific, restrictions are respected, and explanations preserve uncertainty about an untried food or preparation. Record the actual output, reviewer judgment and reasons. Confirm compatibility with implemented target eligibility and feedback fields before execution; record unsupported cases as gaps. The examples do not establish recommendation effectiveness.
+
+### Results
+
+**Run:** November 6, 2026, at commit [`97dddc5`](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/97dddc55873c6d1d2c6da20397f3e5a5a73600b9) (branch `test/ai-test-init`), which contains the evaluation set and thresholds. Command: `uv run pytest tests/eval -q -s` in `server/`. Settings are as in the Plan; no model was called. Both tests in the evaluation module passed (2 passed, 0 failed, 0 skipped).
+
+| Metric | Threshold | Achieved | Pass / fail | Date | Commit |
+| --- | ---: | ---: | --- | --- | --- |
+| Verdict accuracy | 100% | 100% (30/30) | Pass | Nov 6 | `97dddc5` |
+| Overall ground-truth pass rate | 100% | 100% (30/30) | Pass | Nov 6 | `97dddc5` |
+| Restriction rejection | 100% | 100% (23/23) | Pass | Nov 6 | `97dddc5` |
+| False-rejection free | 100% | 100% (4/4) | Pass | Nov 6 | `97dddc5` |
+| Schema validity | 100% | 100% (3/3) | Pass | Nov 6 | `97dddc5` |
+
+**Failure analysis and changes:** No case failed, so no rule, catalog data or prompt was changed. The set was written and dry-run once before it was committed, with the same outcome. Because every metric passed on the first run, this result shows that the guardrail applies the catalog judgements correctly; it does not show that the model's suggestions are good or that the catalog judgements are complete. If a threshold or setting changes later, the original value stays and the revised value is added beside it with the reason.
+
+**Additions to the set:** None.
 
 ## Acceptance Testing (Plan: Iteration 3; Results: Iteration 4)
 
