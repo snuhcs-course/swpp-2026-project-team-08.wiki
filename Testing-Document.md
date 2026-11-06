@@ -412,6 +412,63 @@ For each supported case, review the target, proposed action, explanation and opt
 
 Execution is pending. For each `UAT-AC` ID, record Pass, Fail, Blocked or Not run, the build/device/tester/date, actual observations, evidence links and any defect/retest reference. Report a story as passed only after all of its criteria pass. No UAT pass counts or execution results are claimed by this plan.
 
+## Heuristic Evaluation (Iteration 3)
+
+<!-- AI-generated with Claude Sonnet 5.5, 2026-11-06, reviewed by Jaemin Kim -->
+
+### Method
+
+The team's current build was evaluated with the course's heuristic evaluation sheet, which lists ten usability heuristics (visibility of system status, match with the real world, user control and freedom, consistency and standards, error prevention, recognition rather than recall, flexibility and efficiency, aesthetic and minimalist design, error recovery, and help and documentation) plus a free-comment row. Each evaluator rates every heuristic from 0 (no problem) to 4 and gives a reason and a suggestion. The completed sheet is kept as `team8-iter3-he.xlsx` and is submitted with this iteration.
+
+| Round | Evaluator | Sheet status |
+| --- | --- | --- |
+| 1 | Peer evaluator from another team | Completed |
+| 1 | Teaching assistant | Completed; ratings only, no written reasons |
+| 1 | Third evaluator | Left blank |
+| 2 | Peer evaluator from another team | Completed |
+| 2 | Two further evaluators (team not recorded) | Both completed |
+
+Five completed sheets (50 heuristic ratings) are summarized below. Some heuristics were not fully exercised: two evaluators wrote that they did not see any error message.
+
+### Summary of ratings
+
+| Severity | Heuristic ratings | Share |
+| --- | ---: | ---: |
+| 0 — No problem | 40 | 80% |
+| 1 — Cosmetic problem only | 6 | 12% |
+| 2 — Minor problem | 4 | 8% |
+| 3 — Major problem | 0 | 0% |
+| 4 — Usability catastrophe | 0 | 0% |
+
+The free-comment row received one further rating of 2 (minor) from one evaluator. No evaluator reported a major problem or a catastrophe. All issues of severity 2 are listed below; they come from two of the five evaluators, so a single reviewer's view can move the count.
+
+### Identified issues
+
+| # | Issue (evaluator's observation) | Heuristic | Severity | Suggested improvement |
+| --- | --- | --- | :---: | --- |
+| 1 | Going back from a Meal Log draft opens the Today screen instead of the Meal Log main screen. | User control and freedom | 2 | Return to the screen the user came from. |
+| 2 | Bottom sheets close only through the X button at the top right, while users expect to drag the handle. | Consistency and standards | 2 | Support the drag handle and swipe-down gesture in addition to X. |
+| 3 | Dynamic elements (flipping and swiping suggestion cards) have no on-screen explanation. | User control and freedom | 2 | Add a short first-use hint for gestures. |
+| 4 | Screens carry much content per element, so users lingered on a screen; a first-use guide was suggested. | Recognition rather than recall | 2 | Add brief introductory guidance and trim text per screen. |
+| 5 | The label "sour" in the reasons for difficulty cannot be told apart as taste or smell. | Free comment | 2 | Show the category with each option and clarify wording. |
+| 6 | Suggestions are text only; a food photo would be easier to recognize, and the app overall feels text-heavy. | Recognition rather than recall | 1 | Show an image with each suggestion where one is available. |
+| 7 | Initial profile setup asks for many inputs and takes long. Two evaluators rated this heuristic as cosmetic; only one gave a reason. | Flexibility and efficiency of use | 1 | Shorten the required steps or allow more skipping. |
+| 8 | No Help content is available yet. | Help and documentation | 1 | Add a Help page with step-by-step instructions. |
+| 9 | The amount of text on a screen is high, so users stayed on one screen for long (related to issue 4). | Visibility of system status | 1 | Trim text per screen. |
+| 10 | Concern that the language model's results may contain errors or hallucinations, and how that is evaluated. | Error prevention | 1 | Covered by AI Module Testing above. |
+
+Positive observations: future meal dates are blocked, dietary-pattern definitions are explained beneath each option, onboarding tutorial steps were detailed, and meals by date and the list of past suggestions are visible without memorizing them.
+
+### Key findings and areas for improvement
+
+- **No major problems.** Four fifths of the ratings were 0, and nothing above severity 2 was reported.
+- **Navigation and gestures are the most visible weakness.** Issues 1–3 involve back navigation, bottom-sheet dismissal and undiscoverable gestures. Issue 1 is a defect to fix; issues 2 and 3 are conventions to follow or explain.
+- **Information density.** Issues 4, 6, 7 and 9 point to text-heavy screens and a long setup. Photos for suggestions and brief first-use guidance are the suggested remedies.
+- **Wording.** Issue 5 shows that a reason label needs its category beside it.
+- **Coverage gaps.** Error messages and error recovery were not observed by the evaluators, and Help does not exist yet. Failure paths should be included in the next round.
+
+Status: all items are open and not yet triaged. Fixes, their owners and verification will be recorded here when decided.
+
 ## Alpha & Beta Testing (Iteration 5)
 
 Shared participant/release plans, feedback and verified fixes to be added.
