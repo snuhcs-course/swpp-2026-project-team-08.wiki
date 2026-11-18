@@ -1799,3 +1799,180 @@ Date: October 23, 2026
 원문: [11/5 Notion 회의록](https://app.notion.com/p/40c582b3bbeb80a9b9cdfbed8db97acc)
 
 </details>
+
+<hr>
+
+## Iteration 4
+
+<details>
+<summary><b>[11/9] Iter4 1차 회의 (Kickoff)</b></summary>
+
+### 진행상황
+
+- Iteration 3 잔여 과제(HE QA 보완, 인터뷰, 마켓 배포 조사, 테스트 기준, 추천 로직)를 점검했다.
+- Iteration 4를 UAT 중심 기간(11/9–11/20)으로 잡고, UAT 일정을 11/16·11/18로 확정했다.
+- 제출물(AI Collaboration Report, Project Schedule 등)을 11/19까지 미리 분담하기로 했다.
+
+### 논의사항
+
+#### Iteration 4 목표
+
+- HE·자체 테스트에서 나온 QA를 반영하고 구현한다.
+- 추천 로직을 구체화하고, 좋은 추천이 되도록 프롬프트를 다듬는다.
+- Unit / Integration / AI Module / UAT 기준을 Testing Documentation과 맞춰 정교화한다.
+- 이정은 교수님 면담은 11/23 14:00–14:30 Zoom, 김소윤 교수님·자폐 당사자 연구원 면담은 11/26 Zoom이다.
+
+#### 스프린트와 역할
+
+- Sprint 1 (11/9–11/15): HE QA 구현과 테스트 코드. 회의는 11/9 14:40 대면, 11/11 첫 수업 후 대면.
+- Sprint 2 (11/16–11/20): 추천 관련 UAT. 회의는 11/16 수업 후, 11/18 첫 수업 후 대면.
+- 11/13에 APK와 UAT Sheet를 제출한다.
+- 재민은 해결된 QA Ticket을 확인하고 종결하며, AI Module·가드레일 로직을 점검한다.
+- 도연은 QA Ticket을 검토하고, 교수님 면담 자료와 질문지를 준비한다.
+- 해찬은 QA Ticket 32–36을 반영하고, 식재료 DB를 영어화하며 서양 재료를 보강한다.
+- 서연은 Google Play / App Store 배포를 시작하고, 추천 품질 테스트 기준을 세운다. 와플 애플 계정 사용은 허용됐다.
+- 코드 리뷰는 해찬·재민·서연이 함께 진행한다.
+
+### TO-DO
+
+- [ ] 재민: QA Ticket 점검 및 종결, AI Module·가드레일 점검
+- [ ] 해찬: QA Ticket 32–36 반영, 식재료 DB 영어화
+- [ ] 서연: 앱 마켓 배포 시작, 추천 테스트 기준 정리
+- [ ] 도연: QA 검토, 교수님 면담 질문지·자료 정리 및 발송
+- [ ] 팀: 11/19까지 제출물 분담 초안 준비
+
+원문: [11/9 Notion 회의록](https://app.notion.com/p/2b2238f2407c82bca514810024292dc8)
+
+</details>
+
+<details>
+<summary><b>[11/11] Iter4 2차 회의 (빼빼로 데이)</b></summary>
+
+### 진행상황
+
+- QA Ticket 32–36 반영은 완료했다.
+- 식재료 DB 영어화는 동작은 되나 시간이 더 걸려, 다음 날까지 이어가기로 했다.
+- UAT Sheet는 리스크 우선순위로 작성 중이다.
+- 교수님 면담 PPT는 컨펌 후 목요일에 발송한다.
+
+### 논의사항
+
+#### UI와 UAT
+
+- 식전 음식 목록(review food items) UI/UX를 개선하고, 도연이 구상·구현을 이어간다.
+- UAT Sheet를 작성한 뒤 TA에게 연락한다.
+- 같은 저장 추천을 두 끼에 연결한 뒤 추천을 삭제해도 식사 기록에 남는지 확인한다.
+- Safe Food를 20개 이상 넣으면 프롬프트만 길어지고, 추천 품질은 LLM에 달려 있다.
+- 자폐 관련 커피챗 연락을 진행한다.
+
+#### 일정
+
+- 11/13 APK + UAT Sheet 제출, 11/16 UAT #1, 11/18 UAT #2.
+
+### TO-DO
+
+- [ ] 도연: 교수님 PPT 컨펌 후 목요일 발송, UAT Sheet 작성 및 TA 연락, 식전 음식 UI 개선
+- [ ] 재민: QA Ticket 점검, AI Module 프롬프트·가드레일 디버깅(가드레일 워크플로는 11/15까지 동작 확인)
+- [ ] 해찬: 식재료 DB 영어화 완료, Meal Check-in 테스트 자동화 시도 후 11/12 공유
+- [ ] 서연: 앱 마켓 배포 진행
+- [ ] 팀: 자폐 커피챗 연락
+
+원문: [11/11 Notion 회의록](https://app.notion.com/p/854238f2407c82a4b833014724d063fb)
+
+</details>
+
+<details>
+<summary><b>[11/16] Iter4 3차 회의</b></summary>
+
+### 진행상황
+
+- 교수님 PPT 발송, UAT Sheet 작성, QA Ticket 점검, Ticket 32–36 반영, 배포 착수, Meal Check-in 테스트 시도를 마쳤다.
+- 도연이 식전·식후 저장 6화면, 어려움 사유, 식전 음식 추가 UI를 급히 수정했다.
+- 가드레일 LLM 워크플로 디버깅이 통과해, 서연이 PR을 확인하면 머지할 수 있다.
+- 온보딩 테스트는 요구사항에 맞춰 갱신했고, 식후 검토 테스트는 이어서 검토한다.
+
+### 논의사항
+
+#### UAT와 제출
+
+- 오늘 UAT에서 급한 항목부터 코드에 반영한다(서연·해찬).
+- UAT Sheet는 목요일까지 작성하고 컨펌받는다(도연). TA 안내에 따라 Before/During/After UAT 절차를 지킨다.
+- AI Collaboration Report는 목요일까지 작성한다.
+- 수요일 TA 미팅 PPT는 화요일 23:59까지 채운다. 재민은 LLM 워크플로·가드레일·프롬프트·피처 테스트, 서연은 배포 현황, 해찬은 식재료 DB와 테스트 케이스를 적는다.
+
+#### 기술 작업
+
+- Iteration 4에 필요한 데이터 로그 위치를 코드에 남긴다(해찬).
+- 가드레일 워크플로는 공용 LangSmith 계정으로 확인한다.
+- 테스트 스킬 자동화는 한계가 있어 사람이 검토한다. 식전 기록까지 됐고, 식후 검토 테스트를 이어서 본다.
+- AI Module은 목요일 교수님 면담 이후 갱신한다.
+
+#### 일정
+
+- 김소윤 교수님 미팅은 목요일 13:00–13:30 Zoom으로 변경됐다.
+- 커피챗은 금요일 오후 10시 블록이다.
+- 시험 기간 전에 작업을 끝낸다. 도연은 12/9 21시–12/10 종일 일정이 있어 그 전에 담당 작업을 마친다. 포스터는 12/8–12/9쯤 완료를 목표로 한다.
+
+#### UAT 피드백
+
+- 온보딩에서 기타 알레르기 입력, 알레르기와 식이 제한 구분, Safe Food 중 원인 미상의 크래시, 같은 음식 중복 추가를 점검한다.
+- Caregiver 조리법에서 `baked_roasted`처럼 값이 합쳐져 나온 사례를 확인한다.
+
+### TO-DO
+
+- [ ] 서연·해찬: UAT에서 급한 이슈 코드 반영
+- [ ] 도연: UAT Sheet 목요일 컨펌, TA PPT 한국어 스크립트 준비
+- [ ] 팀: AI Collaboration Report 목요일까지 작성
+- [ ] 해찬: Iteration 4 데이터 로그 위치 정리, 식후 검토 테스트 검토, 식재료 DB 영어화
+- [ ] 재민: 가드레일 PR 머지 가능 여부 확인, TA PPT에 LLM 작업 현황 기록
+- [ ] 팀: 금요일 커피챗, 목요일 교수님 면담
+
+원문: [11/16 Notion 회의록](https://app.notion.com/p/661238f2407c8260889b0102dcae26c7)
+
+</details>
+
+<details>
+<summary><b>[11/18] Iter4 4차 회의</b></summary>
+
+### 진행상황
+
+- UAT #2와 TA 미팅을 진행했다.
+- Iteration 4 제출 파일과 Wiki 갱신 담당을 나눴다.
+
+### 논의사항
+
+#### Alpha testing 시나리오
+
+- 현재 5개 시나리오를 그대로 갈지 검토한다.
+
+#### Iteration 4 제출물
+
+- Requirements & Specifications PDF `team8-iter4-reqspec.pdf` — 서연
+- Design Documents PDF `team8-iter4-design.pdf` — 재민
+- Testing Documentation PDF `team8-iter4-testing.pdf` — 해찬
+- UAT XLSX/PDF `team8-iter4-uat.xlsx`, `team8-iter4-uat-analysis.pdf` — 도연
+- Project Schedule XLSX `team8-iter4-schedule.xlsx` — 도연
+- AI Collaboration Report PDF — 도연
+
+#### GitHub Wiki 갱신
+
+- AI Module 업데이트 — 재민
+- 완료된 UAT Sheet와 acceptance testing — 도연
+- Unit / Integration testing — 서연·해찬
+
+#### 다음 일정
+
+- 11/19 제출 자료를 완료한다.
+- 내일(11/19) 오후 11–12시 미팅 전에, 도연이 TA 피드백을 어떤 방향으로 반영할지와 역할 배분을 정리한다.
+
+### TO-DO
+
+- [ ] 서연: Requirements & Specifications, unit/integration 테스트 정리
+- [ ] 재민: Design Documents, Wiki AI Module 업데이트
+- [ ] 해찬: Testing Documentation, unit/integration 테스트 정리
+- [ ] 도연: UAT 시트·분석, Project Schedule, AI Collaboration Report, 피드백 반영 방향·역할 배분 초안
+- [ ] 팀: 11/19 11–12시 미팅 및 제출 자료 완료
+
+원문: [11/18 Notion 회의록](https://app.notion.com/p/fba238f2407c83d1a343014a6bc0866e)
+
+</details>
