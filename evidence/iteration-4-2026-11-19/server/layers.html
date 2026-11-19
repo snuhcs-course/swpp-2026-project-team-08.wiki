@@ -1,0 +1,28 @@
+<!doctype html>
+<!-- AI-generated with GPT-6, 2026-10-31, reviewed by Haechan Jung -->
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Server test coverage</title><style>
+body{font:16px/1.5 system-ui;max-width:1100px;margin:32px auto;padding:0 24px;color:#172033}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid #d9e0e8;padding:10px 14px;text-align:right}
+th:first-child{text-align:left}thead{background:#eff3f8}small{display:block;color:#526074}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f5f8;padding:16px}
+</style></head><body><h1>Server test coverage</h1>
+<p>Test process: PASSED (exit 0)</p>
+<h2>Run information</h2><pre>Date (Asia/Seoul): 2026-11-19T20:19:59+09:00
+Commit: 5a37d07f59d5bed0d8f301ce7c4c3109d64d7ad5
+Working tree: clean
+Python: 3.12.3; coverage.py: 7.17.0; pytest: 9.1.1
+Command: uv run python scripts/coverage_report.py
+Test command: python -m coverage run -m pytest tests -v -ra</pre>
+<h2>Coverage by architectural layer</h2>
+<p>Counts show covered / total. Files matching the configured coverage omissions are excluded.</p>
+<table><thead><tr><th>Layer</th><th>Lines</th><th>Branches</th></tr></thead>
+<tbody><tr><th>HTTP API</th><td>95.45%<small>399 / 418</small></td><td>77.50%<small>31 / 40</small></td></tr><tr><th>Schemas and serialization</th><td>99.62%<small>264 / 265</small></td><td>97.50%<small>39 / 40</small></td></tr><tr><th>Services and rules</th><td>66.54%<small>358 / 538</small></td><td>26.83%<small>44 / 164</small></td></tr><tr><th>Recommendation workflow</th><td>97.59%<small>243 / 249</small></td><td>88.64%<small>39 / 44</small></td></tr><tr><th>Database and persistence</th><td>95.11%<small>447 / 470</small></td><td>28.57%<small>4 / 14</small></td></tr><tr><th>Core and security</th><td>98.44%<small>63 / 64</small></td><td>100.00%<small>2 / 2</small></td></tr><tr><th>Others</th><td>72.58%<small>45 / 62</small></td><td>25.00%<small>4 / 16</small></td></tr><tr><th>Total</th><td>88.04%<small>1819 / 2066</small></td><td>50.94%<small>163 / 320</small></td></tr></tbody></table>
+<h2>Files in Others</h2>
+<p>Measured files that do not match a named layer (paths relative to server/).</p>
+<ul><li><code>app/features/suggestions/catalog.py</code></li><li><code>app/features/suggestions/familiar.py</code></li><li><code>app/features/suggestions/ingredients.py</code></li></ul>
+<h2>Test results</h2><pre>330 passed in 17.04s</pre>
+<p><a href="tests.log">Full test output, including failures and skips</a></p>
+</body></html>

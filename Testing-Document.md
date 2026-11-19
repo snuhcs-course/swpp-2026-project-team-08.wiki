@@ -105,11 +105,57 @@ uv run ruff check .
 uv run ruff format --check .
 ```
 
-Each coverage command runs the full default suite, excluding authoring examples. Client includes root-level `tests/*.test.cjs`. Reports: each project's `coverage/layers.html` and `coverage/tests.log`.
+Client coverage includes `tests/*.test.cjs`, `tests/unit/**/*.test.cjs` and `tests/integration/**/*.test.cjs`. Server coverage runs `pytest tests -v -ra`, including `tests/eval/`. Authoring examples are excluded. Reports: each project's `coverage/layers.html` and `coverage/tests.log`.
 
 ### 2.2 Results
 
-#### 2.2.1 Iteration 3 — November 6, 2026
+#### 2.2.1 Iteration 4 — November 19, 2026
+
+**Version and environment:** [`5a37d07`](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/5a37d07f59d5bed0d8f301ce7c4c3109d64d7ad5), the `iteration-4-demo` snapshot.
+
+| Measured suite | Passed / total | Failed / skipped | Lines | Branches | Functions |
+| --- | ---: | --- | ---: | ---: | ---: |
+| Client | 442 / 442 | 0 / 0 | 79.42% | 83.73% | 74.05% |
+| Server | 330 / 330 | 0 / 0 | 88.04% | 50.94% | Not reported |
+
+**Layer coverage against the unchanged targets in 2.1.1.** Line changes are percentage-point differences from the Iteration 3 result at `4dc685b`.
+
+| Component | Layer | Lines | Change from Iteration 3 | Branches | Line target | Comparison |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| Client | UI and routes | 73.30% | +10.28 | 77.11% | 70% | At/above |
+| Client | Hooks and Providers | 87.73% | +8.70 | 81.96% | 80% | At/above |
+| Client | Data | 91.38% | +0.67 | 90.03% | 80% | At/above |
+| Client | Rules | 98.64% | +0.51 | 91.79% | 95% | At/above |
+| Client | Utilities | 100.00% | 0.00 | 95.23% | 95% | At/above |
+| Server | HTTP API | 95.45% | +0.01 | 77.50% | 80% | At/above |
+| Server | Schemas and serialization | 99.62% | +0.38 | 97.50% | 95% | At/above |
+| Server | Services and rules | 66.54% | -4.10 | 26.83% | 80% | Below |
+| Server | Recommendation workflow | 97.59% | +0.46 | 88.64% | 70% | At/above |
+| Server | Database and persistence | 95.11% | +0.15 | 28.57% | 80% | At/above |
+| Server | Core and security | 98.44% | 0.00 | 100.00% | 95% | At/above |
+| Server | Others | 72.58% | 0.00 | 25.00% | 80% | Below |
+
+**Changes from Iteration 3:** Client tests increase from 344 to 442 (+98); Server tests increase from 305 to 330 (+25, including the 2 evaluation tests). The expanded suite exercises onboarding consent, step navigation, draft saving/resume, review editing and completion recovery; saved-suggestion linking from meal entry; and recommendation regeneration and its API contracts. Source exclusion settings and layer classification are unchanged. Measured lines increase from 14,993 to 15,639 (Client) and from 1,940 to 2,066 (Server), so the percentages describe the current code and test suite, not a fixed set of source lines.
+
+**Progress and remaining gaps:**
+
+- **Client:** All five layers now meet their line-coverage targets, with UI and routes and Hooks and Providers closing the previous gaps. We'll focus on branch coverage in these two layers, especially the decline in Hooks and Providers.
+- **Server:** Five of seven layers meet their line-coverage targets. We'll prioritize Services and rules, where coverage declined, and Others, which remains below target. Database and persistence also needs stronger branch coverage.
+
+<details>
+<summary>Iteration 4 evidence — coverage screenshots, reports and logs</summary>
+
+![Iteration 4 Client coverage report](https://raw.githubusercontent.com/wiki/snuhcs-course/swpp-2026-project-team-08/images/client-testing-coverage-2026-11-19.png)
+
+![Iteration 4 Server coverage report](https://raw.githubusercontent.com/wiki/snuhcs-course/swpp-2026-project-team-08/images/server-testing-coverage-2026-11-19.png)
+
+- [Client report](https://raw.githubusercontent.com/wiki/snuhcs-course/swpp-2026-project-team-08/evidence/iteration-4-2026-11-19/client/layers.html) · [Client test log](https://raw.githubusercontent.com/wiki/snuhcs-course/swpp-2026-project-team-08/evidence/iteration-4-2026-11-19/client/tests.log)
+- [Server report](https://raw.githubusercontent.com/wiki/snuhcs-course/swpp-2026-project-team-08/evidence/iteration-4-2026-11-19/server/layers.html) · [Server test log](https://raw.githubusercontent.com/wiki/snuhcs-course/swpp-2026-project-team-08/evidence/iteration-4-2026-11-19/server/tests.log) · [Layer counts](https://raw.githubusercontent.com/wiki/snuhcs-course/swpp-2026-project-team-08/evidence/iteration-4-2026-11-19/server/layers.json) · [Per-file coverage data](https://raw.githubusercontent.com/wiki/snuhcs-course/swpp-2026-project-team-08/evidence/iteration-4-2026-11-19/server/targets.json)
+
+</details>
+
+<details>
+<summary>2.2.2 Iteration 3 — November 6, 2026: results and evidence</summary>
 
 **Commit:** [`4dc685b`](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/4dc685ba6f1d876fe7534f1c6d5deef71f25da0d), unchanged main snapshot.
 
@@ -143,8 +189,7 @@ Each coverage command runs the full default suite, excluding authoring examples.
 
 **Next actions:** Client UI/Hooks need screen-state and async-recovery tests. Server Services/Others need ownership, rollback and helper boundary cases. Database branch coverage remains low (28.57%) despite meeting its line target.
 
-<details>
-<summary>Iteration 3 evidence — coverage screenshots, reports and logs</summary>
+**Evidence — coverage screenshots, reports and logs**
 
 ![Iteration 3 Client coverage report](https://raw.githubusercontent.com/wiki/snuhcs-course/swpp-2026-project-team-08/images/client-testing-coverage-2026-11-06.png)
 
