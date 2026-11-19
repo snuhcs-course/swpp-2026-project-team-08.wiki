@@ -1,6 +1,4 @@
-# Requirements and Specifications - Iteration 3
-
-Iteration 4 additions from the team reqspec PDF (Version 4.2.3, updated Nov 19, 2026) are recorded in this page without replacing Iteration 3 text.
+# Requirements and Specifications - Iteration 4
 
 ## 1. Document Control
 
@@ -8,10 +6,8 @@ Iteration 4 additions from the team reqspec PDF (Version 4.2.3, updated Nov 19, 
 
 **Project:** NurtureBites — Track and Plan Sustainable Meals for Autistic Children
 **Team:** Team 8 (AZT)
-**Version:** 3.2
-**Updated:** Nov 6, 2026
-**Iteration 4 version (added):** 4.2.3
-**Iteration 4 updated (added):** Nov 19, 2026
+**Version:** 4.0
+**Updated:** Nov 19, 2026
 
 </aside>
 
