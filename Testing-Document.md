@@ -140,7 +140,7 @@ Client coverage includes `tests/*.test.cjs`, `tests/unit/**/*.test.cjs` and `tes
 **Progress and remaining gaps:**
 
 - **Client:** All five layers now meet their line-coverage targets, with UI and routes and Hooks and Providers closing the previous gaps. We'll focus on branch coverage in these two layers, especially the decline in Hooks and Providers.
-- **Server:** Five of seven layers meet their line-coverage targets. We'll prioritize Services and rules, where coverage declined, and Others, which remains below target. Database and persistence also needs stronger branch coverage.
+- **Server:** Five of seven layers meet their line-coverage targets. Services and rules remains below target because service code expanded faster than test coverage, while existing gaps remain. Others retains untested paths in its supporting food-selection logic. We'll prioritize Services and rules, where coverage declined, and Others, which remains below target. Database and persistence also needs stronger branch coverage.
 
 <details>
 <summary>Iteration 4 evidence — coverage screenshots, reports and logs</summary>
@@ -416,6 +416,7 @@ For each supported case, review the target, proposed action, explanation and opt
 
 - **UAT-AC-03.1 — Given** required safety questions are answered and a reviewed meal contains relevant observations, **when** a suggestion is displayed, **then** it identifies the target and an actionable change, explains its connection to supplied records, introduces no unsupported child-specific facts, and passes every applicable required restriction check.
 - **UAT-AC-03.2 — Given** generation fails or receives no response within 60 seconds, **when** the failure is shown, **then** retry is available and the saved meal review remains accessible.
+- **UAT-AC-03.3 — Given** a generated suggestion has no recorded try, **when** I save it and reopen it from Saved Suggestions, **then** its target and complete explanation are retained and it is not marked Tried. *(Iteration 4 documentation correction: added to this list from the existing AC-03.3 test procedure.)*
 
 **Test procedure**
 
@@ -454,6 +455,8 @@ For each supported case, review the target, proposed action, explanation and opt
 3. **UAT-AC-05.3:** Open H1 from D0's logs and compare its before/after photos, Carrot soup, Carrot/Potato ingredients and saved food/ingredient responses with the fixture sheet. Return to D0's list and open H2; verify Vegetable medley, Carrot/Peas, its available before photo and its recorded/unanswered response state. **Pass evidence:** each selected log opens the correct meal's details, available photos match that meal, and foods, recorded ingredients and responses match the saved fixture without borrowing data from another log.
 
 ### Results (Iteration 4)
+
+**Status:** US-01, US-04 and US-05 **Pass**; US-02 **Pending** (photo retrieval on a clean client unverified); US-03 **Pending** (dietary restrictions unverified; failure/timeout retry untested).
 
 UAT was conducted on November 16, 2026, on Galaxy S22 devices. Detailed records: [Injoon](https://docs.google.com/spreadsheets/d/1gI6re7rKpvYpVuErqtM46EBoIXSW5d0BsyZy0i7lHnU/edit?gid=1073518591#gid=1073518591) · [SoonYoung Park](https://docs.google.com/spreadsheets/d/1gI6re7rKpvYpVuErqtM46EBoIXSW5d0BsyZy0i7lHnU/edit?gid=2109623183#gid=2109623183). The tested build was not recorded.
 
