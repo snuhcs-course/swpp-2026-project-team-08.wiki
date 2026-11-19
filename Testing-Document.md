@@ -455,7 +455,17 @@ For each supported case, review the target, proposed action, explanation and opt
 
 ### Results (Iteration 4)
 
-Execution is pending. For each `UAT-AC` ID, record Pass, Fail, Blocked or Not run, the build/device/tester/date, actual observations, evidence links and any defect/retest reference. Report a story as passed only after all of its criteria pass. No UAT pass counts or execution results are claimed by this plan.
+UAT was conducted on November 16, 2026, on Galaxy S22 devices. Detailed records: [Injoon](https://docs.google.com/spreadsheets/d/1gI6re7rKpvYpVuErqtM46EBoIXSW5d0BsyZy0i7lHnU/edit?gid=1073518591#gid=1073518591) · [SoonYoung Park](https://docs.google.com/spreadsheets/d/1gI6re7rKpvYpVuErqtM46EBoIXSW5d0BsyZy0i7lHnU/edit?gid=2109623183#gid=2109623183). The tested build was not recorded.
+
+**US-01:** Blocking progress without required consent, editing the profile and completing onboarding were recorded as working correctly (AC-01.1–01.3). An **actual error** was an app crash during Safe Food entry, after which the tester was able to resume. Email-format validation was **not tested** by either tester.
+
+**US-02:** Photo attachment and saving and reopening food-level outcomes and reasons were confirmed (AC-02.1–02.2). A **display issue** exposed an internal cooking-method code. Ingredient-level review and recovery after a save failure were **not tested**.
+
+**US-03:** Suggestion generation and saving were confirmed (AC-03.1, AC-03.3). **Reported issues** were the inability to revisit skipped suggestions and difficulty reading or scrolling through cards. Follow-up changes added [suggestion re-entry](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/225bd07b1fafb9f97d30962c324364c5529ace38) and improved [card alignment](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/f5654dd6a7ae6b97d29b85676ef479f2d9a804c9); the scrolling issue could not be reproduced and remains unfixed. Generation failure and retry after a timeout were **not tested** (AC-03.2), and compliance with dietary restrictions requires additional verification evidence.
+
+**US-04:** The saved-suggestion list, details, repeated Try records and links to meals were confirmed (AC-04.1–04.2). An **actual error** prevented removal of a saved suggestion, which **blocked verification** that linked meal records were preserved after removal. A [follow-up fix for saved-suggestion removal](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/53ecc5efcb430da4abe4f76238b91dfdcb88d0f9) was implemented; no UAT retest is recorded. The ability to record a Try dated before the suggestion was created also requires review.
+
+**US-05:** Calendar navigation, date-based lookup and distinct details for each meal were confirmed (AC-05.1–05.3). **Usability issues** included unreliable gestures for pulling up the meal list and an unclear date-filter reset icon.
 
 ## Heuristic Evaluation (Iteration 3)
 
