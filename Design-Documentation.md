@@ -6,6 +6,7 @@
 <!-- AI-generated with GPT-6, 2026-10-23, reviewed by qdrptd (row 0.4 only) -->
 <!-- AI-generated with GPT-6, 2026-10-23, reviewed by qdrptd (row 0.5 only) -->
 <!-- AI-generated with Claude Sonnet 5.5, 2026-11-06, reviewed by Jaemin Kim (row 0.6 only) -->
+<!-- AI-generated with Claude Sonnet 5.5, 2026-11-20, reviewed by Jaemin Kim (row 0.7 only) -->
 | Version | Date | Key changes |
 | --- | --- | --- |
 | 0.0 | 2026-10-09 | Initial draft |
@@ -15,13 +16,14 @@
 | 0.4 | 2026-10-23 | Updated RN mobile app architecture and TanStack Query design |
 | 0.5 | 2026-10-23 | Added database tables, exact column names, and key relationships |
 | 0.6 | 2026-11-06 | Redesigned database schema: rewrote 2.4 (ER diagram, columns, enumerated values, design decisions) and updated the parts of 2.1 (PostgreSQL), 2.3 (API summary by feature), and 2.5 (inputs, usable-ingredient catalog from the database, `food_recommendations` storage) that depend on it |
+| 0.7 | 2026-11-20 | Added the guardrail node to the suggestion workflow (a judge model estimates the risk that a suggestion violates the child's restrictions) and updated 2.1 and 2.5 (overview, workflow, data structures, prompt and safety design, implementation decisions) accordingly |
 
 ## 2. System Design
 
 ### 2.1 System Architecture
 
 <!-- AI-generated with GPT-6, 2026-10-23, reviewed by qdrptd -->
-NurtureBites aims to help caregivers of autistic children record meals and plan what foods to try next. The React Native mobile app sends authenticated requests through CloudFront to a FastAPI server running on EC2. The server stores account, meal, review, and suggestion data in PostgreSQL. For food suggestions, it runs a LangGraph workflow that calls a language model through OpenRouter.
+NurtureBites aims to help caregivers of autistic children record meals and plan what foods to try next. The React Native mobile app sends authenticated requests through CloudFront to a FastAPI server running on EC2. The server stores account, meal, review, and suggestion data in PostgreSQL. For food suggestions, it runs a LangGraph workflow that calls a language model through OpenRouter and has a second, judge model check each suggestion against the child's restrictions.
 
 ```mermaid
 flowchart LR
@@ -32,6 +34,7 @@ flowchart LR
   API <--> DB["PostgreSQL (RDS)"]
   API <--> Graph["LangGraph suggestion workflow"]
   Graph <--> Model["LLM via OpenRouter"]
+  Graph <--> Judge["Judge model (Jev) via OpenRouter"]
 ```
 
 | Component | Responsibility | Reason for selection |
@@ -40,7 +43,7 @@ flowchart LR
 | CloudFront | Provides the app’s HTTPS endpoint and forwards API requests to the server. | It gives the mobile app an HTTPS endpoint without requiring the team to manage TLS certificates on EC2. |
 | FastAPI (EC2) | Handles authenticated requests, reads and writes application data, and starts suggestion generation. | FastAPI provides request validation and automatic API documentation, while its learning curve is relatively low for the team. |
 | PostgreSQL (RDS) | Stores account, child profile, meal, review, and suggestion data, and the ingredient catalog with its restriction judgements (see [2.4](#24-database-design)). | The data is highly relational (an account owns a profile and meals, a meal has foods, a food has suggestions), so foreign keys with cascading deletes and transactions keep the records consistent. Short lists such as restrictions and difficulty reasons are stored in JSON columns. |
-| LangGraph workflow and LLM via OpenRouter | Generates food suggestions and checks the results before saving them. | LangGraph makes the generation, validation, and retry steps explicit. OpenRouter allows the team to change the model through configuration. |
+| LangGraph workflow, LLM, and judge model via OpenRouter | Generates food suggestions and checks the results (rule-based validation, then a judge model's risk estimate) before saving them. | LangGraph makes the generation, validation, guardrail, and retry steps explicit. OpenRouter allows the team to change the models through configuration. |
 
 ### 2.2 RN Mobile App Design
 
@@ -323,6 +326,7 @@ Enumerated columns are stored as uppercase strings. The values are defined once 
 ### 2.5 AI Design
 
 <!-- AI-generated with Claude Sonnet 5.5, 2026-10-23, reviewed by Jaemin Kim -->
+<!-- AI-generated with Claude Sonnet 5.5, 2026-11-20, reviewed by Jaemin Kim (guardrail, prompt) -->
 #### 2.5.1 Overview and Key Decisions
 
 The AI component generates **personalized suggestions**: for each reviewed food the caregiver picks after an after-meal review, it proposes one small next step to try. A suggestion has `what_to_try`, `why_this_may_help`, and `serving_tip`, plus the suggested dish's `ingredients` and `cooking_method` and the `causes` it addresses. The suggestion starts from the reasons the child found the food difficult (for example, too hard or too hot), changes one thing that directly reduces them, and, when possible, connects the change to a food the child already eats well (safe foods and past `EATEN` foods). It never changes the dish drastically.
@@ -335,11 +339,12 @@ flowchart LR
   subgraph Server["FastAPI server: suggestions feature"]
     Router --> Service
     Service -->|"read reviewed foods, restrictions,<br/>usable ingredients, safe and EATEN foods"| DB[("PostgreSQL")]
-    Service -->|"foods, usable ingredients,<br/>familiar foods"| Workflow["LangGraph workflow"]
+    Service -->|"foods, usable ingredients,<br/>familiar foods, restrictions"| Workflow["LangGraph workflow"]
     Workflow -->|"validated suggestions"| Service
     Service -->|"save as PENDING<br/>(food_recommendations)"| DB
   end
   Workflow <-->|"chat completion"| LLM["LLM via OpenRouter"]
+  Workflow <-->|"risk questions"| Judge["Judge model (Jev) via OpenRouter"]
 ```
 
 | Item | Choice |
@@ -348,41 +353,49 @@ flowchart LR
 | Workflow engine | LangGraph 1.2.16 |
 | LLM client | `langchain-openrouter` 0.2.9 (`ChatOpenRouter`) on `langchain-core` 1.6.12 |
 | Output parsing | Pydantic 2.14 (structured output), converted to plain dataclasses after parsing |
+| Judge model | `typesafe/jev-1.14` (Jev), called through OpenRouter's Decisions API (`POST /api/alpha/decisions`, an alpha API) with `httpx`. The model name is a setting (`GUARDRAIL_MODEL`). |
+| Judge threshold | A question whose risk probability is at least `GUARDRAIL_RISK_THRESHOLD` (default `0.4`) counts as a problem. See 2.5.4 for how it was chosen. |
+| Tracing | LangSmith (`@traceable` on the judge call), enabled only when the `LANGSMITH_*` environment variables are set. |
 
 **Key decisions and rationale**
 
 | Decision | Rationale |
 | --- | --- |
 | Call the LLM from the server, not from the app | The API key must stay secret, and everything the prompt needs (child profile, safe foods, review history) is already in the server's database. The app stays thin. |
-| Use a LangGraph workflow instead of one LLM call | Generation must be followed by a check and, on failure, a retry with feedback. A graph makes this loop explicit (`prepare → compose → validate → compose …`) and gives the team a reusable template for future multi-step AI features. |
+| Use a LangGraph workflow instead of one LLM call | Generation must be followed by a check and, on failure, a retry with feedback. A graph makes this loop explicit (`prepare → compose → validate → guardrail → compose …`) and gives the team a reusable template for future multi-step AI features. |
 | Reach the model through OpenRouter | One API key and endpoint for many models, so the model can be swapped by configuration. |
-| Never trust the LLM's answer for safety | An allergy-related mistake is the most harmful failure. The prompt lists the only ingredients that may be used (those with a `NEVER` judgement for every one of the child's restrictions, see [2.4](#24-database-design)), and a separate pure-function validator re-checks the output against the same list. A result that still fails after the retries is rejected and never saved. |
+| Never trust the LLM's answer for safety | An allergy-related mistake is the most harmful failure. The prompt lists the only ingredients that may be used (those with a `NEVER` judgement for every one of the child's restrictions, see [2.4](#24-database-design)), and a separate pure-function validator re-checks the output against the same list. Because the catalog filter cannot read sentences, a judge model then estimates how likely each suggestion is to violate the child's restrictions, and a likely violation triggers regeneration. A result that still fails after the retries is rejected and never saved. |
+| Judge with a decision model, not a second chat LLM | The judge only has to answer yes/no questions with a probability. Jev returns the probability of "yes" for each question, so the threshold is explicit and testable, whereas a chat model's free-text verdict is not. Jev is not reachable through `/chat/completions`, so the team calls the Decisions API with `httpx` instead of LangChain; the call is traced with LangSmith's `@traceable`. |
 | Keep the workflow inside the feature | Only `suggestions` uses an LLM now, so the LLM client and prompts live in `features/suggestions/workflow/`. They move to `core/` only when a second feature needs them. |
 
 <!-- AI-generated with Claude Sonnet 5.5, 2026-10-23, reviewed by Jaemin Kim -->
 #### 2.5.2 Suggestion Workflow
 
-The workflow is a LangGraph graph with three nodes. It is compiled once at start-up and reused by every request.
+The workflow is a LangGraph graph with four nodes. It is compiled once at start-up and reused by every request.
 
 ```mermaid
 flowchart LR
   START([start]) --> prepare
   prepare --> compose
   compose --> validate
-  validate -->|"no problems"| END([end])
+  validate -->|"no problems"| guardrail
   validate -->|"problems and attempts < 3"| compose
-  validate -->|"problems and attempts = 3"| END
+  validate -->|"problems and attempts = 3"| END([end])
+  guardrail -->|"no risk"| END
+  guardrail -->|"risk and attempts < 3"| compose
+  guardrail -->|"risk and attempts = 3"| END
 ```
 
 | Node | Kind | Role |
 | --- | --- | --- |
 | `prepare` | plain function | Builds the first conversation: the system prompt plus a user message with the foods (and their review results), the foods the child already eats well, and the list of ingredients the child may use. Resets `results`, `problems`, and `attempts`. |
-| `compose` | LLM call | Asks the model for structured suggestions for all foods at once. If the previous round had problems, a retry message that lists them is appended to the conversation. Increments `attempts`. |
+| `compose` | LLM call | Asks the model for structured suggestions for all foods at once. The model's draft is kept in the conversation, and if the previous round had problems, a retry message that lists them is appended, so a retry sees its earlier drafts and all earlier feedback. Increments `attempts`. |
 | `validate` | pure function | Checks the suggestions against the request and the usable-ingredient list and stores the list of problems. |
+| `guardrail` | judge model call | For suggestions that passed `validate`, asks the judge model how likely each is to violate the child's restrictions (see [2.5.4](#254-prompt-and-safety-design)) and stores a `restriction_risk` problem for every question at or above the threshold. It makes no call when the child has no restrictions. |
 
-After `validate`, the graph stops if there are no problems or if `compose` has already run three times (the first try plus two retries). Otherwise it goes back to `compose`.
+After `validate`, a failed check goes back to `compose`, and a passed check goes on to `guardrail`. After `guardrail`, a risk goes back to `compose`. The graph stops when no node reports a problem, or when `compose` has already run three times (the first try plus two retries); the limit is shared by `validate` and `guardrail`. If the judge call itself fails, the graph raises an exception, so a suggestion whose safety cannot be checked is never returned.
 
-The graph is invoked through a single entry point, `generate_suggestions(foods, catalog, *, familiar=None, llm=None)`, so the service never touches the graph directly. The graph returns only `results` and `problems`. If `problems` is not empty, the entry point raises `GenerationRejectedError`; the service wraps any failure, including this one and the timeout, into the `GENERATION_FAILED` error (HTTP 502), and nothing is saved.
+The graph is invoked through a single entry point, `generate_suggestions(foods, catalog, *, restrictions=(), familiar=None, llm=None, judge=None, risk_threshold=None)`, so the service never touches the graph directly. The graph returns only `results` and `problems`. If `problems` is not empty, the entry point raises `GenerationRejectedError`; the service wraps any failure, including this one, a judge failure, and the timeout, into the `GENERATION_FAILED` error (HTTP 502), and nothing is saved.
 
 #### 2.5.3 Data Structures
 
@@ -437,6 +450,7 @@ classDiagram
     food_id
     field
     ingredient
+    risk : float
   }
 
   FoodInput --> IngredientResult
@@ -455,6 +469,7 @@ classDiagram
 | `FoodInput` | The requested `meal_foods` rows: name, ingredient names, cooking method, `outcome`, and `difficulty_reasons`. `ingredient_results` holds only the ingredients the caregiver reviewed separately (`meal_food_ingredients.outcome` is not NULL), each with its own outcome and reasons. |
 | `Catalog` | The names of the ingredients the child may use: those with a `NEVER` judgement for every restriction in the profile (`ALLERGY.NONE` excluded). It is read with one query. A child with no restrictions may use every named ingredient. |
 | `FamiliarFoods` | The foods the child already eats well: the profile's safe foods (up to 30, with preparation and presentation note) and the foods from past meals whose outcome is `EATEN` (up to 20, newest first, one per name, without the requested foods, with cooking method and ingredient names). It is context only and may be empty. |
+| `restrictions` | The child's `RestrictionType` values from the profile (`ALLERGY.NONE` excluded), turned into short Korean descriptions (for example "우유·유제품 알러지") by the service. The guardrail sends them to the judge; with none, it makes no judge call. |
 
 **Output.** The model returns one structured answer containing a list of suggestions. It is parsed with Pydantic (`SuggestionsDraft`) because it is external data, then converted to `GeneratedSuggestion` dataclasses. Each suggestion carries the dish it proposes (`ingredients` and `cooking_method`) in addition to the texts, and `causes`, a sentence naming the difficulty reasons it addresses.
 
@@ -462,21 +477,21 @@ classDiagram
 
 #### 2.5.4 Prompt and Safety Design
 
-**Prompt.** The system prompt (written in Korean; the model is asked to write the suggestion texts in English) tells the model to:
+**Prompt.** The system prompt is written in Korean (the model is asked to write the suggestion texts in English) and is split into sections so that the situation and the rules are not mixed:
 
-- use only ingredients from the given usable list and copy their names exactly into `ingredients`,
-- start from the reasons the child found the food difficult: pick at least one reason and change the cooking, preparation, or serving in one way that directly reduces it, instead of giving a generic suggestion,
-- read the per-ingredient results to tell whether one ingredient or the whole dish was the problem, and prefer changing that ingredient when only one was difficult,
-- never guess a reason when the outcome is `UNCLEAR` or the only reason is `NOT_SURE`, and never invent reactions that were not recorded,
-- connect the suggestion to one related familiar food (safe food or past `EATEN` food) and name it in `why_this_may_help`, but only if one is truly related; a familiar food's record applies only to the cooking and serving form written there, and its ingredients are never used unless they are on the usable list,
-- use gentle wording that never pressures the child to eat,
-- write the four texts (`what_to_try`, `why_this_may_help`, `serving_tip`, `causes`) in one or two English sentences each, and one suggestion per food with the food's `id` as `food_id`.
+| Section | Content |
+| --- | --- |
+| Goal | The foods in the user message are foods the child did **not** eat well. The workflow is a reverse of Food Chaining: it starts from the uneaten food and the reasons it was difficult, then moves one small step at a time toward foods the child eats well. It proposes a small change for the caregiver to try, never pressures the child, and never treats the child. |
+| How to read the input | Describes each part of the user message (foods, familiar foods, usable ingredients). |
+| How to suggest | Pick at least one difficulty reason and change the cooking, preparation, or serving in one way that directly reduces it; use the per-ingredient results to tell whether one ingredient or the whole dish was the problem; move toward one related familiar food only if one is truly related; if the caregiver rejected an earlier suggestion for the food, propose a different small change. |
+| Rules | Suggest only a food that can be made from the usable ingredient list; copy ingredient names exactly; do not use a familiar food's ingredients unless they are on the list; never guess a reason when the outcome is unclear or the only reason is "not sure", and never invent reactions that were not recorded; a familiar food's record applies only to the form written there. |
+| How to write the output | `food_id` is copied from the request, one suggestion per food; the four texts are one or two English sentences each; `ingredients` lists **all** ingredients of the suggested food, taken from the usable list, including ingredients mentioned in the texts. |
 
-The user message has sections, in this order, for the foods (with outcome, difficulty reasons, and ingredient results), the familiar foods (safe foods and past `EATEN` foods, left out when there are none), and the usable ingredient list, which is always last. The rules are kept in [`server/docs/recommendation-policy.md`](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/main/server/docs/recommendation-policy.md).
+**What the model reads.** The user message never contains internal codes. Difficulty reasons, outcomes, and cooking methods are written as sentences ("과일 향이 나서", "맛이 셔서", "잘 먹었다", "맛만 보고 더 먹지 않았다", "찌기"), each from a description table kept in `workflow/reasons.py`, `outcomes.py`, and `cooking_methods.py`. The user message has sections, in this order, for the foods (with outcome, difficulty reasons, and ingredient results), the familiar foods (safe foods and past `EATEN` foods, left out when there are none), and the usable ingredient list, which is always last; ingredient names are separated by semicolons. The rules are kept in [`server/docs/recommendation-policy.md`](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/main/server/docs/recommendation-policy.md).
 
 **Ingredient catalog and restrictions.** The catalog is the `ingredients` table together with its `ingredient_restrictions` judgements (see [2.4](#24-database-design)). Each judgement says, for one ingredient and one `RestrictionType`, whether the ingredient is `NEVER`, `DEPENDS_ON_PRODUCT`, or `ALWAYS` a problem for that restriction. The 20 `RestrictionType` values must equal the ids the mobile app uses in the profile ([restriction id list](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/main/docs/food-ingredient-restriction-ids.md)). The usable list placed in the prompt contains only the ingredients with a `NEVER` judgement for every restriction of the child, so a missing judgement, `DEPENDS_ON_PRODUCT`, and `ALWAYS` all exclude an ingredient. Names are matched after normalizing case and spaces, and only whole names match.
 
-**Two layers of control.** The prompt list makes the first attempt likely to be safe. The validator is the actual guarantee: it is a pure function, independent of the model, that returns a list of problems and never raises.
+**Three layers of control.** The prompt list makes the first attempt likely to be safe. The validator is the guarantee for ingredients: it is a pure function, independent of the model, that returns a list of problems and never raises. The guardrail covers what the validator cannot read, which is the suggestion's sentences (for example a `serving_tip` that tells the caregiver to serve it with cheese for a child with a milk allergy), and it double-checks the ingredients.
 
 | Problem kind | Meaning |
 | --- | --- |
@@ -484,22 +499,34 @@ The user message has sections, in this order, for the foods (with outcome, diffi
 | `blank_field` | One of the four texts (`what_to_try`, `why_this_may_help`, `serving_tip`, `causes`) is empty. |
 | `empty_ingredients` | `ingredients` is empty. |
 | `unavailable_ingredient` | An ingredient is not in the child's usable list. It is either restricted for this child or unknown, and the two cases are not distinguished. |
+| `restriction_risk` | The judge's risk probability for an ingredient, or for the suggestion's sentences, is at or above the threshold. It carries the probability and, for an ingredient question, the ingredient. |
 
-Problems are plain data without natural-language text. Only `prompts.py` turns them into a retry instruction, so wording can change without touching the validator.
+Problems are plain data without natural-language text. Only `prompts.py` turns them into a retry instruction, so wording can change without touching the validator or the guardrail.
+
+**Guardrail.** After `validate` passes, the `guardrail` node asks the judge model (Jev) yes/no questions about the child's restrictions and compares the answers with a threshold.
+
+- *Questions.* The node sends the child's restrictions (as descriptions) and, for each suggestion, one question per ingredient ("does this ingredient violate any restriction?") and one question about the sentences only (`what_to_try`, `why_this_may_help`, `serving_tip`). The sentence question ignores the ingredient list, which is judged separately, and does not count wording that excludes a food ("do not give cheese"). With no restrictions, no call is made.
+- *Answer.* Jev returns the probability of "yes" for each question. A question at or above `GUARDRAIL_RISK_THRESHOLD` becomes a `restriction_risk` problem, and the retry message tells the model which ingredient or sentences to fix. The retry limit is shared with `validate`.
+- *Fail closed.* If the judge call fails (network error, HTTP error, unreadable answer), the workflow raises an exception and the request ends as `GENERATION_FAILED`. A suggestion that could not be checked is never saved.
+- *Threshold.* The judge was evaluated on a frozen set of 38 cases (115 questions) with the threshold declared before the run. Questions about ingredients that depend on the product (`DEPENDS_ON_PRODUCT`) are left to the rule-based catalog filter, which already excludes them, so the remaining 110 questions were used to choose the threshold. Safe questions scored at most 0.28 and risky questions at least 0.54, so `0.4`, the middle of that gap, was chosen (margins of 0.12 and 0.14). Because the set is small and the choice was made after seeing the results, the threshold is revisited when the set grows. The evaluation is a script (`server/scripts/evaluate_guardrail.py`), not a unit test, because tests never call a real model.
 
 #### 2.5.5 Implementation-level Design Decisions
 
 | Decision | Reason |
 | --- | --- |
-| Data in graph **state**, dependencies in **context** | The foods, the usable ingredients, and the familiar foods are the data of one request and live in the state. The LLM client is a dependency passed through the runtime context, so nodes are plain module-level functions, the graph is compiled once, and tests can pass a fake model. |
+| Data in graph **state**, dependencies in **context** | The foods, the usable ingredients, the familiar foods, and the restrictions are the data of one request and live in the state. The LLM client, the judge client, and the risk threshold are dependencies passed through the runtime context (`SuggestionContext`), so nodes are plain module-level functions, the graph is compiled once, and tests can pass a fake model and a fake judge. |
 | Separate `InputState`, `OutputState`, and full `GraphState` | The caller can only pass inputs and receives only results and problems; internal values such as the conversation and the attempt counter stay private. |
 | Structured output parsed by Pydantic, then converted to dataclasses | LLM output is external data and needs runtime validation. Inside the workflow everything else is a plain dataclass, as in the rest of the server. |
 | Validation as a pure function, not a graph node with its own logic | Safety rules can be unit-tested without the graph or a model. |
-| At most three `compose` runs; reject if still invalid | Retries with concrete feedback fix most mistakes, while a hard cap bounds cost and latency. A result that never passed validation is never stored. |
-| 60-second timeout around the whole generation, and any failure becomes `GENERATION_FAILED` | The request must not hang on a slow model, and the app needs only one failure signal. |
+| The judge behind a small interface (`RiskJudge`) and the risk rule in a pure function | The guardrail node only builds questions, calls the judge, and applies `find_risks`. The judge client (`jev.py`) holds all HTTP details and never puts a response body in an error message, so the rule and the node are tested with a scripted judge and no network. |
+| The judge model is evaluated by a script with a frozen ground-truth set | Its answers are probabilistic and vary slightly per call, so a unit test cannot assert them. The cases are not edited after the run, and a threshold change is recorded beside the original value. |
+| At most three `compose` runs; reject if still invalid | Retries with concrete feedback fix most mistakes, while a hard cap bounds cost and latency. The cap is shared by `validate` and `guardrail`. A result that never passed both checks is never stored. |
+| `compose` keeps its drafts and the feedback in the conversation | The conversation holds the model's earlier drafts and every feedback message, so a retry does not repeat a mistake that was already pointed out. |
+| 60-second timeout around the whole generation, and any failure becomes `GENERATION_FAILED` | The request must not hang on a slow model or judge, and the app needs only one failure signal. The judge call also has its own 15-second timeout. |
 | The workflow reads no database and opens no session | The service gathers everything first (the requested foods, `catalog.py` for the usable ingredients, `familiar.py` for the familiar foods). The workflow stays a deterministic function of its inputs plus the model, which keeps it easy to test. |
 | Reading another feature's data through models, not its service | A feature's service never calls another feature's service. The profile data is read directly from the models. |
 | No LLM tool in the current workflow | All information the model needs is known before the call, so it is placed in the prompt. A tool would only be added if the model had to look something up during generation. |
-| Model name and API key are settings | `SUGGESTION_MODEL` and `OPENROUTER_API_KEY` can be changed per environment without code changes. |
+| Model names, threshold, and API key are settings | `SUGGESTION_MODEL`, `GUARDRAIL_MODEL`, `GUARDRAIL_RISK_THRESHOLD`, and `OPENROUTER_API_KEY` can be changed per environment without code changes. |
+| LangSmith tracing is switched on by the environment, not by code | The server exports the `LANGSMITH_*` variables from `.env` at start-up (`core/tracing.py`), because the LangSmith SDK reads only the process environment. Without them, nothing is traced. |
 
 ### 2.6 Design Patterns (Iteration 5)
