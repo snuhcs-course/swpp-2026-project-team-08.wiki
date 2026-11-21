@@ -25,7 +25,7 @@
 | 4.2.1 | Nov 18, 2026 | Removed ‘Others’ from the food-editor modal’s cooking-method dropdown. |
 | 4.2.2 | Nov 19, 2026 | Clarified onboarding completion progress and Retry, removed onboarding Save & exit while retaining autosave/resume, and aligned suggestion linking with the food editor. |
 | 4.2.3 | Nov 19, 2026 | Updated requirements from UAT tickets 10.2, 28.1, and 34.2: reject Safe Foods matching all three fields; remove recommendation-card Skip for now and provide Home entries to unfinished recommendation reviews; explicitly allow bookmark removal after confirmed tries while preserving meals, trials, and helpfulness. Aligned detailed acceptance criteria and UI rules. This revision records required behavior, not implementation-completion status. |
-| 4.2.4 | Nov 22, 2026 | Outcome reselection keeps the current answer. Outcome definitions are not shown in the UI. Difficulty reasons remain optional for Eaten. |
+| 4.2.4 | Nov 22, 2026 | Outcome reselection keeps the current answer. Outcome definitions are not shown in the UI. Difficulty reasons remain optional for Eaten. Clarified Back navigation before and after advancing a resumed review. |
 
 ## 2. Project Overview
 
@@ -423,6 +423,8 @@ The five stories group existing detailed requirements into complete user goals; 
 - **I2-AC-11.1 — Given** a saved check-in without an after photo, **when** Continue without photo is chosen, **then** outcome entry opens for the same meal.
 - **I2-AC-11.2 — Given** an after photo and entered review data exist, **when** photo replacement is canceled or the image is removed, **then** the existing meal and logged foods remain intact; removal clears only the after image.
 - **I2-AC-11.3 — Given** a review draft was saved, **when** that meal is reopened, **then** the unfinished outcomes, complete reasons, and photo selections are restored.
+- **I2-AC-11.4 — Given** an unfinished review has been resumed without advancing to a later step, **when** Back is selected, **then** the caregiver returns to the screen that opened the review. Changing inputs, opening/closing a popup, or enlarging a photo does not count as advancing.
+- **I2-AC-11.5 — Given** the caregiver has advanced at least once after resuming, **when** Back is selected, **then** navigation follows the normal previous-step order, even after returning to the originally resumed step. Reopening the review starts a new resume session with no advancement history.
 
 #### I2-US-12 — Record food and optional ingredient outcomes
 
