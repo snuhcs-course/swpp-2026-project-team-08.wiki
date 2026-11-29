@@ -9,6 +9,7 @@
 ### Design Documentations
 - [Design Documentation](Design-Documentation)
 - [Testing Document](Testing-Document)
+- [Beta Testing Plan](Beta-Testing-Plan)
 
 ### AI Collaboration
 
