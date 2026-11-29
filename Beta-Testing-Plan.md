@@ -27,8 +27,6 @@ We will use Firebase Analytics to collect events from the beta app. Our planned 
 
 Only team members responsible for beta analysis will have access to event data. We will set the retention period for user-level and event-level data to two months and share only aggregate results in our course report and poster.
 
-The [telemetry specification](https://app.notion.com/p/her-she-y-personal/Telemetry-422582b3bbeb80ee998aec307491dedc) lists all 19 metrics and 13 event types.
-
 ## App-specific AI quality evaluation
 
 We will assess each AI-generated recommendation card by whether testers return to its suggestion and use it in a meal. We will use confirmed tries linked to that card as evidence and report results separately for human testers and LLM personas.
