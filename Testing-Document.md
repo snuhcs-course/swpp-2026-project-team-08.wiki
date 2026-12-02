@@ -605,7 +605,7 @@ The November 30 alpha session surfaced usability issues in onboarding, meal logg
 | Record loading and Acceptance History | During loading, the history could look empty. The team also identified check-in entries for removal from Acceptance History. | The loading feedback was recorded without a scheduled change. The team agreed to remove check-in entries from Acceptance History. |
 
 #### Alpha telemetry results
-On November 30 we ran our first test with firebase tracking turned on. Three in-class testers used the app, and what they did was recorded in Firebase Analytics and copied to BigQuery. Our first telemetry plan had four broad objectives: easy to start, daily habit, useful suggestions, and stable and fast. It listed many metrics across the whole app. After feedback in our TA session, we narrowed the plan to the two questions that matter most for this app: 1. Part 1, Suggestion use:** do people use the suggestions they see? 2. Part 2, Logging effort:** is logging a meal too much work?. This matters because the app only helps if both happen: a caregiver has to log meals for suggestions to fit, and has to try a suggestion for it to be useful. With two questions, every number we record points to something we could change, and each question has a main metric (S1 for Part 1, L1 and L2 for Part 2) with supporting metrics that show where the loss happens.
+On November 30 we ran our first test with firebase tracking turned on. Three in-class testers used the app, and what they did was recorded in Firebase Analytics and copied to BigQuery. Our first telemetry plan had four broad objectives: easy to start, daily habit, useful suggestions, and stable and fast. It listed many metrics across the whole app. After feedback in our TA session, we narrowed the plan to the two questions that matter most for this app: 1. Part 1, Suggestion use: do people use the suggestions they see? 2. Part 2, Logging effort: is logging a meal too much work?. This matters because the app only helps if both happen: a caregiver has to log meals for suggestions to fit, and has to try a suggestion for it to be useful. With two questions, every number we record points to something we could change, and each question has a main metric (S1 for Part 1, L1 and L2 for Part 2) with supporting metrics that show where the loss happens.
 
 **Did the tracking work? Yes.**
 
@@ -652,13 +652,10 @@ People who started usually finished, and it was fast. But nobody explained why a
 
 **Two problems we found in our own tracking**
 1. Taking a photo was counted as leaving the app.
-- When a tester opened the camera or gallery, our tracking recorded an exit. That was 24 of the 70 exits we recorded. We did not count those when working out where people stopped.
-- Fix: [PR #53](https://github.com/snuhcs-course/swpp-2026-project-team-08/pull/53)
+- When a tester opened the camera or gallery, our tracking recorded an exit. That was 24 of the 70 exits we recorded. We did not count those when working out where people stopped. Fix: [PR #53](https://github.com/snuhcs-course/swpp-2026-project-team-08/pull/53)
 
 2. We could not see why a suggestion failed.
-- Two requests failed after about 2.5 seconds, both from account 40. Our tracking recorded that they failed, but not the reason.
-- Fix: [PR #53](https://github.com/snuhcs-course/swpp-2026-project-team-08/pull/53)
-
+- Two requests failed after about 2.5 seconds, both from account 40. Our tracking recorded that they failed, but not the reason. Fix: [PR #53](https://github.com/snuhcs-course/swpp-2026-project-team-08/pull/53)
 
 ### Beta Testing
 
