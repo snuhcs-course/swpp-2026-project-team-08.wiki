@@ -614,15 +614,6 @@ On November 30 we ran our first test with firebase tracking turned on. Three in-
 - 14 of our 18 planned events showed up with all their details. The other 4 did not show up because those things never happened: a check-in failing to save, a review failing to save, a draft being deleted, and a suggestion being undone.
 - Everything here is from Android. We have not built or tested iOS yet.
 
-**Whose data is this?**
-
-| | Events | Who |
-| --- | --- | --- |
-| Used in the results below | 541 | 3 testers on 3 phones, 15:17 to 17:03 |
-| Left out | 53 | 2 developer emulators |
-
-The three testers made 8 accounts between them. We only store an account number, never a name, so the results below are counted by account.
-
 **Part 1: Do people use the suggestions they see?**
 
 The flow we follow: get a suggestion → card shown → saved → tried.
