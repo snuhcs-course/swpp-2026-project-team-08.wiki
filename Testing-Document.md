@@ -419,7 +419,7 @@ The figure (to be uploaded as `images/guardrail-threshold-choice-0.4.png`) shows
 
 **Additions to the set:** None.
 
-## Acceptance Testing (Plan: Iteration 3; Results: Iteration 4)
+## Acceptance Testing (Plan: Iteration 3; Results: Iteration 4-5)
 
 ### Plan (Iteration 3)
 
@@ -515,6 +515,21 @@ UAT was conducted on November 16, 2026, on Galaxy S22 devices. Detailed records:
 
 **US-05:** Calendar navigation, date-based lookup and distinct details for each meal were confirmed (AC-05.1–05.3). **Usability issues** included unreliable gestures for pulling up the meal list and an unclear date-filter reset icon.
 
+### Results (Iteration 5, UAT Cycle 2)
+
+The Cycle 2 record for a Galaxy S22 lists 65 accepted steps, one minor rejection, and two untested steps across 68 checklist entries. The untested entries, 6.1 and 6.2, covered opening the saved-suggestion picker and linking a suggestion to the current meal. [Cycle 2 tester sheet](https://docs.google.com/spreadsheets/d/15KM8jK9B0qRre4IPlrxddIQAC95_shh1KQW4-Kubjvo/edit?gid=1103394780#gid=1103394780)
+
+| Step | Tester feedback | Follow-up |
+| --- | --- | --- |
+| 3.1 · Skip before-meal photo | A photo selected earlier stayed attached after the tester returned to the photo step and tapped **Skip photo**. | **Merged.** Skip clears the photo from the current and saved draft and continues to manual entry with the other draft fields intact. The app attempts to remove its local copy after saving the cleared draft. A regression test checks the cleared draft and file cleanup. [Fix](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/8abd4a2e81fc6c37814d6dc74af671cd5edd16bf) |
+| 7 · Meal check-in draft | The tester wanted to discard an unfinished check-in. | **Merged.** **Delete draft** is available from the draft-resume screen and Meal History. The app asks for confirmation and offers a six-second **Undo**. Undo restores the draft only if no newer draft exists. [Fix](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/860b41ba65a2911c910d877e8106ce657978e1f3) |
+| 13.2 · Difficulty details | The tester wanted to return to a food’s difficulty details and edit them after continuing. | **Deferred.** The team paused this navigation change during the difficulty-entry redesign. |
+| 21 · Meal History sheet | The tester wanted to collapse the meal list after opening it. | **Declined.** The team prioritized predictable back navigation between the meal list and Meal Detail. |
+| 32.2 · End of onboarding | Completing profile review showed a stale **This suggestion is no longer saved** message. The tester had to dismiss it to reach Home. | **Retest pending.** The ticket cites [PR #45](https://github.com/snuhcs-course/swpp-2026-project-team-08/pull/45) as a possible resolution. The outcome remains unverified in the Cycle 2 record. |
+
+The two check-in fixes were merged in [PR #46](https://github.com/snuhcs-course/swpp-2026-project-team-08/pull/46). The tester sheet records the original run. [Cycle 2 feedback and decisions](https://app.notion.com/p/41a582b3bbeb807c87f6e49c85aff40d)
+
+
 ## Heuristic Evaluation (Iteration 3)
 
 <!-- AI-generated with Claude Sonnet 5.5, 2026-11-06, reviewed by Jaemin Kim -->
@@ -574,4 +589,23 @@ Status: all items are open and not yet triaged. Fixes, their owners and verifica
 
 ## Alpha & Beta Testing (Iteration 5)
 
-Shared participant/release plans, feedback and verified fixes to be added.
+### Alpha Testing Results
+
+The November 30 alpha session surfaced usability issues in onboarding, meal logging, meal history, and recommendations. The proposed product changes were awaiting implementation verification as of December 2, 2026. [November 30 debrief](https://app.notion.com/p/426582b3bbeb80bfa356c00ab188b9a3) · [Alpha follow-up](https://app.notion.com/p/428582b3bbeb80c4bd1dc88c4ddc3b2e) · [December 2 review](https://app.notion.com/p/42a582b3bbeb807b8df0f89ba6d1ed54)
+
+| Area | Tester feedback | Team response |
+| --- | --- | --- |
+| Onboarding | **Dietary Pattern** did not clearly signal a single choice. **Sensory Profile** was hard to interpret, and **Greasy** and **Oily** seemed redundant. A tester suggested collecting Safe Foods instead. | Use radio buttons for Dietary Pattern. Keep the sensory questions, rename the section **Sensory Traits**, and remove **Greasy**. |
+| Meal logging and difficulty | The expected action was unclear at some steps. The difficulty question was clipped, and testers questioned whether caregivers could reliably identify the ingredient that drove a child’s response. Testers also requested automatic food suggestions. | Clarify the step instructions, show the full difficulty prompt, and review the choices. Difficulty reasons remain optional when caregivers are unsure. Automatic food suggestions remained a possible extension. |
+| After-meal photo | Showing both photos at the upload step made it unclear which one to add. An empty photo placeholder added clutter. | Show only the after-meal photo at upload. Move the before-and-after comparison to the outcome step and omit empty placeholders. |
+| Suggestion choices | A single card made it hard to see alternatives. Card swiping also interfered with scrolling. | Show three alternatives and let caregivers save any of them. Card navigation was still under design review on December 2. The team was considering taller cards to avoid scroll conflicts, with horizontal navigation as a fallback. |
+| Suggestion names | Some recommended dishes had unfamiliar names, so testers asked for more detail about how to make them. | Use English prompt wording and favor recognizable dish names. The team deferred adding detailed recipes. |
+| Using a suggestion | Starting a check-in from a suggestion or linking a saved suggestion still required re-entering food and ingredient details. Returning after an accidental **Use now** tap could leave only **Regenerate**. | Carry food and ingredient details into check-in from both entry points. Preserve the current suggestion and its screen when navigating back from check-in. |
+| Meal History | Testers wanted to find meals by ingredient and acceptance outcome. Selecting today by default could make the history look empty when there was no meal that day. | Clarify the existing food and ingredient search with **Search food or ingredient, e.g. carrot**, add an acceptance filter, and start with no date selected. |
+| Record loading and Acceptance History | During loading, the history could look empty. The team also identified check-in entries for removal from Acceptance History. | The loading feedback was recorded without a scheduled change. The team agreed to remove check-in entries from Acceptance History. |
+
+**Analytics follow-up.** Opening the camera or gallery accounted for 24 of the 70 recorded flow exits, and two suggestion requests failed without a recorded cause. The patch excludes app-opened pickers from app-exit tracking and adds failure categories and server diagnostics to suggestion-failure events. PR #53 was open on December 2. [Alpha telemetry findings](https://app.notion.com/p/422582b3bbeb80ee998aec307491dedc) · [PR #53](https://github.com/snuhcs-course/swpp-2026-project-team-08/pull/53)
+
+### Beta Testing
+
+Shared participant and release plans and Beta Testing results are to be added.
