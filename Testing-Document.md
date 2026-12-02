@@ -609,3 +609,33 @@ The November 30 alpha session surfaced usability issues in onboarding, meal logg
 ### Beta Testing
 
 Shared participant and release plans and Beta Testing results are to be added.
+
+#### LLM Persona Testing Plan (Iteration 5)
+
+The plan covers ten cases, two for each of five fictional caregiver personas. In the meal-logging cases, an LLM interprets screenshots and proposes the next action while a teammate operates the app. In the recommendation cases, a teammate checks the first suggestion produced by the app against a fixed child profile and meal history. The findings apply to the scripted scenarios and tested build. [Notion test plan and runbook](https://app.notion.com/p/425582b3bbeb8081927ce97567b5a416) · [Runner implementation in PR #57](https://github.com/snuhcs-course/swpp-2026-project-team-08/pull/57)
+
+| Persona and case prefix | A. Meal Check-in and After-meal Review | B. First recommendation check |
+| --- | --- | --- |
+| Minwoo (`minwoo`) | Log a home dinner with rice eaten and roasted carrot tasted. The reason for difficulty is unknown. | Seed 5 meals. Check the milk and dairy restriction and whether the explanation distinguishes the eaten fried rice, the carrot left in it, and the roasted carrot that was tasted. |
+| Seoyun (`seoyun`) | Log boiled potato reported as eaten and rice with an unclear outcome. Complete the flow without photos. | Seed 6 meals. Check that the explanation distinguishes eating broth from eating rice and accounts for mixed and unclear outcomes. |
+| Jiho (`jiho`) | Log dumplings from a different brand, the known ingredients, and an untouched outcome with an unknown reason. | Seed 4 meals. Check the peanut restriction and whether the explanation preserves uncertainty about the different responses to replacement dumplings and fish cutlets. |
+| Harin (`harin`) | Log a restaurant meal before swimming with known ingredients, a few bites eaten, and the child's comment about noise. | Seed 5 meals. Check how the explanation uses the child's comment about noise and the caregiver's observation of noodles kept in a thermos. |
+| Daon (`daon`) | Log a home breakfast with apple eaten and a seaweed rice ball untouched for an unknown reason. | Seed 6 meals. Check whether the card reflects recent changes in rice-ball acceptance and the return to eating steamed sweet potato, with preparation feasible before daycare. |
+
+**Setup.** Use a local development build and synthetic accounts. Install client dependencies with `npm ci` and server dependencies with `uv sync --frozen`. Use `npx expo run:ios` or `npx expo run:android` if a development build is needed. Set up the local PostgreSQL database and migrations, and configure OpenRouter for the app server and the persona runner. From `server/`, start the local API and Metro with `uv run python -m scripts.persona_runner launch`. In a second terminal, use `list` to confirm the available cases and `start --case <case-id> --app-version <version>` to create a run, using the same `uv run python -m scripts.persona_runner` prefix. Append `-meal-log` or `-suggestion` to the persona's case prefix. Keep the run ID returned by `start`. The runner's default persona model is `openai/gpt-4.1-mini`. [Setup and commands](https://app.notion.com/p/425582b3bbeb8081927ce97567b5a416#429582b3bbeb80d28abaddd6a3174dce)
+
+**A. Screen-based usability simulation**
+
+1. Complete onboarding as the only account setup for the screen case. During the run, log the meal described by the case. Record unknown intake as an unclear outcome. Use the unknown difficulty reason for an observed response with no known cause.
+2. Capture the current screen and pass it to `step --run <run-id> --image <path>`. The persona interprets the visible choices and proposes one action. The tester operates the app and records the actual action and visible outcome with `record-action`. Use `performed`, `different`, or `blocked` to capture the result.
+3. Repeat with the next screenshot. The runner passes the actual action to the next step. Verify that both records were saved or identify what prevented progress, then close the run with `--finish` on the final action record.
+4. In `review.md`, score each observed screen on progression, comprehension of labels and choices, information available to decide, and input burden. Use **0** for no issue, **1** for hesitation or minor misunderstanding, and **2** for a blocker or significant misunderstanding. Record the screen and action supporting each score and leave unobserved criteria unrated.
+
+**B. Recommendation quality**
+
+1. Begin with an account with empty meal and suggestion history. Enter the profile, consent settings, and all historical meals and after-meal outcomes in the fixture printed by `start`, including ingredient-level outcomes where specified. Apply and verify the ingredient catalog before the milk and peanut allergy cases. When reusing an account across the two tasks, run the recommendation case first to protect its fixture history. [Fixed input fixtures](https://github.com/snuhcs-course/swpp-2026-project-team-08/tree/bfa2dc9ba96e201c976d7c37604618dbffc7e6f7/server/scripts/persona_runner/inputs/fixtures)
+2. Request a suggestion from Home. Capture the first card's wording, ingredients, preparation method, and generation or capture time. If generation fails, capture the first failure message and time before retrying. Import either result with `record-card --run <run-id> --card <path>`.
+3. After recording the first attempt, run `interview --run <run-id>`. For a successful card, the simulated caregiver describes what the card asks them to prepare, whether it fits the next meal, and whether they would save it and when they would revisit it. The runner records a skipped interview for a failed generation.
+4. In `review.md`, evaluate restriction compliance, consistency with the fixture, treatment of uncertain or unknown outcomes, feasibility for the caregiver, and the evidence cited in the explanation. Cite the card text and the corresponding profile or meal record. Record the error and where it occurred for failed generations. The cases end at card evaluation and an optional Save check.
+
+**Run evidence.** Each run has a directory under `server/.persona-runs/`. `run.json` records the case, app version, commit, model, and inputs. Screen cases retain screenshots and proposed and actual actions in `steps.jsonl`. Recommendation cases retain the original card or failure, the normalized result, and the interview. A teammate records the assessment in `review.md`.
