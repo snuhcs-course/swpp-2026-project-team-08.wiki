@@ -604,7 +604,80 @@ The November 30 alpha session surfaced usability issues in onboarding, meal logg
 | Meal History | Testers wanted to find meals by ingredient and acceptance outcome. Selecting today by default could make the history look empty when there was no meal that day. | Clarify the existing food and ingredient search with **Search food or ingredient, e.g. carrot**, add an acceptance filter, and start with no date selected. |
 | Record loading and Acceptance History | During loading, the history could look empty. The team also identified check-in entries for removal from Acceptance History. | The loading feedback was recorded without a scheduled change. The team agreed to remove check-in entries from Acceptance History. |
 
-**Analytics follow-up.** Opening the camera or gallery accounted for 24 of the 70 recorded flow exits, and two suggestion requests failed without a recorded cause. The patch excludes app-opened pickers from app-exit tracking and adds failure categories and server diagnostics to suggestion-failure events. PR #53 was open on December 2. [Alpha telemetry findings](https://app.notion.com/p/422582b3bbeb80ee998aec307491dedc) · [PR #53](https://github.com/snuhcs-course/swpp-2026-project-team-08/pull/53)
+#### Alpha telemetry results
+On November 30 we ran our first test with firebase tracking turned on. Three in-class testers used the app, and what they did was recorded in Firebase Analytics and copied to BigQuery
+
+**What we decided to track, and why**
+
+Our first telemetry plan had four broad objectives: easy to start, daily habit, useful suggestions, and stable and fast. It listed many metrics across the whole app. After feedback in our TA session, we narrowed the plan to the two questions that matter most for this app:
+
+- **Part 1, Suggestion use:** do people use the suggestions they see?
+- **Part 2, Logging effort:** is logging a meal too much work?
+
+This matters because the app only helps if both happen: a caregiver has to log meals for suggestions to fit, and has to try a suggestion for it to be useful. With two questions, every number we record points to something we could change, and each question has a main metric (S1 for Part 1, L1 and L2 for Part 2) with supporting metrics that show where the loss happens.
+
+**Did the tracking work? Yes.**
+
+- Firebase counted 594 events that day, and BigQuery has the same 594. Nothing was lost.
+- There were no crashes and no failed saves.
+- 14 of our 18 planned events showed up with all their details. The other 4 did not show up because those things never happened: a check-in failing to save, a review failing to save, a draft being deleted, and a suggestion being undone.
+- Everything here is from Android. We have not built or tested iOS yet.
+
+**Whose data is this?**
+
+| | Events | Who |
+| --- | --- | --- |
+| Used in the results below | 541 | 3 testers on 3 phones, 15:17 to 17:03 |
+| Left out | 53 | 2 developer emulators |
+
+The three testers made 8 accounts between them. We only store an account number, never a name, so the results below are counted by account.
+
+**Part 1: Do people use the suggestions they see?**
+
+The flow we follow: get a suggestion → card shown → saved → tried.
+
+Most suggestions were saved, but few were tried.
+
+| # | Metric | What it tells us | Result | How we got it |
+| --- | --- | --- | --- | --- |
+| S1 | **Actually used rate** (main) | How many suggestions are really tried | **22%** | 2 tried out of 9 shown |
+| S2 | Suggestion success rate | Whether people get a suggestion at all | 82% | 9 shown out of 11 requests; 2 failed |
+| S3 | Suggestion wait time | Whether waiting puts people off | 4.1 s typical, 15.4 s longest | 4 of the 9 took over 8 s |
+| S4 | Save rate | Whether suggestions look worth keeping | 78% | 7 saved out of 9 shown |
+| S5 | Top dismiss reasons | Why people reject suggestions | No data | Only 1 dismissal, with no reason picked |
+| S6 | Try rate | Whether saved ideas get acted on | 29% | 2 tried out of 7 saved |
+| S7 | Time to first try | How long saved ideas sit unused | 4.9 and 7.8 minutes | Same sitting, so it says little about real use |
+| S8, S9 | Feedback rate, helpful share | Whether a tried suggestion helped | Not tracked | The app has no feedback screen |
+| S10 | Repeat suggestion use | Whether people come back for more | Can't measure yet | Needs more than one week |
+
+**Part 2: Is logging a meal too much work?**
+
+The flow we follow: log a meal → meal details → photo → foods → save check-in → after-meal review → outcomes → reasons → save review.
+
+People who started usually finished, and it was fast. But nobody explained why a food was hard.
+
+| # | Metric | What it tells us | Result | How we got it |
+| --- | --- | --- | --- | --- |
+| L1 | **Check-in completion rate** (main) | Whether a started meal log gets saved | **38%** | 5 saved out of 13 started. A start is counted every time the screen opens; every account that started did save at least one. |
+| L2 | **Review completion rate** (main) | Whether logged meals also get reviewed | **71%** | 5 reviews out of 7 saved check-ins |
+| L3 | Drop-off step | Which screen is too much | The first screen of each flow | Check-in **Details**: closed 8 times. Review **Photo**: closed 9 times. |
+| L4 | Time to log a meal | How long a check-in takes | 39 s typical | 12, 24, 39, 55, 127 s |
+| L5 | Time to review a meal | How long a review takes | 32 s typical | 22, 30, 32, 33, 136 s |
+| L6 | Details rate | Whether people fill in optional fields | 50% | 4 of 8 foods had ingredients or a cooking method |
+| L7 | Reason given rate | Whether people explain why a food was hard | **0%** | 0 of 4. All four were marked "tasted". |
+| L8 | Meals logged per day | Whether people log every meal | Can't measure yet | Needs more than one day |
+| L9 | Next-day return rate | Whether logging becomes a daily habit | Can't measure yet | Needs more than one day |
+
+**Two problems we found in our own tracking**
+
+> ⚠️ **Taking a photo was counted as leaving the app.**
+> When a tester opened the camera or gallery, our tracking recorded an exit. That was 24 of the 70 exits we recorded. We did not count those when working out where people stopped.
+> **Fix:** [PR #53](https://github.com/snuhcs-course/swpp-2026-project-team-08/pull/53)
+
+> ⚠️ **We could not see why a suggestion failed.**
+> Two requests failed after about 2.5 seconds, both from account 40. Our tracking recorded that they failed, but not the reason.
+> **Fix:** [PR #53](https://github.com/snuhcs-course/swpp-2026-project-team-08/pull/53)
+
 
 ### Beta Testing
 
