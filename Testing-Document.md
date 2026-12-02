@@ -651,14 +651,13 @@ People who started usually finished, and it was fast. But nobody explained why a
 | L9 | Next-day return rate | Whether logging becomes a daily habit | Can't measure yet | Needs more than one day |
 
 **Two problems we found in our own tracking**
+1. Taking a photo was counted as leaving the app.
+- When a tester opened the camera or gallery, our tracking recorded an exit. That was 24 of the 70 exits we recorded. We did not count those when working out where people stopped.
+- Fix: [PR #53](https://github.com/snuhcs-course/swpp-2026-project-team-08/pull/53)
 
-> ⚠️ **Taking a photo was counted as leaving the app.**
-> When a tester opened the camera or gallery, our tracking recorded an exit. That was 24 of the 70 exits we recorded. We did not count those when working out where people stopped.
-> **Fix:** [PR #53](https://github.com/snuhcs-course/swpp-2026-project-team-08/pull/53)
-
-> ⚠️ **We could not see why a suggestion failed.**
-> Two requests failed after about 2.5 seconds, both from account 40. Our tracking recorded that they failed, but not the reason.
-> **Fix:** [PR #53](https://github.com/snuhcs-course/swpp-2026-project-team-08/pull/53)
+2. We could not see why a suggestion failed.
+- Two requests failed after about 2.5 seconds, both from account 40. Our tracking recorded that they failed, but not the reason.
+- Fix: [PR #53](https://github.com/snuhcs-course/swpp-2026-project-team-08/pull/53)
 
 
 ### Beta Testing
