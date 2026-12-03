@@ -6,7 +6,7 @@
 
 **Project:** NurtureBites — Track and Plan Sustainable Meals for Autistic Children
 **Team:** Team 8 (AZT)
-**Version:** 5.2 (proposed)
+**Version:** 5.2.1 (proposed)
 **Status:** Proposed on Dec 3, 2026
 
 </aside>
@@ -29,6 +29,7 @@
 | 5.0 | Nov 22, 2026 | Replaced Safe Foods and other Dietary Restrictions in new onboarding with Refused Foods, food-specific reasons, and a Sensory Profile. Moved suggestion generation to Home and removed generation after meal review. |
 | 5.1 | Nov 25, 2026 | Defined eight-step onboarding, Refused Foods, Sensory Profile, custom reasons, and account-specific drafts. Added six-second Undo for check-in draft deletion and cleanup for skipped photos. UAT now lists 13 criteria, including Save or Use now from Home (UAT-AC-03.3). |
 | 5.2 (proposed) | Dec 3, 2026 (draft) | Home can generate a suggestion before the first meal from an explicit allergy answer. Defines generation and retry timing, Use now entry into check-in, personalization inputs, and consent-based telemetry. |
+| 5.2.1 | Proposed | Excluded app-launched photo pickers from abandonment metrics and classified suggestion failures without recording error text. |
 
 ## 2. Project Overview
 
@@ -893,6 +894,11 @@ This section defines quality requirements for the Iteration 5 functions in Secti
 | **I2-NFR-04 · Food-allergy validation** | Suggestion generation requires an explicit allergy answer, including No known food allergies. Check all recorded food allergies and mandatory dietary restrictions, including sauces, coatings, composite ingredients, and product-specific data where needed. Display a candidate only when every applicable allergy check is Pass; Conflict or Unknown withholds it. Use updated allergy answers for future generation. | In a fixed, reviewed test suite, **zero displayed candidates may have a Conflict or Unknown allergy check**. Include predefined allergy selections, unanswered versus explicit-none answers, missing product data, mixed ingredients, and multiple recorded food allergies. Record expected and actual eligibility per case. This verifies the app's filtering logic on those cases, not real-world allergy safety. **Section 5:** I2-US-02, 15, 22. |
 | **I2-NFR-05 · Consistent records and navigation** | Preserve source and target context across meal, ingredient, suggestion, and trial views. Unanswered outcomes remain No record rather than Unclear. A confirmed try describes suggestion use rather than food consumption. Removing a saved idea retains meals, trials, and helpfulness; deleting its source meal retains the saved suggestion text/date and blocks unavailable navigation. History applies date, query, and review filter together, with all-date scope independent of the visible month. | Use a small fixture with two dishes sharing an ingredient, multiple trials, missing outcomes, and meals across months. Compare history results and linked-detail content before/after bookmark removal and source-meal deletion. Check that each trial chip opens its own meal and that unavailable meals produce the specified error. **Section 5:** I2-US-08, 12, 18–21. |
 | **I2-NFR-06 · Consent and account-context controls** | Required personal-information consent precedes further onboarding. Supported native builds enable analytics and crash reporting only for a signed-in account with confirmed required consent. Usage events exclude names, emails, photos, and free-text input. Selecting or saving a photo alone starts no AI request; photo storage and external processing remain separate actions governed by the applicable consent. Clear the previous account's active local caches and visible state when the active account changes. Explicitly preserved onboarding drafts may remain scoped to their owning account under I2-US-04; restore them only on sign-in to that account. Email changes follow the specified verification flow and must not be reported as complete on code mismatch. | Check collection before consent, after sign-in with confirmed consent, and after logout. Inspect usage event payloads for excluded fields. Inspect consent gating and outgoing requests during photo selection and saving. Switch between two test accounts and check that prior-account cached content does not remain visible or get submitted. Preserve account A's onboarding draft, sign in to B, then return to A and verify that only A restores that draft. Inject preservation/switch failures and verify error reporting without draft loss or a false success state. Submit incorrect and correct verification codes and compare the displayed email with the stored result. Exact retention, storage, and external-processing policy remains to be finalized. **Section 5:** I2-US-01, 04, 07, 19, 22–23. |
+
+**I2-NFR-06 measurement rules**
+
+- Opening the app's camera, gallery, or file picker suppresses background-exit events while the picker is active. Back, Close, and later background exits still count. An actual exit during the picker cannot be distinguished from opening the picker and is also excluded.
+- A suggestion failure records its stage, duration, and reason (network, timeout, server, invalid response, or unknown). For server errors, record the HTTP status and a fixed-format error code, using OTHER for unexpected codes. Never send raw error messages.
 
 ### 6.3 Proposed Evaluation Targets
 
