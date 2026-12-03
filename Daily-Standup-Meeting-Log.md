@@ -2060,3 +2060,326 @@ Date: October 23, 2026
 원문: [11/19 interview insight meeting](https://app.notion.com/p/94f238f2407c83b09a9e814b44f3d88d)
 
 </details>
+
+<hr>
+
+## Iteration 5
+
+<details>
+<summary><b>[11/20] Iter5 1차 회의 (Kickoff)</b></summary>
+
+### 진행상황
+
+- Iteration 5 목표를 UAT Round 2, Alpha testing, 김소윤 교수님 인터뷰 반영으로 정했다.
+- 기간을 Sprint 1(11/20–11/22), Sprint 2(11/23–11/29), Sprint 3(11/30–12/4)로 나눴다.
+- 제출물은 Req-Spec, Design Doc, Testing Doc, UAT Round 2, Project Schedule, AI Collaboration Report다.
+
+### 논의사항
+
+#### Iteration 5 목표
+
+- UAT Round 2를 준비하고 결과를 반영한다.
+- Alpha testing을 진행하고 결과를 반영한다.
+- 김소윤 교수님 인터뷰를 반영한다. 추천을 받고 바로 음식을 만들기는 어려우므로, 메뉴 추천은 saved suggestion으로 둔다.
+- 유저 모집은 지금 해도 앱에 크게 반영하기 어렵지만 도움은 된다. 자폐 아동과 부모 LLM Persona를 민감도·요리 실력 등에 따라 단계별로 만들고, 앱을 사용·평가하게 하는 시스템을 검토한다.
+
+#### 추천 로직 재설계
+
+- 재민이 추천 로직을 다시 만들고, 필요한 변경과 소요 시간을 가늠한다.
+- 추천 근거는 After Meal Review outcome에서 안 먹은 음식의 특성, Hate Food와 그 재료의 특성을 피하는 것이다.
+- “이 나이대에 맞는 음식”은 씹기, 영양, 선호하는 맛 등을 조사해야 한다.
+- 프롬프트만 고치는 방안도 검토한다. 이때 LLM이 판단한 아이 분석과 무작위로 고른 부분을 함께 남긴다.
+
+#### 역할
+
+- 재민: 추천 로직 재설계
+- 해찬: Suggestion 위치 이동, Round 2 UAT Sheet 제작(uat-analysis 참고), Feature Testing 마무리
+- 서연: 온보딩을 sensory profile·hate food 중심으로 수정, LLM Persona 활용 방안 조사
+- 도연: User Story를 Testing Document·Req-Spec에 반영, 새 suggestion 기능 Figma
+- Age Range는 Req-Spec에서 명확히 정한다.
+- 11/23(월) 14:00–14:30 이정은 교수님 면담은 도연이 진행한다.
+
+#### 일정
+
+- 11/23 UAT Cycle 2, 11/24 Lab 9 제출, 11/25 TA 미팅, 11/29 Beta Testing Plan·One Store 등록 완료
+- 11/30 Alpha testing, 12/2 Quiz 3·Alpha/beta slot 신청, 12/4 Iteration 5 제출물 완성·UAT Round 2 snapshot
+- Sprint 1: UAT 준비, Feature Testing, 열린 PR 2개 정리, User Story 갱신, Figma, Persona 조사
+- Sprint 2: 김소윤 교수님 피드백 구현(온보딩, 추천 로직, 기능 변경), Alpha testing 준비, UAT Round 2 반영
+- Sprint 3: 제출물 완료, Alpha 결과 반영
+
+### TO-DO
+
+- [ ] 재민: 추천 로직 재설계, 변경 범위와 소요 시간 산정
+- [ ] 해찬: Round 2 UAT Sheet 제작, Feature Testing 마무리, Suggestion 이동
+- [ ] 서연: 온보딩 sensory profile·hate food 수정, 주말 중 LLM Persona 활용 방안 조사
+- [ ] 도연: User Story를 Testing Document·Req-Spec에 반영, 새 suggestion Figma(11/23 자정까지)
+- [ ] 팀: 열린 PR 2개 정리, Age Range 확정
+
+원문: [11/20 Notion 회의록](https://app.notion.com/p/41e582b3bbeb80f9b7dbecd535ef11c6)
+
+</details>
+
+<details>
+<summary><b>이정은 교수님 인터뷰 11/23</b></summary>
+
+### 진행상황
+
+- 이정은 교수님께 NurtureBites의 앱 플로우, 추천 로직, 입력 항목을 설명하고 자문했다. 진행은 도연이 맡았다.
+- 프로필 입력 항목의 부담, 좋은 추천의 기준, reasons for difficulty 선택지, 추천 표현의 주의점, 식후 반응 구분을 질문했다.
+- 교수님은 동생이 자폐 당사자인 가족 경험을 바탕으로 의견을 주셨고, 김소윤 교수님 피드백과 변경 방향에 동의하셨다.
+
+### 논의사항
+
+#### 편식 원인
+
+- 식감, 냄새, 색 같은 감각 때문에 안 먹는 음식이 많다. 야채가 조금만 들어가도 골라내는 경우가 있었고, 높은 확률로 식감이 원인이었다.
+- 잘라 넣거나 숨기는 방법은 실제로 어렵다. 탄산음료만 먹는 등 식생활 균형이 맞지 않는 아이도 많다.
+- Food chaining도 틀리지 않지만, 싫어하는 특성을 배제하는 바뀐 방향이 더 낫다. 견딜 수 있는 정도면 아이들은 먹는다.
+
+#### 입력과 분석
+
+- 부모도 아이가 왜 그 음식을 못 먹는지 모르는 경우가 많다. 가족인 교수님도 difficulty 이유에 답하기 어렵다고 했다.
+- 따라서 reasons for difficulty·hate food 응답을 원하는 만큼 받기 어렵다. LLM이 식사 기록과 아이 데이터로 못 먹은 이유를 분석하고 추천까지 해야 한다.
+- Difficulty는 대부분 optional로 두고, “모른다”도 쓸 수 있는 주관식으로 받는다.
+- 탐색과 높은 점수 사이의 균형은 contextual bandit 문제로 볼 수 있다.
+
+#### 앱의 목표
+
+- 전문가 평가보다 앱의 사용성 평가가 훨씬 중요하다.
+- 지금은 목표가 섞여 있고, 방향을 바꾸는 과정에서 목적과 framework가 흐려졌다. 작더라도 확실한 목표와 선행연구를 가지고 가야 한다.
+- 목표를 “식사 기록 → 싫어하는 특성(식감, 냄새, 색 등) 분석 → 시도해볼 음식 추천”으로 좁힌다. 분석과 추천에는 food chaining처럼 최소한의 근거가 필요하다.
+- 추천 음식에 대한 피드백으로 가설을 반복 검증해, 아이가 말로 하지 못하는 편식 원인을 찾도록 돕는다. 최종 목표는 caregiver가 편하게 음식을 탐색하게 하는 것이다.
+
+### TO-DO
+
+- [ ] 팀: Difficulty에 큰 “I don't know” 버튼을 넣고 서술형 입력으로 바꾼다
+- [ ] 팀: 편식 이유를 카테고리로 추정하고 이유별 confidence를 다음 추천 LLM에 넣는 구조를 검토한다
+- [ ] 팀: 앱 목표를 기록 → 특성 분석 → 추천으로 좁히고, 근거가 되는 선행연구를 찾는다
+
+원문: [이정은 교수님 인터뷰 11/23](https://app.notion.com/p/421582b3bbeb80258c6ccc2373e96477)
+
+</details>
+
+<details>
+<summary><b>[11/23] Iter5 2차 회의</b></summary>
+
+### 진행상황
+
+- 해찬: 온보딩부터 After Meal Review까지 Feature Testing을 보강하고 Req-Spec과 맞췄다. 클라이언트 커버리지는 74.15%에서 91.33%가 됐다.
+- 도연: Req-Spec 초안을 수정했고, 해찬이 리뷰한다.
+- 서연: Sprint 2 범위를 뺀 LLM Persona 조사 방법 설계를 마치고, LLM 테스트를 진행 중이다.
+- 이정은 교수님 면담과 UAT Cycle 2를 진행했다.
+
+### 논의사항
+
+#### 이정은 교수님 피드백 반영
+
+- Difficulty에 “I don't know” 버튼을 크게 넣고 서술형으로 바꾼다.
+- 식사 기록을 바탕으로 LLM이 편식 이유를 카테고리로 나누고 이유별 confidence를 반환하면, 다음 LLM이 이를 반영해 음식을 생성한다.
+
+#### LLM 수정 방향
+
+- Profile 입력에서도 편식 성향을 추정한다.
+- Meal-log Review의 Difficulty Reason을 객관식+주관식으로 받고, 카테고리만 들어온 응답은 LLM workflow가 세부 내용을 추정한다.
+- 추천 시점에 지금까지 먹은 음식과 못 먹은 음식을 보고, 가능한 편식 이유별 확신도를 추정한다.
+- 편식 성향 추정이 목표라면 confidence와 이유를 보여주는 Explore 탭이 필요할 수 있다. 품질이 좋으면 진행한다.
+
+#### UAT Cycle 2
+
+- 피드백은 Notion UAT ticket 2 페이지에 정리했다.
+- 도연이 시트를 보고 QA Ticket을 만들어 배분하고, 각자 수정한 뒤 PR을 올린다.
+
+#### 회의 일정
+
+- 수요일–월요일 사이가 길어, 현황 공유와 방향 조정을 위해 금요일 21:00 비대면 회의를 추가했다.
+
+### TO-DO
+
+- [ ] 해찬: 신기능 디자인(도연 Figma)·Req-Spec 수요일까지 리뷰·확정, Suggestion 이동(~금), TA 미팅 준비(~수), APK 아이콘 깨짐 확인
+- [ ] 서연: 온보딩 sensory profile·hate food 수정(~수), Difficulty 서술형 입력(~수), LLM Persona 테스팅(~다음 주 월)
+- [ ] 재민: LLM 수정(~금), 추천 로직 Phase 1(선행연구 조사, 프롬프트 다듬기, 로그)
+- [ ] 도연: UAT Cycle 2 QA Ticket 생성·배분, Telemetry 수집 항목 정리
+- [ ] 팀: 금요일 21:00 비대면 회의
+
+원문: [11/23 Notion 회의록](https://app.notion.com/p/421582b3bbeb80e6913eee9e7293b4de)
+
+</details>
+
+<details>
+<summary><b>[11/25] Iter5 3차 회의</b></summary>
+
+### 진행상황
+
+- 재민: 음식 추천 로직 v2를 정리했다.
+- 서연: Onboarding·Difficulty 기능과 Child Age를 수정했다. 재민의 리뷰·승인 후 배포에 반영한다.
+- 도연: Telemetry 계획을 정리했다.
+- 해찬: Home에서 Suggestion을 하는 신기능의 Req-Spec을 확정했다. APK 빌드 아이콘 깨짐은 이어서 처리한다.
+- TA 미팅을 진행했다.
+
+### 논의사항
+
+#### 추천 로직 v2
+
+- 온보딩에서 아이의 추정 편식 성향을 받지 않으므로, 우선 Meal Log 내용만으로 추정한다.
+- 프로필 나이대 구간을 세밀하게 나누고, 나이대별 추천 음식 특성은 우선 LLM 프롬프트로 다룬다.
+- 편식 성향을 Jev 모델이 따로 확률로 내는 대신, 추천 LLM이 한 컨텍스트에서 성향 추정과 이유 작성을 함께 한다.
+- Jev 결과를 넘기면 Why this may help가 “확률이 높게 나왔기 때문에”처럼 쓰일 수 있다. 보호자의 추정과 실제 식사 기록의 공통점을 근거로 설명하는 쪽이 낫다.
+- 추천은 요청당 1개를 만들고, 횟수 제한 없이 다시 시도할 수 있게 한다.
+
+#### 조교님 피드백
+
+- Parent agent에 초점을 맞춘다. 이 앱은 부모를 위한 앱이고 아이는 앱의 존재를 모를 수도 있으므로, Child Persona는 일반적인 자폐 아동 특성 정도로만 둔다.
+- 네트워크가 끊겼을 때 이상 동작이 없는지 꼼꼼히 점검한다.
+- LLM으로도 해결되지 않을 때의 대안과 A/B 테스트 근거를 준비한다.
+- 발표 포스터는 섹션마다 강조점이 드러나야 하고, AI 기능으로 무엇이 어떻게 개선됐는지 Before/After를 직접 보여준다.
+
+#### Telemetry 방향
+
+- 사용자가 앱을 안 쓰는 이유(추천이 도움이 안 됨, 입력이 귀찮음, 잊어버림)를 구분할 수 있어야 한다. 입력 도중 나갔다면 그 기능이 귀찮은 것으로 본다.
+- 기능별 사용 시간처럼 개선 방향을 이끌어낼 수 있는 데이터를 수집한다.
+- 화면 간 비교, 통계를 보여주는 추천과 보여주지 않는 추천의 비교를 검토한다.
+
+#### 일정
+
+- 금요일까지 기능 개발을 끝내고 배포한다. 금요일 21:00 비대면 회의에서 확인한다.
+- Persona 기반 User Acceptance Test는 Alpha·Beta 이후에 진행해도 된다(~월).
+- AI Module Test는 LLM 분석 로그를 바탕으로 아이 persona 테스트 케이스와 평가 기준을 설계한 뒤 구현한다(금–월).
+
+### TO-DO
+
+- [ ] 재민: Onboarding·Difficulty PR 리뷰, 해찬 작업 리뷰 후 그 위에서 LLM 개발을 마쳐 main에 머지(~금)
+- [ ] 해찬: Home Suggestion 이동, Testing Document의 User Story·UAT를 Req-Spec에 맞게 갱신, Beta Testing Plan(~일)
+- [ ] 서연: 리뷰 후 수정 버전 배포
+- [ ] 도연: 조교님 피드백으로 Telemetry 계획 갱신(~금), 구현(~주말)
+- [ ] 팀: Firebase 로그인 후 설정 json 공유, Persona Test(~월), AI Module Test 설계
+
+원문: [11/25 Notion 회의록](https://app.notion.com/p/422582b3bbeb8080803fe5ea3863dc62)
+
+</details>
+
+<details>
+<summary><b>[11/27] Iter5 4차 회의</b></summary>
+
+### 진행상황
+
+- 재민: LLM 기능을 갱신했다. 다음 날 점심 전 완료를 목표로 하며, confidence는 95%다.
+- 도연: Telemetry 계획을 갱신했다.
+- 해찬: 담당 기능 구현을 마쳤다.
+
+### 논의사항
+
+#### 테스트 범위
+
+- 여러 UI의 A/B Test는 사람 대상 Alpha에서는 하지 않는다. Beta의 LLM Persona Testing에서 할지는 Alpha 이후 정한다.
+- 아이 persona 기반 AI Module Test는 “부모가 효용을 느끼게 하는 데 집중”하라는 피드백에 따라 우선순위를 낮춘다.
+
+#### Persona 스크린샷 테스트
+
+- 해찬이 페르소나를 설정하고, 서연이 페르소나별 Testing Module을 만든다(~수).
+- 결과로 Telemetry, 사후 인터뷰, 추천 기능 리뷰를 뽑고, 추천 평가 기준을 함께 정한다.
+- 월요일에 의문이 생기면 회의로 논의하고, 작업 분할이 필요하면 언제든 요청한다.
+
+#### Telemetry
+
+- Firebase Analytics·Crashlytics를 설정하고, 앱에서 찍어야 할 로그를 구현한다.
+- Firebase 설정 파일은 git에 올리지 않고 압축해서 메신저로 공유한다.
+
+### TO-DO
+
+- [ ] 재민: 신기능 구현 완료(다음 날 점심 전)
+- [ ] 서연: 신기능 배포, 페르소나별 Testing Module(~수)
+- [ ] 해찬: 홈과 기능별 오프라인 동작 점검·개선, Req-Spec 갱신, 페르소나 설정, Beta Testing Plan(~일)
+- [ ] 도연: Firebase 계정 생성, Analytics·Crashlytics 설정, Telemetry 로그 구현
+
+원문: [11/27 Notion 회의록](https://app.notion.com/p/425582b3bbeb8048ad7ef440112f4269)
+
+</details>
+
+<details>
+<summary><b>[11/30] Iter5 5차 회의</b></summary>
+
+### 진행상황
+
+- Alpha testing을 진행하고 피드백을 정리했다.
+- Telemetry 최종 기록: 기존 필수 개인정보 동의로 tracking을 켜고, Alpha용 결과를 확정했다.
+- Beta LLM Persona Test 준비와 Parent Personas를 정리했다.
+- 오프라인으로 접속하면 앱이 왜 동작하지 않는지 알 수 없어, 네트워크 문제임을 명확히 표시하기로 했다.
+
+### 논의사항
+
+#### E2E 테스트 부재
+
+- 클라이언트 테스트가 Mock 서버 응답에 기반해, 서버 API가 바뀌어 앱이 마비되는 코드여도 테스트는 통과한다.
+
+#### Alpha testing 피드백 반영
+
+- Dietary Pattern 버튼을 Radio 버튼으로 바꾼다.
+- Suggestion으로 기록을 진행하거나 suggestion을 연결하면, 음식 정보와 재료를 자동으로 채운다.
+- 추천을 한 번에 세 개 받고 원하는 것을 모두 저장할 수 있게 한다. 카드 스와이프 기능은 없앤다.
+- `soft-set rice and egg squares`처럼 낯선 메뉴명이 비직관적이었다. 프롬프트를 영어로 쓰고, 레시피 제공은 보류한다.
+- Sensory Profile은 뜻이 잘 와닿지 않아 Sensory Traits로 바꾼다. Oily와 겹치는 Greasy를 빼고, 비슷한 옵션이 더 있는지 점검한다.
+- 상단 설명 문구(What made this food diff...)가 잘리는 문제를 고친다.
+- Meal Calendar에 아이가 얼마나 잘 먹었는지 기준의 필터를 추가하고, 기본 날짜 선택을 해제한다. 검색창 placeholder에 음식명·재료명 검색이 잘 드러나는지 점검한다.
+- After-meal 사진 화면에는 식후 사진만 두고, 섭취 평가 단계에서 식전·식후 사진을 비교해 보여준다. 사진이 없으면 빈 placeholder를 숨긴다.
+- Use Now를 잘못 눌렀다가 돌아가도 suggestion이 사라지지 않도록 백스택을 유지한다.
+- Acceptance History에서 meal check-in을 지운다.
+
+#### 반영하지 않는 피드백
+
+- 음식 자동 제안 요청이 많았지만, 향후 확장으로 둔다.
+- Sensory Profile 대신 Safe Food를 넣자는 의견은 교수님 면담을 거쳐 설계한 부분이고, 프롬프트도 sensory profile을 절대 기준으로 보지 않으므로 유지한다.
+- Meal Record 로딩이 길어 기록이 없어 보이는 문제는 넘어간다.
+- 어떤 재료 때문에 잘 먹었는지 부모가 분석할 수 있는지에 대한 질문도 나왔다.
+
+### TO-DO
+
+- [ ] 도연: Telemetry 기록 확인·분석, Beta 대비 디버깅, metric 계산(~수)
+- [ ] 서연: LLM Persona Testing 구현(~수)과 이후 인터뷰 방식 구상. 금요일까지 리뷰 결과를 담아 제출하고, 변화는 Iteration 6에 반영
+- [ ] 해찬: 오프라인 접속 시 원인 표시(~수), Alpha testing 피드백 반영(~수, 늦어도 목)
+- [ ] 재민: E2E Testing(~수, confidence 0.5, critical path는 아님)
+- [ ] 재민: Testing Document(Jev 이미지 누락 확인)·Design Document를 바뀐 LLM에 맞게 수정, architecture 그림 개선(~금)
+- [ ] 팀: 수요일에 문서 작성 배정
+
+원문: [11/30 Notion 회의록](https://app.notion.com/p/426582b3bbeb80bfa356c00ab188b9a3)
+
+</details>
+
+<details>
+<summary><b>[12/2] Iter5 6차 회의</b></summary>
+
+### 진행상황
+
+- 도연: Telemetry를 사후 분석하고, 동작하지 않던 부분을 고쳤다.
+- 재민: E2E Testing과 문서 업데이트를 진행했다.
+- 해찬: Alpha 피드백을 반영 중이다. 카드 크기를 키워 스크롤과 겹치지 않게 해 보고, 안 되면 카드를 가로로 넘긴다.
+- 해찬: 오프라인에서는 기록을 Saved on this device 대신 draft로 남긴다.
+
+### 논의사항
+
+#### 머지와 일정
+
+- 머지는 목요일 밤까지 끝낸다. PR #54(오프라인 사용 지원)는 재민, PR #57(페르소나 테스트 러너)은 해찬이 맡는다.
+- Alpha 반영은 도연이 Claude 작업과 디자인 검토로 마무리한다.
+- 토요일 21:00–22:00 비대면 회의에서 포스터 제작까지 태스크를 나눈다.
+
+#### Iteration 5 제출물
+
+- Testing Document (GitHub): UAT Cycle 2·Alpha testing·LLM Beta — 서연, E2E — 재민, Telemetry — 도연
+- Req-Spec (Notion) — 해찬
+- Design Document — 재민
+- Demo Branch (머지 후) — 도연
+- Daily Meeting Log, Project Schedule — 해찬
+- AI Collaboration Report — 각자
+- 제출 문서는 목요일 밤까지, Demo Branch·Daily Meeting Log·Project Schedule·AI Collaboration Report는 금요일까지 완료한다.
+
+### TO-DO
+
+- [ ] 재민: PR #54 머지(~목), Testing Document E2E, Design Document
+- [ ] 해찬: PR #57 머지(~목), Req-Spec, Daily Meeting Log·Project Schedule(~금)
+- [ ] 서연: Testing Document의 UAT Cycle 2·Alpha testing·LLM Beta
+- [ ] 도연: Alpha 반영 머지(~목), Testing Document Telemetry, 머지 후 Demo Branch(~금)
+- [ ] 팀: 토요일 21:00 회의, 각자 AI Collaboration Report(~금)
+
+원문: [12/2 Notion 회의록](https://app.notion.com/p/42a582b3bbeb807b8df0f89ba6d1ed54)
+
+</details>
