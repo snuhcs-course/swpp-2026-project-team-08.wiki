@@ -1,4 +1,4 @@
-# Requirements and Specifications - Iteration 4
+# Requirements and Specifications - Iteration 5
 
 ## 1. Document Control
 
@@ -6,8 +6,8 @@
 
 **Project:** NurtureBites — Track and Plan Sustainable Meals for Autistic Children
 **Team:** Team 8 (AZT)
-**Version:** 4.0
-**Updated:** Nov 19, 2026
+**Version:** 5.1
+**Updated:** Nov 25, 2026
 
 </aside>
 
@@ -24,29 +24,31 @@
 | 4.2 | Nov 14, 2026 | Applied in-group evaluation feedback for UI/UX changes before UAT and after HE: restyling check-in and after-meal save screens; restyling before-meal check-in; difficulty-reason small UI changes. |
 | 4.2.1 | Nov 18, 2026 | Removed ‘Others’ from the food-editor modal’s cooking-method dropdown. |
 | 4.2.2 | Nov 19, 2026 | Clarified onboarding completion progress and Retry, removed onboarding Save & exit while retaining autosave/resume, and aligned suggestion linking with the food editor. |
-| 4.2.3 | Nov 19, 2026 | Updated requirements from UAT tickets 10.2, 28.1, and 34.2: reject Safe Foods matching all three fields; remove recommendation-card Skip for now and provide Home entries to unfinished recommendation reviews; explicitly allow bookmark removal after confirmed tries while preserving meals, trials, and helpfulness. Aligned detailed acceptance criteria and UI rules. This revision records required behavior, not implementation-completion status. |
+| 4.2.3 | Nov 19, 2026 | Updated requirements from UAT tickets [10.2](https://app.notion.com/p/41a582b3bbeb803e95bddd63732de767), [28.1](https://app.notion.com/p/41a582b3bbeb8056941cf6a9d3824e95), and [34.2](https://app.notion.com/p/41a582b3bbeb808bb504f7ba6b704b56): reject Safe Foods matching all three fields; remove recommendation-card Skip for now and provide Home entries to unfinished recommendation reviews; explicitly allow bookmark removal after confirmed tries while preserving meals, trials, and helpfulness. Aligned detailed acceptance criteria and UI rules. This revision records required behavior, not implementation-completion status. |
 | 4.2.4 | Nov 22, 2026 | Outcome reselection keeps the current answer. Outcome definitions are not shown in the UI. Difficulty reasons remain optional for Eaten. Clarified resumed-review Back navigation. Combined after-photo confirmation with side-by-side Before/After references and aligned photo controls with Before-meal photo. Clarified onboarding None and autosave, the ten cooking methods including Other, suggestion links and Tried on check-in save, and Back after resuming a check-in. Clarified read-only access to completed reviews. |
+| 5.0 | Nov 22, 2026 | Replaced Safe Foods and other Dietary Restrictions in new onboarding with Refused Foods, food-specific reasons, and a Sensory Profile. Moved suggestion generation to Home and removed generation after meal review. |
+| 5.1 | Nov 25, 2026 | Specified the eight-step onboarding flow, age choices through 10 years, No specific dietary pattern first, and detailed Refused Foods and Sensory Profile inputs and acceptance criteria. Standardized Refused Foods terminology, extended shared difficulty reasons with custom text, added check-in draft deletion with a six-second Undo, clarified Skip photo cleanup, and specified account-scoped onboarding draft preservation during account switching. Aligned profile summaries, UI rules, quality checks, and UAT traceability with [PR #46](https://github.com/snuhcs-course/swpp-2026-project-team-08/pull/46). Preserved the five UAT stories and 13 criteria. For traceability, the resumed check-in Back criteria from version 4.2.4 (I2-AC-05.3 and I2-AC-05.4) are now I2-AC-05.7 and I2-AC-05.8. Recorded implementation gaps separately; this revision does not certify PR completion. |
 
 ## 2. Project Overview
 
 ### 2.1 Project Abstract
 
-NurtureBites is a meal tracker and a navigation tool for parents of autistic children, who have difficulty figuring out whfood toheir sensory selective children every day. — It helps parents and caregivers of autistic children record meals and decide what to offer next. 
+NurtureBites helps parents and caregivers of autistic children record meals and decide what to offer next.
 
-Caregivers create an account, provide data consent, and set up a child profile containing allergies, required dietary restrictions, a family dietary pattern, and Safe Foods. For each meal, they enter served foods manually, with optional ingredients, cooking methods, additional details, and acceptance levels. 
+Caregivers create an account, provide data consent, and set up child basics, allergies, an optional Dietary Pattern, an optional Sensory Profile, and optional Refused Foods with food-specific reasons. Safe Foods and other Dietary Restrictions are excluded from the new onboarding sequence; this does not require deletion of existing data. For each meal, caregivers enter served foods manually, with optional ingredients, cooking methods, additional details, and acceptance levels.
 
-After eating, caregivers record each food as Eaten, Tasted, Untouched, or Unclear, optionally track individual ingredients, and add possible reasons for difficulty. These observations, accumulated meal history, and profile information inform personalized suggestions for practical food or preparation changes. Automatic suggestions require answered safety questions and candidates that pass every applicable restriction check; family preferences guide choices among eligible options. Caregivers can review suggestions, save ideas, dismiss unsuitable ones, and record a try when saving a linked check-in or confirming a link to an existing meal.
+After eating, caregivers record each food as Eaten, Tasted, Untouched, or Unclear, optionally track individual ingredients, and add possible reasons for difficulty. These observations, accumulated meal history, and profile information inform personalized suggestions for practical food or preparation changes. Suggestion generation requires an explicit allergy answer and candidates that pass every applicable allergy check; family preferences guide choices among eligible options. Caregivers can review suggestions, save ideas, dismiss unsuitable ones, and record a try by saving a linked check-in or confirming a link to an existing meal.
 
-Meal History lets caregivers revisit meal records, resume unfinished entries, and inspect recorded responses and linked suggestions. My Page provides access to caregiver and child profile information. 
+Meal History lets caregivers revisit meal records, resume unfinished entries, and inspect recorded responses and linked suggestions. My Page provides access to caregiver and child profile information.
 
 The app keeps caregiver observations, profile answers, and suggestion use distinct, supporting choices over meals while leaving the caregiver in control of what is offered and recorded for their child.
 
 ### 2.2 Core User Flow
 
-1. **Set up the child profile.** Create a caregiver account, give data consent, and enter child basics, allergies, required dietary restrictions, a family dietary pattern, and Safe Foods.
+1. **Set up the child profile.** Follow eight steps: Account → Consent → Child basics → Allergies → Dietary Pattern → Sensory Profile → Refused Foods → Review. Review and edit the five child-profile sections before saving. Safe Foods and other Dietary Restrictions are excluded from this new onboarding sequence.
 2. **Record what was served.** Set meal details, optionally add a before-meal photo, and manually enter food items. Add ingredients, cooking methods, additional details, and food acceptance levels when useful. Review the list and save the check-in.
 3. **Record what happened.** Reopen the same meal for After-meal Review, optionally add an after-meal photo, and select each food's outcome. Track ingredient outcomes separately and add possible reasons for difficulty when useful, then save the review.
-4. **Review what to try next.** Open meal suggestions informed by the review, earlier meal records, and the child profile. Required restriction checks determine eligibility; family preferences guide eligible choices. Review the explanation and save or dismiss suggestions.
+4. **Generate a suggestion from Home.** Choose Generate suggestion to see an explained meal idea based on the child’s profile and saved meal records. Save it for later, choose Use now, or dismiss it.
 5. **Try a saved suggestion.** For a new meal, link the suggestion to a food and save the check-in on the server to record the try. For an existing meal, choose the meal and target in Record a try and confirm the link.
 6. **Revisit and update.** Use Meal History to find meals, inspect food responses and linked suggestions, and continue unfinished entries. Use My Page to access account and child profile information; profile edits inform future suggestions.
 
@@ -58,11 +60,13 @@ The app keeps caregiver observations, profile answers, and suggestion use distin
 | Ingredient | A component belonging to a served food. Bell pepper in stir-fry can have an optional, separately recorded outcome without becoming a second dish. |
 | Dish / menu | A complete prepared dish or meal idea. Use this term for whole-dish recommendations rather than for an individual ingredient. |
 | Food form | The food in its relevant served context, described by cooking method and additional preparation or presentation details. An ingredient retains its parent dish context. |
-| Safe Food | A familiar food the caregiver reports that the child reliably accepts. Each item has a required food name and separate optional Presentation and Additional details fields. This is profile information; required restriction checks still apply. |
-| Dietary Pattern | An optional, single caregiver-selected family dietary practice. It guides preferences among eligible suggestions without replacing required allergy or restriction checks. Not answered and No specific dietary pattern are distinct. |
+| Refused Food | A food the caregiver reports that the child has refused in a recorded form. Each entry has a required food name, an optional cooking method, and optional food-specific reasons. It is contextual profile information, not an allergy or a permanent prohibition. |
+| Sensory Profile | Optional caregiver-reported sensitivities stored at child-profile level, separately from food-specific refusal reasons. It contains multiple texture aspect/value pairs and an optional free-text description of other sensory characteristics. |
+| Safe Food | A familiar food the caregiver reports that the child reliably accepts. This legacy profile data is excluded from new onboarding and the current child-profile summary. Removing its input step does not require deletion of existing entries or removal of their existing recommendation use; required restriction checks still apply. |
+| Dietary Pattern | An optional, single caregiver-selected family dietary practice. It guides preferences among eligible suggestions without replacing required allergy checks. Not answered and No specific dietary pattern are distinct. |
 | Food acceptance level | An optional caregiver-entered value from 0 to 3 in food details, with a higher value indicating stronger acceptance. It is distinct from the observed outcome of the current meal. |
 | Meal outcome | A caregiver-entered observation: Eaten means some food was swallowed; Tasted means licked or tasted without confirmed swallowing; Untouched means neither tasted nor ate; Unclear means the caregiver cannot determine what happened. |
-| Reason for difficulty | An optional caregiver-reported possible explanation, stored as a category and value. Texture also records an aspect. Reasons may be recorded for any outcome; skipping leaves the reason list empty. |
+| Reason for difficulty | An optional caregiver-reported possible explanation attached to a Refused Food or a food/ingredient in an after-meal review. Store its category and predefined value or custom text; Texture also records an aspect. Review reasons may accompany any outcome. Skipping leaves an empty list and does not imply Not sure. |
 | Suggestion link / confirmed try | A draft link associates an idea with a food. A successful server save of that check-in records the try. For an existing meal, Confirm & Link Record records the try for the chosen target. |
 
 ### 2.4 Record States
@@ -71,10 +75,11 @@ These labels describe user-visible workflow states.
 
 | Record / state | Meaning |
 | --- | --- |
-| Meal check-in · Draft | An unfinished entry that can be resumed. When an ongoing meal draft exists, the caregiver continues it before starting another meal. |
+| Meal check-in · Draft | An unfinished check-in that can be resumed or deliberately deleted. While it exists, another new check-in is unavailable. Confirmed deletion removes it from continuation and permits starting a new check-in; Undo is available for six seconds under I2-US-05. |
 | Meal · Awaiting Review | The served-food check-in has been saved, but the after-meal review has not yet been completed. |
 | After-meal review · Draft | Outcomes, optional reasons, and photo selections are still being entered or saved. Saving the review updates the existing meal. |
 | Meal · Reviewed | Outcomes for every food and every ingredient selected for separate review have been entered, and the review save has succeeded. Unselected ingredients need no outcome. Unclear is an explicit outcome; an unanswered outcome is not equivalent to Unclear. |
+| Suggestion · Generated (unsaved) | Home displays an explained suggestion. Viewing the card records neither a bookmark nor a try. |
 | Suggestion · Saved / Dismissed | The caregiver has bookmarked or rejected an idea. Either action describes feedback, not actual use. |
 | Suggestion use · Draft link / Tried | The suggestion shows Tried once the server records a try for a meal and target. A try records use of the suggestion regardless of the child's meal outcome. |
 
@@ -94,9 +99,9 @@ The situations below may overlap for the same caregiver.
 
 | Customer situation | Specific use case | Value the app provides |
 | --- | --- | --- |
-| Caregiver of a child who accepts a limited range of foods or particular food forms. | Record Safe Foods and their preparation details, then consider a practical ingredient or cooking change informed by previous meals. | A familiar starting point for deciding what to offer next. |
+| Caregiver of a child who accepts a limited range of foods or particular food forms. | Record Refused Foods, optional cooking methods, and food-specific reasons, then consider a practical ingredient or cooking change informed by previous meals. | A recorded starting point for deciding what to offer next. |
 | Caregiver whose child responds differently to ingredients within the same dish. | Record the dish's overall outcome and separately record an ingredient left untouched, such as bell pepper in a stir-fry. Add a possible reason when known. | A record that preserves the difference between the dish and its individual ingredients. |
-| Caregiver managing food allergies or required dietary restrictions. | Enter explicit allergy and restriction answers and keep them current so automatic suggestions can be checked against those requirements. | Required exclusions remain distinct from optional family food preferences. |
+| Caregiver managing food allergies or required dietary restrictions. | Enter an explicit allergy answer and keep it current so automatic suggestions can be checked against those requirements. | Required exclusions remain distinct from optional family food preferences. |
 | Caregiver with limited time for meal logging. | Enter foods manually, omit optional photos and details, and resume an unfinished check-in or review. | A usable record without requiring photos or every optional field. |
 | Caregiver deciding whether to try a previously saved idea. | Record its use by saving a linked check-in or by confirming a target in an existing meal. | A clear distinction between interest in an idea and an actual trial. |
 | Caregiver who needs to recall earlier meal responses. | Find a past meal and inspect its foods, recorded outcomes, possible reasons, and linked suggestion. | Concrete observations to inform the next meal decision. |
@@ -107,28 +112,28 @@ Across these situations, the product supports the caregiver's judgment with orga
 
 ### 4.1 Customer Need
 
-NurtureBites addresses a recurring caregiver task: remember which foods and preparations the child accepted, record what happened in the latest meal, and decide what to offer next. 
+NurtureBites addresses a recurring caregiver task: remember which foods and preparations the child accepted, record what happened in the latest meal, and decide what to offer next.
 
 It connects manually entered meal records, caregiver-reported outcomes and possible reasons for difficulty, the child's profile, and personalized suggestions.
 
-The comparison below covers an overlapping child-feeding product and two broader meal-recording alternatives. It describes documented product features and NurtureBites' planned emphasis for Iteration 2.
+The comparison below covers an overlapping child-feeding product and two broader meal-recording alternatives. It describes documented product features and NurtureBites' planned emphasis.
 
 ### 4.2 Comparison with Existing Products
 
-**Sources checked:** Oct 23, 2026. Competitor descriptions reflect the official product pages and developer documentation linked below. The NurtureBites column describes intended behavior and UI flows. 
+**Sources checked:** Oct 23, 2026. Competitor descriptions reflect the official product pages and developer documentation linked below. The NurtureBites column describes intended behavior and UI flows.
 
-| Product / comparison role | Documented features and overlap | NurtureBites' planned emphasis in Iteration 2 |
+| Product / comparison role | Documented features and overlap | NurtureBites' planned emphasis |
 | --- | --- | --- |
-| **Playful Eats**<br>Overlapping child-feeding product | • Designed for families with children aged 0–8: provides parent learning modules, food-themed games, guided food-exploration activities, recipes, and a Food Tracker for progress with target foods.<br>• It therefore overlaps with supporting food variety and keeping food-related progress records.<br>[Official site](https://www.playfuleats.org/) · [Developer's Google Play description](https://play.google.com/store/apps/details?id=com.playfuleats.playfuleats) | • Focus on caregivers of autistic children: connect actual meal-level food and ingredient outcomes and possible difficulty reasons to practical suggestions informed by the child's records.<br>• Apply required restriction checks and distinguish saving an idea from confirming its later use. |
+| **Playful Eats**<br>Overlapping child-feeding product | • Designed for families with children aged 0–8: Provides parent learning modules, food-themed games, guided food-exploration activities, recipes, and a Food Tracker for progress with target foods.<br>• It therefore overlaps with supporting food variety and keeping food-related progress records.<br>[Official site](https://www.playfuleats.org/) · [Developer's Google Play description](https://play.google.com/store/apps/details?id=com.playfuleats.playfuleats) | • Focus on caregivers of autistic children: connect actual meal-level food and ingredient outcomes and possible difficulty reasons to practical suggestions informed by the child's records.<br>• Apply required restriction checks and distinguish saving an idea from confirming its later use. |
 | **MyFitnessPal**<br>Broader meal-logging alternative | • Meal Scan suggests foods from a meal photo. Users select the suggested foods, adjust serving sizes or counts, and add foods the scanner missed.<br>• This overlaps with keeping a structured record of foods in a meal.<br>[Official Meal Scanner documentation](https://support.myfitnesspal.com/hc/en-us/articles/360045761612-How-to-use-the-Meal-Scanner) | • Enter served foods manually with optional reference photos, then record Eaten, Tasted, Untouched, or Unclear for each food, with optional ingredient outcomes and possible reasons.<br>• Use those observations to inform what to try next. |
-| **See How You Eat**<br>Broader photo-diary alternative | • Provides a photo food diary without calorie counting, reminders, written reflections and recipes, a progress chart, and PDF food-log sharing.<br>• This overlaps with recording meals and revisiting eating habits over time.<br>[Official product site](https://seehowyoueat.com/) | • Keep structured observations for the child's foods and ingredients alongside profile restrictions and Safe Foods.<br>• Connect reviewed meals with explained suggestions and later trial records; meal logging remains available without a photo. |
+| **See How You Eat**<br>Broader photo-diary alternative | • Provides a photo food diary without calorie counting, reminders, written reflections and recipes, a progress chart, and PDF food-log sharing.<br>• This overlaps with recording meals and revisiting eating habits over time.<br>[Official product site](https://seehowyoueat.com/) | • Keep structured observations for the child's foods and ingredients alongside profile information. |
 
 ### 4.3 Planned Differences
 
-- **Caregiver and child context:** Keep the child's allergies, required restrictions, family food preferences, and Safe Foods available as distinct inputs. Family preferences guide choices among candidates that satisfy required checks.
+- **Caregiver and child context:** Keep the child's allergies, family food preferences, Refused Foods, and Sensory Profile available as distinct inputs. Family preferences guide choices among candidates that satisfy required checks.
 - **Food and ingredient observations:** Record each served food's outcome and optionally distinguish an ingredient's response within that dish. Keep the caregiver's possible explanation, such as texture or smell, linked to the relevant record.
-- **Practical next steps:** Use the current review and relevant history to explain a proposed food or preparation change, including what to try and why it may help.
-- **Required restriction checks:** Make automatic suggestions available only after required safety questions are answered, and display a candidate only when every applicable required check passes. Missing required information does not count as a pass.
+- **Practical next steps:** Use saved meal records and the child’s profile to explain a proposed food or preparation change, including what to try and why it may help.
+- **Required allergy checks:** Make suggestion generation available only after the allergy question has an explicit answer, and display a candidate only when every applicable required check passes. Missing required information does not count as a pass.
 - **Traceable follow-through:** Let caregivers save or dismiss suggestions and record a try by saving a linked check-in or confirming a link to an existing meal. Meal History provides access to the recorded responses and linked suggestion.
 
 ## 5. Functional Requirements
@@ -139,13 +144,13 @@ Each user story follows **As a caregiver, I want … so that …**. Acceptance c
 
 ### 5.1.1 Key User Stories for UAT
 
-The five stories group existing detailed requirements into complete user goals; Existing I2-US, I2-AC, I2-NFR, and I2-UI IDs retain their iteration of origin for traceability. The 23 detailed stories remain in Sections 5.2–5.8, and all features specified in them remain implementation commitments. Detailed requirements outside the fixed UAT scope may be added, deleted, or modified in later revisions.
+The five stories group existing detailed requirements into complete user goals. Existing I2-US, I2-AC, I2-NFR, and I2-UI IDs retain their iteration of origin for traceability. The detailed stories remain in Sections 5.2–5.8, including the Iteration 5 profile stories, and all features specified in them remain implementation commitments. Detailed requirements outside the fixed UAT scope may be added, deleted, or modified in later revisions.
 
 | Key story | User goal | Supporting detailed requirements |
 | --- | --- | --- |
-| UAT-US-01 | Complete account and child profile setup | I2-US-01–04 |
+| UAT-US-01 | Complete account and child profile setup | I2-US-01–04; I5-US-01–02 |
 | UAT-US-02 | Record a meal and its after-meal responses | I2-US-05–08, 10–14 |
-| UAT-US-03 | Receive and save a relevant meal suggestion | I2-US-15–17 |
+| UAT-US-03 | Generate, view, and save a relevant meal suggestion | I2-US-15–17 |
 | UAT-US-04 | Use a saved suggestion and record an actual try | I2-US-09, 18–19 |
 | UAT-US-05 | Find and revisit meal records | Calendar browsing in I2-US-20 and meal inspection in I2-US-21 |
 
@@ -161,21 +166,22 @@ The five stories group existing detailed requirements into complete user goals; 
 
 #### UAT-US-02 — Record a meal and its after-meal responses
 
-**Story:** As a caregiver, I want to record what I served and how my child responded, so that I can keep an accurate record of the same meal.
+**Story:** As a caregiver, I want to record what I served and how my child responded, so that I can keep an accurate record of the meal.
 
 **Acceptance criteria**
 
 - **UAT-AC-02.1 — Given** I am recording or reviewing a meal and want to attach a photo, **when** I select a supported image and save the meal or review, **then** the photo is uploaded and retained with that meal for later viewing.
 - **UAT-AC-02.2 — Given** the meal's foods are available for after-meal review, **when** I record each food's outcome and optionally add one or more difficulty reasons for any food, **then** the outcomes and all added reasons are saved with their respective foods in the same meal.
 
-#### UAT-US-03 — Receive and save a relevant meal suggestion
+#### UAT-US-03 — Generate, view, and save a relevant meal suggestion
 
-**Story:** As a caregiver, I want to receive an explained suggestion based on my child's records and required restrictions, so that I can choose a practical next step.
+**Story:** As a caregiver, I want to generate an explained suggestion from Home, so that I can decide whether to save it for later or use it now.
 
 **Acceptance criteria**
 
-- **UAT-AC-03.1 — Given** required safety questions are answered and a reviewed meal contains relevant observations, **when** a suggestion is displayed, **then** it identifies the target and an actionable change, explains its connection to supplied records, introduces no unsupported child-specific facts, and passes every applicable required restriction check.
-- **UAT-AC-03.2 — Given** generation fails or receives no response within 60 seconds, **when** the failure is shown, **then** retry is available and the saved meal review remains accessible.
+- **UAT-AC-03.1 — Given** my child’s profile and usable meal records are available, **when** I select Generate suggestion on Home, **then** I see an actionable suggestion with an explanation grounded in those records. The suggestion passes every applicable allergy check.
+- **UAT-AC-03.2 — Given** generation fails or receives no response within 10 seconds, **when** the failure is shown, **then** I can retry.
+- **UAT-AC-03.3 — Given** I have filled in the caregiver and child profile inputs, **when** I generate a suggestion on Home, **then** I can choose Save or Use now.
 
 #### UAT-US-04 — Use a saved suggestion and record an actual try
 
@@ -210,38 +216,32 @@ The five stories group existing detailed requirements into complete user goals; 
 - **I2-AC-01.1 — Given** account details have been entered but required consent has not been given, **when** the caregiver attempts to continue, **then** further onboarding is blocked and the required consent is identified.
 - **I2-AC-01.2 — Given** a photo is selected or explicitly saved, **when** no separate AI-processing action has been requested, **then** the app starts no AI request.
 
-#### I2-US-02 — Enter child basics and required food restrictions
+#### I2-US-02 — Enter child basics and food allergies
 
-**Story:** As a caregiver, I want to enter my child's basics, allergies, and required restrictions, so that suggestions can be checked against those answers.
+**Story:** As a caregiver, I want to enter my child's basics and allergies, so that suggestions can be checked against those answers.
 
 **Source:** PRD A.2–3 and Answer-state rules.
 
-- Collect a child nickname and age range. Final age bands remain open as I3-OD-01 in Section 5.9.2.
+- Collect a child nickname and age range. New onboarding offers Under 2 years, 2–3 years, 4–5 years, 6–8 years, and 9–10 years; do not offer 13+ years. Profile-editor consistency and handling of existing older age-band data remain tracked in I3-OD-01.
 - Allergy choices: Peanuts, Tree Nuts, Milk / Dairy, Eggs, Soy, Wheat, Fish, Shellfish, Sesame, and No known food allergies.
-- Restrictions: Gluten-free, Casein-free, Lactose-free, or No additional dietary restrictions.
-- Selecting None clears all choices in that question. Selecting another option while None is active replaces None with that option. Tapping None again leaves the question unanswered.
+- Selecting No known food allergies clears the other selections. Selecting an allergy while None is active replaces None with that allergy. Tapping None again leaves the question unanswered. Not answered, No known food allergies, and Selected allergies remain distinct.
 
 **Acceptance criteria**
 
-- **I2-AC-02.1 — Given** Eggs is selected, **when** No known food allergies is selected, **then** only explicit none is stored. Selecting Eggs next replaces none with Eggs. The same rule applies to No additional dietary restrictions and its options.
-- **I2-AC-02.3 — Given** the caregiver leaves either required safety question unanswered, **when** automatic suggestions are requested, **then** suggestions remain unavailable rather than treating the missing answer as no restrictions.
+- **I2-AC-02.1 — Given** Eggs is selected, **when** No known food allergies is selected, **then** only explicit none is stored. Selecting Eggs next replaces None with Eggs.
+- **I2-AC-02.3 — Given** the caregiver leaves the allergy question unanswered, **when** automatic suggestions are requested, **then** suggestions remain unavailable rather than treating the missing answer as no allergies.
+- **I2-AC-02.4 — Given** new onboarding is open, **when** the age-range menu is displayed, **then** it offers Under 2 years, 2–3 years, 4–5 years, 6–8 years, and 9–10 years, with no 13+ choice.
 
-#### I2-US-03 — Record a Dietary Pattern and Safe Foods
+#### I2-US-03 — Record a Dietary Pattern
 
-**Story:** As a caregiver, I want to record my family's dietary pattern and familiar accepted foods, so that suggestions have practical starting points.
+**Story:** As a caregiver, I want to record my family's dietary pattern, so that suggestions have practical starting points.
 
-**Source:** Current PRD A.4–5 and How to use profile data; confirmed decisions I3-DEC-01 and I3-DEC-04.
+**Source:** Current PRD A.4–5 and How to use profile data; confirmed decision I3-DEC-01.
 
-- Ask “Which dietary pattern does your family follow?” with a helper explaining that the answer describes the family's intended dietary choices for the child, rather than the child's current likes or dislikes.
-- Offer one single-select radio choice with its explanation: Vegan, Lacto-vegetarian, Ovo-vegetarian, Lacto-ovo vegetarian, Pescatarian, Flexitarian, or No specific dietary pattern. Start with no selection. Selecting another option replaces the previous choice.
+- Ask “Which dietary pattern does your family follow?” with the concise helper “Choose the option that best describes the diet your family follows for \[child name\].” The answer represents the family's intended dietary choices for the child, separately from the child's food preferences.
+- Offer single-select radio choices in this order: No specific dietary pattern, Vegan, Lacto-vegetarian, Ovo-vegetarian, Lacto-ovo vegetarian, Pescatarian, and Flexitarian. Retain the applicable option explanations. Start with no selection; placing No specific dietary pattern first does not select it automatically. Selecting another option replaces the previous choice.
 - Preserve Not answered, No specific dietary pattern, and a selected pattern as distinct states. Save and restore the selected pattern when editing the child profile; do not infer a vegan or vegetarian diet from an unanswered question.
-- Show: “We'll try to follow this dietary pattern when suggesting meals, but it may not be fully reflected in every suggestion.” The pattern is a family preference; every applicable allergy and required restriction still takes priority. Map the pattern internally to the preferences below; caregivers do not separately select food groups.
-- Add each Safe Food through a form containing required Food name, optional Presentation, and optional Additional details. Examples are apple slices; sliced, mashed, or warmed; and blue bowl or cut into coins. A blank or whitespace-only name cannot be added.
-- Iteration 4 addition: Reject a Safe Food if its Food name, Presentation, and Additional details all match an existing Safe Food. The same name with different details remains allowed. Apply this rule during onboarding and profile editing. On rejection, identify the duplicate and retain the entered values.
-- Display each Safe Food as a separate removable tag above the form, with its name and any supplied details. Omit blank detail lines. Removing a tag removes only that food and its details. Allow multiple items; the form stays available, including before the first item is added.
-- No Safe Foods Yet starts unchecked. Selecting it disables the three fields and Add; continuing submits the explicit null/no-foods answer. Preserve added items and in-progress field values in the draft so unchecking restores them.
-- Onboarding saves changes automatically. Previous keeps the draft. Continue advances with added Safe Foods or the explicit no-foods answer. Keep the auto-save indication and current progress visible.
-- Keep caregiver-entered profile information separate from meal observations. The system does not automatically rewrite the pattern or Safe Foods from meal outcomes.
+- Show “We'll try to follow this dietary pattern when suggesting meals, but it may not be fully reflected in every suggestion.” The pattern is a family preference; every applicable allergy check still takes priority. Map the pattern internally to the preferences below; caregivers do not separately select food groups.
 
 | Dietary pattern | Plant foods | Dairy | Eggs | Seafood | Poultry / red meat |
 | --- | --- | --- | --- | --- | --- |
@@ -252,20 +252,52 @@ The five stories group existing detailed requirements into complete user goals; 
 | Pescatarian | Can include | Can include | Can include | Can include | Prefer to leave out |
 | Flexitarian | Prefer | Can include | Can include | Can include occasionally | Can include occasionally |
 
-“Can include” means compatible with this preference, subject to all required checks; it does not require using that food group in every suggestion.
+“Can include” means compatible with this preference, subject to all applicable allergy checks; it does not require using that food group in every suggestion.
 
 **Acceptance criteria**
 
-- **I2-AC-03.1 — Given** apple slices and optional Presentation and Additional details have been entered, **when** Add is pressed, **then** one removable Safe Food tag retains those fields, all three inputs clear, and focus returns to Food name; blank detail lines are omitted.
-- **I2-AC-03.2 — Given** Safe Foods and in-progress form values exist, **when** No Safe Foods Yet is selected and then reversed before continuing, **then** the items and form values are restored; continuing with the option active instead submits the explicit no-foods answer.
-- **I2-AC-03.3 — Given** a reviewed meal records a different response to a Safe Food, **when** that review is saved, **then** the meal observation is saved without automatically changing the caregiver's Safe Foods profile.
 - **I2-AC-03.4 — Given** a new Dietary Pattern question is open, **when** it is skipped, **then** its answer remains Not answered; explicitly choosing No specific dietary pattern stores that distinct answer.
 - **I2-AC-03.5 — Given** Vegan is selected, **when** Pescatarian is selected instead and saved, **then** only Pescatarian remains selected and reopening its profile editor restores it.
 - **I2-AC-03.6 — Given** Lacto-ovo vegetarian and an egg allergy are recorded, **when** candidates are evaluated, **then** the pattern's egg preference cannot override the required egg-allergy check.
-- **I2-AC-03.7 — Given** Food name is empty or whitespace-only, **when** Add is evaluated, **then** no Safe Food can be added; a valid name permits both optional fields to remain blank, and keyboard Next only moves focus.
-- **I2-AC-03.8 — Given** multiple Safe Food tags exist, **when** one is removed, **then** only that item and its details are removed; the remaining items and entry form stay available.
-- **I2-AC-03.9 — Given** an existing Safe Food, **when** the caregiver attempts to add another item with the same Food name, Presentation, and Additional details, **then** no duplicate tag is created, a duplicate message is shown, and the entered values remain available for editing. (Iteration 4 addition)
-- **I2-AC-03.10 — Given** an existing Safe Food, **when** another item has the same name but different Presentation or Additional details, **then** it can be added as a separate Safe Food. (Iteration 4 addition)
+
+#### I5-US-01 — Record Refused Foods
+
+**Story:** As a caregiver, I want to record foods my child has refused, their cooking methods, and possible reasons, so that suggestions can use food-specific information.
+
+- Refused Foods is optional. Each entry requires a nonblank food name; cooking method and refusal reasons are optional. The trimmed food name must contain 1–200 characters.
+- Use the shared reason categories, values, Texture aspects, and custom-text rules in Section 5.5. Allow multiple complete reasons to be added to an entry and individually removed.
+- Add Refused Food commits the current food to the list and clears its input form. Permit multiple entries and individual removal. The unadded food form is separate from the committed food list.
+- During first-time onboarding, show Skip when the committed list is empty and Continue when at least one food has been added. Skipping keeps an empty list rather than inventing an explicit no-refused-foods answer.
+- Auto-save and restore the committed list and in-progress food form, including reasons already added to that form. Only committed food entries are included when saving the profile; selecting a reason without adding it does not commit that reason.
+- Keep reasons associated with their own food. Reopening the profile editor restores the saved list. Saving a meal review does not automatically modify these caregiver-entered profile answers.
+- Recommendation generation considers recorded refused-food names, cooking methods, and reasons as contextual information about those forms. A refusal is not an allergy or a permanent prohibition.
+
+**Acceptance criteria**
+
+- **I5-AC-01.1 — Given** a nonblank food name of at most 200 characters, **when** Add Refused Food is selected, **then** the food is added even without a cooking method or reasons; a blank or whitespace-only name cannot be added.
+- **I5-AC-01.2 — Given** a food has an optional cooking method and multiple added reasons, **when** the profile is saved and reopened, **then** that method and all reasons remain associated with the same food.
+- **I5-AC-01.3 — Given** no foods have been added, **when** Skip is selected, **then** onboarding continues with an empty committed list and does not submit an unadded food form.
+- **I5-AC-01.4 — Given** added foods and an in-progress food form have been auto-saved, **when** onboarding is reopened, **then** both are restored separately; removing one added food preserves the others.
+- **I5-AC-01.5 — Given** a recorded Refused Food has a cooking method and reasons, **when** recommendation context is prepared, **then** those details are available as contextual evidence without classifying the food as an allergy or permanent prohibition.
+
+#### I5-US-02 — Record a Sensory Profile
+
+**Story:** As a caregiver, I want to record my child's overall sensory characteristics, so that suggestions can consider those characteristics across different foods.
+
+- Store sensory answers at child-profile level, separately from individual Refused Food entries and meal observations.
+- Allow a texture aspect and corresponding predefined value to be selected and added as a pair. Use the 12 Texture aspects and predefined values in Section 5.5; the Sensory Profile texture selector does not include Other.
+- Permit multiple pairs, prevent duplicate aspect/value pairs, and allow individual removal. Changing the pending aspect clears its incompatible pending value.
+- Provide a separate optional free-text field for other sensory characteristics. Both the texture list and this text may be empty; continuing must not require a sensory answer.
+- Auto-save and restore the added pairs and free text. Show them in onboarding review and Child Profile; display Not entered when both are empty.
+- Profile editing follows I2-US-22: saving commits changes and returns to Child Profile, while Previous discards that editor's uncommitted changes. Saving a meal review does not automatically modify the Sensory Profile.
+- The existing requirement to consider current sensory answers during future generation in I2-US-15–16 remains in force. Input persistence alone does not demonstrate recommendation integration; see the implementation gap in Section 5.9.3.
+
+**Acceptance criteria**
+
+- **I5-AC-02.1 — Given** a texture aspect and valid value are selected, **when** Add is selected, **then** the pair appears once; adding the same pair again is unavailable, and removing one pair preserves other pairs and free text.
+- **I5-AC-02.2 — Given** added texture pairs and optional text have been saved, **when** onboarding is resumed or the saved profile is reopened, **then** those answers are restored and shown in the corresponding summary.
+- **I5-AC-02.3 — Given** no texture pairs or text have been entered, **when** Continue is selected, **then** onboarding can proceed and the summary shows Not entered without inventing a sensory characteristic.
+- **I5-AC-02.4 — Given** Sensory Profile is edited from Child Profile, **when** saving succeeds, **then** its summary updates and unrelated answers remain; choosing Previous instead discards the uncommitted changes.
 
 #### I2-US-04 — Resume and finish onboarding
 
@@ -274,17 +306,24 @@ The five stories group existing detailed requirements into complete user goals; 
 **Source:** PRD A, Review the child profile and Onboarding Interaction Requirements.
 
 - Auto-save after each step or meaningful change; restore the latest saved state after reopening.
-- Provide Previous and Continue, with Skip for optional questions where appropriate. Show step text and visual progress.
-- Review current in-scope profile sections and support Edit returning to the corresponding input without losing other answers.
+- Provide Previous and Continue, with Skip for optional questions where appropriate. Previous keeps the draft. Show the autosave indication, step text, and visual progress.
+- Use eight steps in order: Account, Consent, Child basics, Allergies, Dietary Pattern, Sensory Profile, Refused Foods, and Review. Display the active step number and progress out of eight.
+- Safe Foods and other Dietary Restrictions are excluded from first-time onboarding. This does not delete existing profile data or establish removal of every legacy profile-edit route.
+- Review five sections: Child basics, Allergies, Dietary Pattern, Sensory Profile, and Refused Foods. Edit returns to the corresponding input and then to review without losing unrelated answers.
+- When a signed-in caregiver has an onboarding draft, provide Sign in to another account from the setup entry screen. Preserve the draft under the current account before signing out, then open login. Signing in again to that same account restores its saved draft; another account must never display or submit it.
+- If preserving the draft or switching accounts fails, show an error without claiming a successful switch or silently discarding the saved draft.
 - Finish setup saves the profile and makes meal logging available; failure retains the review and answers with Retry. Do not launch the excluded tutorial. The exact landing screen remains I3-OD-08 in Section 5.9.2 without changing the required successful-setup behavior.
-- Iteration 4 addition: When Finish setup or Retry is pending, the completion control shows a spinning progress indicator, remains disabled, and repeated taps produce no extra submission. Success completes setup; failure permits retry without losing answers. Autosave and resume remain available.
 
 **Acceptance criteria**
 
 - **I2-AC-04.1 — Given** onboarding answers have been saved, **when** the app is closed and reopened, **then** the latest saved onboarding state is restored.
 - **I2-AC-04.2 — Given** profile review is open, **when** one section is edited and the caregiver returns, **then** its summary updates and unrelated answers are retained.
 - **I2-AC-04.3 — Given** Finish setup fails, **when** the failure is displayed, **then** the review and answers remain available with Retry and no false completion confirmation.
-- **I2-AC-04.4 — Given** Finish setup or its Retry is tapped, **when** saving is pending, **then** the completion button shows a spinning progress indicator, remains disabled, and repeated taps produce no extra submission; success completes setup, while failure permits retry without losing answers. (Iteration 4 addition)
+- **I2-AC-04.4 — Given** Finish setup or its Retry is tapped, **when** saving is pending, **then** the completion button shows a spinning progress indicator, remains disabled, and repeated taps produce no extra submission; success completes setup, while failure permits retry without losing answers.
+- **I2-AC-04.5 — Given** first-time onboarding is open, **when** the caregiver advances through setup, **then** the eight steps follow the specified order, Safe Foods and other Dietary Restrictions are not requested, and review contains the five current child-profile sections.
+- **I2-AC-04.6 — Given** account A has a saved onboarding draft, **when** the caregiver selects Sign in to another account and later signs back in to A, **then** A's saved answers and step are restored.
+- **I2-AC-04.7 — Given** account A's onboarding draft has been preserved during switching, **when** account B signs in, **then** B cannot see or submit A's draft.
+- **I2-AC-04.8 — Given** draft preservation or account switching fails, **when** the failure is handled, **then** an error is shown, no false switch-success state appears, and the saved draft remains recoverable by its account.
 
 ### 5.3 Meal Check-in
 
@@ -295,18 +334,25 @@ The five stories group existing detailed requirements into complete user goals; 
 **Source:** PRD B.1; Figma HomeScreen and B.1 suggestion handoff.
 
 - Entry routes include Home, Meal Log, the empty-history action, and Record a try → Log a meal.
-- Iteration 4 addition: Home also provides an entry to each meal's unfinished recommendation review, independently of an unfinished meal check-in; use the resume rules in I2-US-16.
-- When an unfinished meal check-in exists, show Ongoing meal and its next step and make starting another meal unavailable.
+- Home provides Generate suggestion independently of the meal check-in flow; see I2-US-16.
+- When an unfinished meal check-in exists, show Ongoing meal and its next step. Another new check-in is unavailable until the current draft is completed or deliberately deleted.
+- On the Ongoing Meal card and the check-in draft in Meal History's Continue Logging area, provide an overflow menu with Delete draft and a confirmation. Cancel preserves the draft; only successful confirmed deletion removes it from continuation and permits a new check-in.
+- After successful deletion, show a deletion message with Undo for six seconds. Undo restores the same draft and its inputs only if no new draft exists; it must not overwrite a newer draft.
+- Show deletion or restoration errors without false success. Leaving the screen after deletion must not auto-save and resurrect the deleted draft. This action applies to an unfinished Meal Check-in draft, not an after-meal-review draft or a saved meal record.
 - Back keeps the draft. Reopening restores the last unfinished screen. Back closes an open popup first.
 - After Continue draft, Back returns to Ongoing Meal until the caregiver advances to a later step. Editing inputs, opening or closing a popup, or viewing a full photo does not count as advancing.
 - After the first forward step, Back follows the normal step order, even at the screen where the caregiver resumed. Each new Continue draft starts this rule again.
 
 **Acceptance criteria**
 
-- **I2-AC-05.1 — Given** an unfinished check-in exists, **when** meal logging is opened, **then** the ongoing meal and continuation action are shown and a second new meal cannot be started.
+- **I2-AC-05.1 — Given** an unfinished check-in exists, **when** meal logging is opened, **then** the ongoing meal, continuation action, and draft-deletion menu are shown; a second new meal remains unavailable until the draft is completed or successfully deleted.
 - **I2-AC-05.2 — Given** meal details and foods have been entered, **when** the caregiver navigates back or resumes the unfinished flow, **then** the same draft and valid inputs are restored.
-- **I2-AC-05.3 — Given** a caregiver has resumed a draft and stayed on that step, **when** they press Back with no popup open, **then** Ongoing Meal opens with their inputs retained.
-- **I2-AC-05.4 — Given** the caregiver has advanced at least once since resuming, **when** they press Back from the food list, **then** photo confirmation opens if a photo exists, or photo selection opens otherwise. Back continues to follow the normal order on returning to the originally resumed step.
+- **I2-AC-05.3 — Given** a check-in draft deletion confirmation is open, **when** Cancel is selected, **then** the draft remains unchanged; confirming and successfully deleting it removes its continuation entry.
+- **I2-AC-05.4 — Given** a draft was successfully deleted, **when** Undo is selected within six seconds and no new draft exists, **then** the original draft and its inputs are restored; after the window expires, Undo is unavailable.
+- **I2-AC-05.5 — Given** a new draft exists after an earlier deletion, **when** restoration of the earlier draft is attempted, **then** the new draft is preserved and restoration failure is reported.
+- **I2-AC-05.6 — Given** draft deletion succeeded, **when** the caregiver leaves and reopens meal logging without Undo, **then** the deleted draft is not auto-saved or restored; a failed deletion instead leaves the original draft available and shows an error.
+- **I2-AC-05.7 — Given** a caregiver has resumed a draft and stayed on that step, **when** they press Back with no popup open, **then** Ongoing Meal opens with their inputs retained.
+- **I2-AC-05.8 — Given** the caregiver has advanced at least once since resuming, **when** they press Back from the food list, **then** photo confirmation opens if a photo exists, or photo selection opens otherwise. Back continues to follow the normal order on returning to the originally resumed step.
 
 #### I2-US-06 — Set meal details with local defaults
 
@@ -343,6 +389,7 @@ The five stories group existing detailed requirements into complete user goals; 
 - Photo selection stays local until Save check-in or Save as Draft & Exit is explicitly selected. No automatic recognition request follows selection or saving.
 - A valid replacement before food entry replaces the image. If foods already exist, explain and confirm the clearing of the food list, details, and associated mappings before replacing; retain meal details.
 - Cancel or invalid replacement preserves the original photo and entries. Removing the photo leaves manual entry available.
+- Choosing Skip photo from the before-photo step clears the current draft's before-photo state and persisted file/URL reference, including when a photo was selected earlier. After the cleared draft is saved, remove its app-managed local photo file where applicable. Keep meal details, foods, ingredients, and suggestion mappings; continue manual entry and do not restore the old photo when reopening. This rule does not promise deletion of remote copies or the caregiver's source image.
 - Supported image formats/size limits are unresolved; do not invent limits.
 
 **Acceptance criteria**
@@ -350,6 +397,7 @@ The five stories group existing detailed requirements into complete user goals; 
 - **I2-AC-07.1 — Given** no photo is selected, **when** Skip photo is chosen, **then** the caregiver can manually add foods and save a valid check-in.
 - **I2-AC-07.2 — Given** a photo and food list exist, **when** replacement is canceled or invalid, **then** the original photo, foods, details, and mappings remain intact.
 - **I2-AC-07.3 — Given** a valid replacement is confirmed after the clearing warning, **when** it is applied, **then** the old food list and associated mappings clear while meal details remain.
+- **I2-AC-07.4 — Given** the current check-in draft has a before-meal photo, **when** the caregiver returns to the photo step and chooses Skip photo, **then** its photo state and persisted file/URL reference are cleared, its app-managed local photo file is removed where applicable after persistence, and manual entry continues with meal details and foods preserved; reopening does not restore the old photo.
 
 #### I2-US-08 — Manage served foods and ingredients
 
@@ -362,7 +410,7 @@ The five stories group existing detailed requirements into complete user goals; 
 - Acceptance is a caregiver-entered food property; it is distinct from the current meal's outcome. Higher values indicate stronger acceptance.
 - Save food updates its card; Cancel/Back/close restores the popup's opening values. Only one food card is expanded at a time.
 - Ingredients belong to their served food; the same ingredient in two dishes remains two contextual entries.
-- Removing a food removes its ingredients and meal-specific suggestion mappings. Undo restores the food, ingredients, and selections. Removing one ingredient retains its parent and siblings and detaches mappings to that removed target. Original saved suggestions, earlier meals, and Safe Foods remain unchanged.
+- Removing a food removes its ingredients and meal-specific suggestion mappings. Undo restores the food, ingredients, and selections. Removing one ingredient retains its parent and siblings and detaches mappings to that removed target. Original saved suggestions and earlier meals remain unchanged.
 
 **Acceptance criteria**
 
@@ -468,6 +516,7 @@ The five stories group existing detailed requirements into complete user goals; 
 - Show foods and separately tracked ingredients with recorded outcomes, including Eaten and Unclear. Reasons are optional for every outcome.
 - Add multiple removable reasons to each target. Store category and mapped value; Texture also stores aspect.
 - Changing category or Texture aspect resets incompatible pending values while retaining complete added reasons.
+- Other is available as a top-level category and within the value menus specified in Section 5.5, including every Texture aspect. It requires nonblank custom text of at most 2,000 characters. Store that text with its category and any Texture aspect, restore it when reopened, and display the entered wording. Distinct custom reasons in the same category may coexist; do not add an identical reason twice. An incomplete reason is not saved.
 - Skipping with no reasons leaves an empty list rather than inventing Not sure. Back/resume retains outcomes and completed reasons.
 - Use the controlled mappings in Section 5.5. The final Texture aspect is What the inside feels like, as specified in the current PRD. Only the encoding of Not sure remains open; see I3-OD-04 in Section 5.9.2.
 
@@ -475,8 +524,9 @@ The five stories group existing detailed requirements into complete user goals; 
 
 - **I2-AC-13.1 — Given** an omelet is Eaten, **when** the caregiver adds Color = Yellow as a possible difficulty, **then** the reason is stored against that omelet without changing Eaten.
 - **I2-AC-13.2 — Given** Texture → How hard it feels → Hard is selected, **when** Add is chosen, **then** category, aspect, and value are stored together; changing aspect clears only the incompatible pending value.
-- **I2-AC-13.3 — Given** Other is selected with empty custom text, **when** Add is evaluated, **then** that incomplete reason cannot be added.
+- **I2-AC-13.3 — Given** top-level Other or Other in a value menu is selected, **when** the custom text is empty, whitespace-only, or exceeds 2,000 characters, **then** the incomplete or invalid reason cannot be added; a valid custom reason retains its category and any Texture aspect.
 - **I2-AC-13.4 — Given** no reasons were entered, **when** Skip is chosen, **then** the review continues with an empty reason list and no inferred Not sure entry.
+- **I2-AC-13.5 — Given** two distinct custom reasons have been added under the same category, **when** the review is saved and reopened, **then** both retain their category, any Texture aspect, and text against the intended target; an identical reason is not duplicated.
 
 #### I2-US-14 — Save or retry the after-meal review
 
@@ -487,7 +537,7 @@ The five stories group existing detailed requirements into complete user goals; 
 - Save outcomes, optional reasons, and available photos against the existing meal.
 - While pending, show Saving this Review, retain the draft, disable duplicate save submission, and allow Return back to edit.
 - A late save response must not overwrite newer edits.
-- Only confirmed success shows the saved status and meal summary, with View Meal Suggestions or Return to Home for now.
+- Only confirmed success shows the saved status and meal summary, with actions to return Home or open Saved Suggestions. Saving the review does not start suggestion generation or record a second try for a linked suggestion.
 - If submission fails, the unfinished review keeps its photos and answers. The caregiver can retry or return to edit the draft. Retry submits the review for the same meal.
 
 **Acceptance criteria**
@@ -495,136 +545,136 @@ The five stories group existing detailed requirements into complete user goals; 
 - **I2-AC-14.1 — Given** a review save is pending, **when** the screen is shown, **then** saving status appears, duplicate submission is prevented, and returning to edit preserves the inputs.
 - **I2-AC-14.2 — Given** a save fails, **when** Retry later succeeds, **then** one existing meal receives the review and the retained draft supplies its outcomes, reasons, and selected photos.
 - **I2-AC-14.3 — Given** the caregiver returned to edit and changed an outcome, **when** an earlier save response arrives, **then** it does not overwrite the newer edit.
-- **I2-AC-14.4 — Given** saving succeeds, **when** the success screen opens, **then** it shows the actual meal summary and routes to suggestions or Home. Reopening the review flow for that meal shows the same completion screen.
+- **I2-AC-14.4 — Given** saving succeeds, **when** the success screen opens, **then** it shows the actual meal summary and offers Home or Saved Suggestions without starting generation. Reopening the review flow for that meal shows the same completion screen.
 
 ### 5.5 Controlled Reason Values
 
-These values are transcribed from PRD C-3. Display spelling may be normalized consistently, but must not change meaning. This is the permitted vocabulary for I2-US-13, not a list of inferred child traits.
+The predefined values originate from PRD C-3. Refused Foods (I5-US-01) and after-meal difficulty reasons (I2-US-13) share the categories, values, and custom-text rules below. They describe caregiver-reported possibilities, not inferred child traits.
+
+- Offer Other as a top-level category without a predefined value selector; require custom text.
+- Offer Other in the value menus for Food Smells, Tastes, Food Arrangement, Ingredient Pieces Size, Serving Temperature, Colors, and every Texture aspect.
+- Custom text must be nonblank and at most 2,000 characters. Preserve its category, any Texture aspect, and entered text across save, reload, and display. Distinct custom reasons under one category may coexist; prevent identical duplicates.
+- Sensory Profile (I5-US-02) reuses only the 12 predefined Texture aspect/value mappings. Its texture selector does not include Other; other sensory characteristics use its separate optional free-text field.
+- Display spelling may be normalized consistently without changing meaning. Skipping reasons stores an empty list, not Not sure.
 
 | Category | Mapped values |
 | --- | --- |
-| Food Smells | Fruit-like; Fresh herb or leafy smell; Mushroom-like; Toasted or browned smell; Sweet-smelling, like vanilla or caramel; Milk, butter, or cheese-like; Meaty or broth-like; Egg- or cabbage-like smell; Sea or seafood-like; Aged or fermented-food smell; Warm or sharp spice smell; Cool mint-like smell; Smoke- or char-like smell |
-| Tastes | Sweet; Salty; Sour; Bitter; Savory, rich taste |
+| Food Smells | Fruit-like; Fresh herb or leafy smell; Mushroom-like; Toasted or browned smell; Sweet-smelling, like vanilla or caramel; Milk, butter, or cheese-like; Meaty or broth-like; Egg- or cabbage-like smell; Sea or seafood-like; Aged or fermented-food smell; Warm or sharp spice smell; Cool mint-like smell; Smoke- or char-like smell; Other (custom text) |
+| Tastes | Sweet; Salty; Sour; Bitter; Savory, rich taste; Other (custom text) |
 | Food Arrangement | Evenly distributed; Unevenly distributed; Clustered; Other |
-| Ingredient Pieces Size | Fine; Small; Large |
-| Serving Temperature | Hot; Warm; Cool / chilled; Room temperature |
+| Ingredient Pieces Size | Fine; Small; Large; Other (custom text) |
+| Serving Temperature | Hot; Warm; Cool / chilled; Room temperature; Other (custom text) |
 | Colors | Red; Yellow; Green; Brown; White; Others |
 | Not sure | Category is offered; value/encoding rule remains I3-OD-04 in Section 5.9.2 |
-| Other within a value menu | Non-empty caregiver text where that menu offers Other |
+| Other category / Other within a value menu | Nonblank caregiver text, maximum 2,000 characters, retaining its category and any Texture aspect. Top-level Other requires no additional predefined value. |
 
 | Texture aspect | Mapped values |
 | --- | --- |
-| How hard it feels | Soft; Firm; Hard |
-| How it breaks when bitten | Crumbly; Crunchy; Brittle |
-| How much chewing it needs | Tender; Chewy; Tough |
-| How much it sticks | Non-sticky; Sticky; Gummy |
-| How springy it feels | Springy; Rubbery |
-| How thick a liquid feels | Fluid; Thin; Thick; Viscous |
-| How moist it feels | Dry; Moist; Juicy; Wet |
-| How oily it feels | Non-fatty; Oily; Greasy |
-| How grainy it feels | Grainy; Gritty; Sandy; Mealy; Powdery |
-| How dense it feels | Dense; Airy |
-| How the surface feels | Smooth; Rough; Bumpy; Crusty; Fuzzy |
-| What the inside feels like | Fibrous; Fleshy; Layered; Spongy |
+| How hard it feels | Soft; Firm; Hard; Other (custom text for Refused Foods / after-meal review only) |
+| How it breaks when bitten | Crumbly; Crunchy; Brittle; Other (custom text for Refused Foods / after-meal review only) |
+| How much chewing it needs | Tender; Chewy; Tough; Other (custom text for Refused Foods / after-meal review only) |
+| How much it sticks | Non-sticky; Sticky; Gummy; Other (custom text for Refused Foods / after-meal review only) |
+| How springy it feels | Springy; Rubbery; Other (custom text for Refused Foods / after-meal review only) |
+| How thick a liquid feels | Fluid; Thin; Thick; Viscous; Other (custom text for Refused Foods / after-meal review only) |
+| How moist it feels | Dry; Moist; Juicy; Wet; Other (custom text for Refused Foods / after-meal review only) |
+| How oily it feels | Non-fatty; Oily; Greasy; Other (custom text for Refused Foods / after-meal review only) |
+| How grainy it feels | Grainy; Gritty; Sandy; Mealy; Powdery; Other (custom text for Refused Foods / after-meal review only) |
+| How dense it feels | Dense; Airy; Other (custom text for Refused Foods / after-meal review only) |
+| How the surface feels | Smooth; Rough; Bumpy; Crusty; Fuzzy; Other (custom text for Refused Foods / after-meal review only) |
+| What the inside feels like | Fibrous; Fleshy; Layered; Spongy; Other (custom text for Refused Foods / after-meal review only) |
 
 ### 5.6 Personalized Recommendations and Saved Suggestions
 
 #### I2-US-15 — Apply required checks before suggesting food
 
-**Story:** As a caregiver, I want suggestions checked against every required restriction, so that conflicting or unverified candidates are withheld.
+**Story:** As a caregiver, I want suggestions checked against my child's allergies and informed by Refused Foods, Sensory Profile, and meal records, so that conflicting or unverified candidates are withheld.
 
-**Source:** PRD A.3 Recommendation rules and Recommendation Priority; linked PRD D for the recommendation workflow.
+**Source:** PRD A.3 Recommendation rules and Recommendation Priority; linked PRD D for the recommendation workflow; Iteration 5 profile and Home-generation decisions.
 
-- Require explicit answers to both safety questions. An unanswered question pauses automatic suggestions.
-- Apply all requirements together. Use reviewed ingredient data before generation and validate all proposed ingredients again before display, including sauces, coatings, and composite ingredients.
-- Each applicable check returns Pass, Conflict, or Unknown. Display only candidates for which every required check passes; missing data remains Unknown.
-- Gluten-free checks mapped gluten sources and product-specific verification when needed. Casein-free checks casein/caseinates and product composition. Lactose-free requires confirmed lactose-free ingredients/products; it does not satisfy milk-allergy or casein-free checks.
-- After eligibility, use the current review, relevant same-food/form observations, accumulated meal context, and Safe Foods to choose practical changes. The Dietary Pattern mapping in I2-US-03 guides eligible choices; it does not override a required restriction check.
-- Apply caregiver profile edits to future generation; do not automatically modify profile answers.
+- Home generation requires an explicit allergy answer, including No known food allergies. An unanswered allergy question pauses generation. Validate every applicable allergy against the proposed ingredients, including sauces and coatings. Withhold a candidate if any applicable check returns Conflict or Unknown.
+- After eligibility, use accumulated meal-log observations, Refused Foods with their cooking methods and reasons, and the Sensory Profile to choose a practical next step. The Dietary Pattern mapping in I2-US-03 guides eligible choices; it does not override an allergy check. Refused Foods and sensory answers inform personalization; they are not allergy substitutes, and a refusal is not a permanent prohibition. Implementation gaps in profile-input integration are recorded separately in Section 5.9.3.
+- Apply caregiver profile edits to future Home generation; do not automatically modify profile answers or rewrite historical meals.
 
 **Acceptance criteria**
 
-- **I2-AC-15.1 — Given** one required ingredient check is Unknown, **when** a candidate is validated, **then** it is withheld even if its other checks pass.
-- **I2-AC-15.2 — Given** both milk allergy and lactose-free requirements are recorded, **when** a lactose-free candidate fails milk-allergy checking, **then** it is withheld.
-- **I2-AC-15.3 — Given** a dish's main ingredient passes but its sauce conflicts, **when** the candidate is validated for display, **then** the entire candidate is withheld.
-- **I2-AC-15.4 — Given** the caregiver updates a required restriction, **when** a future suggestion is generated, **then** validation uses the updated answer rather than the previous profile value.
+- **I2-AC-15.1 — Given** one applicable allergy check is Unknown, **when** a candidate is validated, **then** it is withheld even if its other checks pass.
+- **I2-AC-15.2 — Given** a milk allergy is recorded, **when** a candidate fails milk-allergy checking, **then** it is withheld.
+- **I2-AC-15.3 — Given** a dish's main ingredient passes but its sauce conflicts with a recorded allergy, **when** the candidate is validated for display, **then** the entire candidate is withheld.
+- **I2-AC-15.4 — Given** the caregiver updates allergies, Refused Foods, reasons, Sensory Profile, or Dietary Pattern, **when** a future suggestion is generated from Home, **then** validation and personalization use the updated answers rather than the previous profile values.
 
-#### I2-US-16 — Choose targets and review explained suggestions
+#### I2-US-16 — Generate and review an explained suggestion
 
-**Story:** As a caregiver, I want to select meal foods and read an explained next step, so that I can decide what to try.
+**Story:** As a caregiver, I want to generate a suggestion from Home and read an explained next step, so that I can save it or use it when I choose.
 
-**Source:** Linked PRD D, Before recommendation completion, Change Foods, Completed recommendations, and Common rules; PRD A/C for personalization inputs.
+**Source:** Linked PRD D card content, generation failure, and common rules; Home as the generation entry; profile and meal-log inputs from Sections 5.2–5.4.
 
-- Show meal date/type, target foods, Change Foods, Back, and generation progress. Apply results together only after valid results for all requested targets are available.
-- No network, no response within 60 seconds from generation start, zero results, missing results, an invalid food ID, or blank required body text produces a generation-failure state with Retry. Retry requests suggestions for the selected foods; the saved meal review remains intact.
-- Re-entry restores progress directly: show the next unprocessed card or All Suggestions Reviewed rather than restarting generation. When After-meal Review changes, regenerate recommendations. If the source meal is deleted or inaccessible, prevent entry to its recommendation flow and return Home; retained saved suggestions follow I2-US-18.
-- Change Foods allows one to three selected foods. At three, disable unselected choices. Update is disabled for zero selections or the same selection set, and enabled for a changed set of one to three.
-- Cancel, close, background tap, downward dismissal, or system Back discards temporary choices and restores the preceding card, face, and scroll position.
-- Update closes the sheet and generates only for newly added foods. Show cards for the final target set; removing a target does not delete its already saved suggestion.
-- Show one card at a time with position, food name, What to try, Why this may help, Serving tip, and a food-details hint. Tap flips between the suggestion and FOOD DETAILS: Ingredients, Cooking method, and Linked reason for recommendation. Long body text scrolls vertically.
-- On app restart, restore committed targets and card-processing state, beginning on the card front; do not restore temporary sheet choices.
-- Initial target-selection and evidence-sufficiency rules remain open as I3-OD-05 in Section 5.9.2. This does not relax the frozen requirements for grounded explanations, required checks, or truthful generation failure.
+- Generation starts when the caregiver selects Generate suggestion on Home, Regenerate on a completion screen, or Retry after generation failure. Completing meal check-in or after-meal review does not generate a suggestion and does not open the recommendation flow.
+- Use the current child profile (allergies, Dietary Pattern, Refused Foods with optional cooking methods and reasons, and Sensory Profile), saved meal-log data, and previous suggestions. These are required inputs; Section 5.9.3 records where the examined PR does not establish implementation completion.
+- Show generation progress on the suggestion page UI. Apply a result only after a valid complete suggestion is available.
+- No network, no response within 10 seconds from generation start, zero results, missing results, an invalid food ID, or blank required body text produces a generation-failure state with Retry. Retry repeats generation; saved meal reviews remain intact and are not opened as a side effect.
+- A successful result shows one card at a time with What to try and Why this may help. Tapping the card shows the Preparation tip with the ingredient and preparation method. Long body text scrolls vertically.
+- After reviewing the suggestion, the caregiver may select Save, Use now, or Dismiss.
+- Leaving the suggestion screen or closing the app during generation or while an unsaved card is shown does not record a save, dismissal, or try. Retry remains available after a failure. Unprocessed generated cards are not listed as per-meal unfinished recommendation reviews on Home.
+- Saving an after-meal review does not start generation. The next Home Generate uses the latest saved profile and meal records.
+- If generation cannot run because allergy answers are missing or no usable meal-log data exists, say so on Home and do not display a fabricated suggestion. Evidence-sufficiency detail remains I3-OD-05 in Section 5.9.2. This does not relax grounded explanations, allergy checks, or truthful generation failure.
 
 **Acceptance criteria**
 
-- **I2-AC-16.1 — Given** three foods are selected, **when** Change Foods is open, **then** additional choices are disabled until one is deselected; Update remains disabled for an unchanged set or zero selections.
-- **I2-AC-16.2 — Given** target selections were edited temporarily, **when** Cancel or another sheet-dismissal route is used, **then** existing targets, card face, and scroll position are restored.
-- **I2-AC-16.3 — Given** generation fails after a review was saved, **when** the failure screen appears, **then** Retry is offered and the saved meal review remains available.
-- **I2-AC-16.4 — Given** a generation request has no response after 60 seconds, or returns zero/missing results, an invalid food ID, or blank required text, **when** completion is evaluated, **then** generation fails and no partial set is presented as a successful result.
-- **I2-AC-16.5 — Given** all requested targets have valid results, **when** generation completes, **then** the complete result set is applied together; tapping a card flips between its recommendation and corresponding food details.
-- **I2-AC-16.6 — Given** target A has a saved suggestion and the target set changes from A/B to B/C, **when** Update suggestions is applied, **then** only C requires new generation, the displayed targets become B/C, and A's saved suggestion remains in Saved Suggestions.
-- **I2-AC-16.7 — Given** some cards were processed before leaving or restarting the app, **when** recommendations reopen, **then** committed targets and processing states are restored at the next unprocessed card's front; if all were processed, the completion screen opens.
-- **I2-AC-16.8 — Given** the meal's after-meal review has changed, **when** recommendations are revisited, **then** recommendations are regenerated; if the source meal is deleted or inaccessible, entry instead returns Home.
-- **I2-AC-16.9 — Given** a meal has unprocessed suggestions, **when** the caregiver returns to Home, including after restarting the app, **then** an entry to that meal's unfinished recommendation review is available and opens the next unprocessed card; once all suggestions are processed, that meal no longer appears in this entry. (Iteration 4 addition)
+- **I2-AC-16.1 — Given** I am on Home and have not tapped Generate suggestion, **when** the screen is shown, **then** no new suggestion is created, including after a meal review has just been saved.
+- **I2-AC-16.2 — Given** required allergy answers exist and usable meal-log data is available, **when** I tap Generate suggestion on Home, **then** generation starts from Home and a successful result shows an explained suggestion I can Save, Use now, or Dismiss.
+- **I2-AC-16.3 — Given** generation fails after meal reviews were already saved, **when** the failure screen appears, **then** Retry is offered on the Home suggestion UI and the saved meal reviews remain available unchanged.
+- **I2-AC-16.4 — Given** a generation request has no response after 10 seconds, or returns zero/missing results, an invalid food ID, or blank required text, **when** completion is evaluated, **then** generation fails and no partial result is presented as a successful suggestion.
+- **I2-AC-16.5 — Given** a valid complete result is available, **when** generation completes, **then** the card shows What to try and Why this may help; tapping flips between the recommendation and corresponding food details.
+- **I2-AC-16.6 — Given** a suggestion card is visible, **when** I leave the suggestion screen or close the app without Save, Use now, or Dismiss, **then** the suggestion is not saved and no try is recorded.
+- **I2-AC-16.7 — Given** I have updated an unfinished after-meal review and saved it, **when** I return to Home, **then** generation does not start by itself; the next Generate suggestion uses the updated records.
+- **I2-AC-16.8 — Given** the source meals used for personalization are deleted or inaccessible, **when** Generate suggestion is requested, **then** the request fails truthfully or explains that usable meal-log data is missing, rather than inventing foods or child-specific facts.
 
-#### I2-US-17 — Save, dismiss, skip, and undo suggestion actions
+#### I2-US-17 — Save, use now, dismiss, and undo suggestion actions
 
-**Story:** As a caregiver, I want to keep useful suggestions and dismiss unsuitable ones, so that the saved list reflects ideas I want to revisit.
+**Story:** As a caregiver, I want to keep useful suggestions, use one immediately, or dismiss unsuitable ones, so that the saved list and try records reflect what I chose.
 
-**Source:** Linked PRD D, Completed recommendations, All Suggestions Reviewed, and Common rules.
+**Source:** Linked PRD D, Completed recommendations, All Suggestions Reviewed, and Common rules; Home Save / Use now.
 
-- Provide save/dismiss buttons and right/left swipe equivalents. An incomplete swipe returns the card and hint to their original state.
-- Dismissal first opens an in-card reason selector without saving a reason. Reasons allow multiple independent selections: restriction conflict; child dislikes the food/form; family preferences; too much preparation; hard-to-get ingredient; already tried. Done requires at least one selected reason; Skip completes dismissal without reasons.
-- Save or completed dismissal commits the action and advances to the next card with confirmation and Undo. Skip for now returns Home without recording a bookmark, dismissal, or confirmed trial. This explicit route takes precedence over the source's conflicting skipped-review completion wording; see I3-DEC-07.
-- Undo reverses actions one at a time in reverse order, returning to the restored card's front at the top. Undoing dismissal clears its reasons. Undoing save cancels only a bookmark newly created by that action; pre-existing saves and separately recorded trials are retained.
+- Provide Save, Use now, and Dismiss. Save/dismiss buttons and right/left swipe equivalents remain for save and dismiss. An incomplete swipe returns the card and hint to their original state. Use now is a visible action, not swipe-only.
+- Use now automatically saves the generated suggestion to Saved Suggestions and starts the actual-use flow in I2-US-19 (link an existing record or log a meal). A separate Save action is not required. The server records a try when the caregiver saves a check-in with the suggestion linked to a food or confirms the link to a target in an existing meal (I2-US-19).
+- Dismissal first opens an in-card reason selector without saving a reason. Reasons allow multiple independent selections: restriction conflict; child dislikes the food/form; family preferences; too much preparation; hard-to-get ingredient; already tried. Additional reasons remain under consideration. Done requires at least one selected reason; Skip completes dismissal without reasons.
+- After Save succeeds or Dismiss is completed through Done or Skip, the action is committed and a completion screen offers Regenerate and Leave; the existing Undo rules apply. Recommendation cards provide Save, Use now, and Dismiss, with no Skip for now action. Leaving through Back or closing the app retains an unsaved generated suggestion without recording a save, dismissal, Use now, or confirmed trial; see I3-DEC-07 as updated for Home generation.
+- On the Save or Dismiss completion screen, selecting Regenerate generates one more suggestion that the caregiver can view, then Save, Use now, or Dismiss. That extra generation follows I2-US-15–16 (Home generation rules, allergy checks, 10-second failure). Selecting Leave exits the suggestion screen without generating another suggestion.
+- Undo reverses committed save/dismiss actions one at a time in reverse order, returning to the restored card's front at the top. Undoing dismissal clears its reasons.
 - Leaving the screen or closing the app clears Undo history but preserves committed processing states. A failed save/dismiss/Undo retains the preceding state and Undo history.
-- All Suggestions Reviewed provides Saved Suggestions and Back to Meal; show Undo only if history exists. Back to Meal preserves processing state. With applicable processing history, Undo/system Back from completion reverses the last applicable action. Skip for now follows the Home route in I3-DEC-07.
-- Saving, dismissing, or choosing Already tried as a dismissal reason does not create a confirmed trial.
-- Iteration 4 addition: Recommendation cards provide Save and Dismiss, with no Skip for now action. Leaving through Back or closing the app retains unprocessed suggestions without recording a save, dismissal, or confirmed trial; see I4-DEC-01.
-- Iteration 4 addition: Clicking Dismiss (X) for a suggestion collects reason(s) why the caregiver rejected it and offers a regenerate-another-suggestion control. If that control is used, one further suggestion is generated for viewing.
+- Saving, dismissing, choosing Already tried as a dismissal reason, or tapping Use now without finishing I2-US-19 does not create a confirmed trial.
 
 **Acceptance criteria**
 
-- **I2-AC-17.1 — Given** a suggestion is newly saved by the current action, **when** Undo is selected, **then** that bookmark is canceled and its card front is restored at the top without deleting any independent trial.
-- **I2-AC-17.2 — Given** dismissal is initiated, **when** its optional reason is skipped, **then** dismissal completes without an invented reason and the next card appears.
+- **I2-AC-17.1 — Given** a suggestion is newly saved by the current action, **when** Undo is selected, **then** the saving process is canceled and its card front is restored at the top without deleting any independent trial.
+- **I2-AC-17.2 — Given** dismissal is initiated, **when** its optional reason is skipped, **then** dismissal completes without an invented reason.
 - **I2-AC-17.3 — Given** a swipe is released before completion, **when** the gesture ends, **then** the original card is restored without a save or dismissal.
 - **I2-AC-17.4 — Given** the dismissal reason selector has no choices selected, **when** its state is evaluated, **then** Done is disabled; selecting multiple reasons retains each selection and enables Done, and clearing all disables it again.
 - **I2-AC-17.5 — Given** A was saved and B was dismissed in the current screen session, **when** Undo is pressed twice, **then** B is restored with dismissal reasons removed, followed by cancellation of the new save for A; pre-existing saves and trials remain.
-- **I2-AC-17.6 — Given** a card is open, **when** Skip for now is chosen, **then** Home opens without recording a save, dismissal, or trial for that action.
+- **I2-AC-17.6 — Given** a recommendation card is open, **when** its actions are displayed, **then** Save, Use now, and Dismiss are available and Skip for now is absent; leaving without Save, Use now, or Dismiss leaves the suggestion unsaved and not tried.
 - **I2-AC-17.7 — Given** a save, dismissal, or Undo fails, **when** failure is handled, **then** both the state before the action and its Undo history remain intact.
-- **I2-AC-17.8 — Given** card-processing actions were committed, **when** the caregiver leaves the screen or restarts the app, **then** processing states persist but Undo history does not; the completion screen hides Undo when no history remains.
-- **I2-AC-17.9 — Given** Dismiss (X) is chosen, **when** the caregiver selects reason(s) why they rejected the suggestion, **then** a control that can generate another suggestion is offered. (Iteration 4 addition)
-- **I2-AC-17.10 — Given** a recommendation card is open, **when** its actions are displayed, **then** Save and Dismiss are available and Skip for now is absent; leaving without either action keeps the suggestion unprocessed. (Iteration 4 addition)
+- **I2-AC-17.8 — Given** card-processing actions were committed, **when** the caregiver leaves the screen or restarts the app, **then** processing states persist but Undo history does not.
+- **I2-AC-17.9 — Given** Save succeeds or Dismiss is completed through Done or Skip, **when** the completion screen is displayed, **then** Regenerate and Leave are available; selecting Regenerate generates one further suggestion under I2-US-16 for Save, Use now, or Dismiss, while selecting Leave exits the suggestion screen without generating another suggestion.
+- **I2-AC-17.10 — Given** a generated suggestion is visible, **when** Use now is selected and automatic saving succeeds, **then** the suggestion appears in Saved Suggestions without a separate Save action and the I2-US-19 try flow opens for that suggestion; Tried appears only after the server records a try under I2-US-19.
 
-#### I2-US-18 — Revisit and remove saved ideas
+#### I2-US-18 — Revisit and remove saved suggestions
 
 **Story:** As a caregiver, I want to reopen saved suggestions, so that I can inspect an idea before using it.
 
 **Source:** Linked PRD D, Saved Suggestions tab, detail bottom sheet, and Common rules.
 
-- List saved suggestions by save time descending, with food name, a one-sentence What to try preview truncated with an ellipsis if needed, source meal date/type, and Tried when trials exist. Re-entering refreshes saved status and restores list scroll; closing details retains it.
-- Details show source date/type and recommendation text, with fixed title/date/close/footer controls and vertically scrolling body. Record a Try is shown for zero trials; Add a Try for one or more.
+- List saved suggestions by save time descending, with food name, a one-sentence What to try preview truncated with an ellipsis if needed, source date/type when available, and Tried when trials exist. Re-entering refreshes saved status and restores list scroll; closing details retains it.
+- Details show recommendation text and any available source date/type, with fixed title/date/close/footer controls and vertically scrolling body. Record a Try is shown for zero trials; Add a Try for one or more.
 - Show one Tried/meal-date chip per trial. Add meal type only to distinguish separate trials on the same date; overflow chips scroll horizontally. Each chip opens that trial's linked meal ID.
-- Remove affects the saved list only; it does not delete meals, trials, or helpfulness. Disable duplicate removal while pending and keep the item/sheet until success. Success closes the sheet, refreshes the list, and confirms removal; removing the last item shows the empty state with View Meal History.
-- Iteration 4 addition: Remove is allowed whether or not the suggestion has confirmed tries. It removes only the bookmark from Saved Suggestions and preserves the suggestion's meals, trials, and helpfulness.
+- Remove is allowed whether or not the suggestion has confirmed tries. It removes only that item from Saved Suggestions and preserves the suggestion's meals, trials, and helpfulness. Disable duplicate removal while pending and keep the item/sheet until success. Success closes the sheet, refreshes the list, and confirms removal; removing the last item shows the empty state with View Meal History.
 - Failed removal shows “Changes couldn't be saved. Please try again.” and retains the item/sheet. If a suggestion is no longer saved, show that message and refuse to open details, or close already-open details and refresh.
-- Deleting a suggestion's source meal retains its saved text/source date and leaves Remove and trial recording usable; only navigation to the source meal is blocked.
+- Deleting a suggestion's source meal, when a source meal exists, retains its saved text/source date and leaves Remove and trial recording usable; only navigation to the source meal is blocked. Suggestions generated from Home without a single source meal still support Remove and trial recording.
 - If a trial's linked meal is inaccessible, show “The linked meal is no longer available.” and keep details open.
 - Close/background/downward-dismiss/system Back closes details; if the method menu is open, close the menu first.
 
 **Acceptance criteria**
 
-- **I2-AC-18.1 — Given** a suggestion is saved without a confirmed try, **when** it is reopened, **then** its source and explanation are visible, Record a Try is offered, and no Tried status appears.
+- **I2-AC-18.1 — Given** a suggestion is saved without a confirmed try, **when** it is reopened, **then** its explanation and any available source information are visible, Record a Try is offered, and no Tried status appears.
 - **I2-AC-18.2 — Given** the final saved suggestion is removed successfully, **when** the list refreshes, **then** the empty state and meal-history route appear; its meals, trials, and helpfulness remain stored.
 - **I2-AC-18.3 — Given** confirmed tries are shown in details, **when** one Tried/date chip is selected, **then** that trial's linked meal opens; trials sharing a date are distinguished by meal type.
 - **I2-AC-18.4 — Given** saved suggestions have different save times, **when** the list is opened, **then** they appear newest-save first; returning from a detail sheet or another tab restores list scroll after refreshing saved status.
@@ -632,15 +682,15 @@ These values are transcribed from PRD C-3. Display spelling may be normalized co
 - **I2-AC-18.6 — Given** the source meal was deleted, **when** its saved suggestion opens, **then** its text/source date, Remove, and Record a Try/Add a Try remain available while source-meal navigation is blocked.
 - **I2-AC-18.7 — Given** the meal for a selected Tried chip is inaccessible, **when** navigation is attempted, **then** the unavailable-meal message is shown and the detail sheet stays open.
 - **I2-AC-18.8 — Given** a suggestion is no longer saved, **when** its details are requested or refreshed, **then** the no-longer-saved message appears, any open sheet closes, and the saved list refreshes.
-- **I2-AC-18.9 — Given** a saved suggestion has one or more confirmed tries, **when** Remove succeeds, **then** it disappears from Saved Suggestions while its meals, confirmed tries, and helpfulness remain stored; existing tries do not block removal. (Iteration 4 addition)
+- **I2-AC-18.9 — Given** a saved suggestion has one or more confirmed tries, **when** Remove succeeds, **then** it disappears from Saved Suggestions while its meals, confirmed tries, and helpfulness remain stored; existing tries do not block removal.
 
 #### I2-US-19 — Confirm actual use and optional helpfulness
 
 **Story:** As a caregiver, I want to link an actual try to a meal and target food, so that using a suggestion is recorded separately from saving it.
 
-**Source:** Linked PRD D, Link record (select meal), Link record (confirm and link), Try record feedback, and Common rules; PRD B.5/C-4 for new-meal attachments.
+**Source:** Linked PRD D, Link record (select meal), Link record (confirm and link), Try record feedback, and Common rules; PRD B.5/C-4 for new-meal attachments; Home Use now in I2-US-17.
 
-- Record a Try and Add a Try offer Link an existing record or Log a meal. Log a meal opens check-in with Trying this suggestion selected; an unfinished check-in must be continued first.
+- Record a Try, Add a Try, and Home Use now offer Link an existing record or Log a meal. Selecting Home Use now automatically saves the suggestion to Saved Suggestions; a separate Save action is not required. Log a meal opens check-in with Trying this suggestion selected; an unfinished check-in must be continued first.
 - Query the same child's meals **first saved after the suggestion's creation timestamp**, ordered by meal date descending. Eligibility uses first-save time, not the meal's date or a later edit timestamp. Both Reviewed and Not reviewed records can be selected.
 - Start with no meal selected; Continue requires a single selection. Loading disables Continue without showing a premature empty state. Show No eligible meal records yet only after a successful empty response; failed loading offers Retry and keeps Continue disabled until fresh data arrives.
 - Confirmation lists foods and separately tracked ingredients from the selected meal. Require exactly one target, either a food or a tracked ingredient; no tracked ingredients is not an error. Without a target, Confirm & Link Record is disabled.
@@ -649,8 +699,8 @@ These values are transcribed from PRD C-3. Display spelling may be normalized co
 - A successful trial exists before the optional helpfulness screen opens. Helpful / Not helpful / Not sure is single-select, initially unanswered; Save requires a selection and is disabled while saving. Save stores feedback against that trial and returns to Saved Suggestions.
 - Skip for now or Back discards only unsaved feedback and returns to Saved Suggestions; the trial and previously saved feedback remain. Failed feedback save retains the selection and trial, offers retry or Skip, and does not retract Tried.
 - Additional tries preserve earlier trials. Tried reflects use, not swallowing or helpfulness.
-- For an API timeout with an uncertain outcome, check the result of the original request before retrying, rather than blindly repeating a potentially successful operation. App restart does not restore unsaved feedback; an account change clears locally cached account data.
-- I3-OD-06 covers duplicate-trial identity and trial correction or removal. For a new meal, the server records the try when it saves a check-in with the link. For an existing record, Confirm & Link Record saves the try.
+- For an API timeout with an uncertain outcome, check the result of the original request before retrying, rather than blindly repeating a potentially successful operation. App restart does not restore unsaved feedback; an account change clears the previous account’s active caches under I2-US-23.
+- I3-OD-06 covers duplicate-trial identity and trial correction or removal. For a new meal, the server records the try when it saves a check-in with the suggestion linked to a food. For an existing meal, Confirm & Link Record records the try for the chosen target. Generating, viewing, or saving a Home suggestion alone leaves its trial history unchanged.
 
 **Acceptance criteria**
 
@@ -666,6 +716,7 @@ These values are transcribed from PRD C-3. Display spelling may be normalized co
 - **I2-AC-19.10 — Given** a trial already exists but feedback saving fails, **when** the failure screen is shown, **then** the trial and selected feedback remain available and the caregiver can retry Save or skip; the trial is not removed.
 - **I2-AC-19.11 — Given** a trial's feedback screen opens, **when** no option has been selected, **then** Save is disabled; choosing an option enables it and a successful Save attaches that one answer to the trial.
 - **I2-AC-19.12 — Given** the selected meal has no foods, **when** Edit meal is used and its edit is saved, **then** the confirmation target list refreshes and any vanished selection is cleared.
+- **I2-AC-19.13 — Given** Use now was selected from a Home-generated card, **when** automatic saving succeeds but neither a linked new check-in nor a confirmed link to an existing meal has been saved, **then** the suggestion is saved in Saved Suggestions but is not Tried; Save from I2-US-17 remains a save-only action.
 
 ### 5.7 Meal History
 
@@ -701,10 +752,9 @@ These values are transcribed from PRD C-3. Display spelling may be normalized co
 **Source:** Linked PRD F.5–F.7; D detail-sheet source/linked-meal deletion rules; PRD C for review editing.
 
 - Show date/weekday/type/setting, review status, photos, food/ingredient responses, cooking/additional details, acceptance, reasons, and any linked suggestions.
-- Awaiting Review offers Continue Review into C. Reviewed hides Continue Review. Missing outcomes show No record rather than Unclear.
+- Awaiting Review offers Continue Review into C. A completed review is read-only in Meal Details and hides Continue Review. Missing outcomes show No record rather than Unclear.
 - Use labeled before and after photo areas: before left, after right, with default icons for missing images. The detailed rules take precedence over the shorter awaiting-review description that mentions only Before Image; see I3-DEC-05.
 - Separately tracked ingredients have their own response/linked-suggestion cards. Show Linked Suggestion only when one exists; selection flips that card to its target, What to try, Why this may help, and Serving Tip. Go back to meal flips the same card back to its response face.
-- The linked-suggestion face includes a bookmark with save/selected state. Its fuller interaction semantics beyond saving are not specified.
 - Delete Meal Record from overflow opens a confirmation identifying date/type and warning that deletion cannot be undone. Opening the menu or confirmation alone deletes nothing. Cancel returns to details unchanged.
 - Successful Delete removes that meal and returns to the default main calendar with date selection cleared. Any remaining detail about default query/filter reset after deletion is tracked in I3-OD-09 in Section 5.9.2.
 - If the deleted meal is a suggestion's source, retain the saved suggestion text/source date and trial-recording actions as required by D. An unavailable trial-linked meal produces D's unavailable-meal message.
@@ -717,7 +767,6 @@ These values are transcribed from PRD C-3. Display spelling may be normalized co
 - **I2-AC-21.3 — Given** a meal has a linked suggestion, **when** it is opened and Go back to meal is chosen, **then** that card flips to its linked suggestion and back to the same response face.
 - **I2-AC-21.4 — Given** deletion succeeds, **when** navigation completes, **then** the main calendar opens in its default query state with no date selected rather than leaving deleted-meal details open.
 - **I2-AC-21.5 — Given** the deleted meal is the source of a saved suggestion, **when** that suggestion opens, **then** its saved text and source date remain and Remove/trial recording are available while source-meal navigation is blocked.
-- **I2-AC-21.6 — Given** no suggestion is linked to a food or ingredient, **when** its card opens, **then** Linked Suggestion is hidden; a linked card instead exposes the suggestion face and bookmark state.
 
 ### 5.8 My Page
 
@@ -728,22 +777,22 @@ These values are transcribed from PRD C-3. Display spelling may be normalized co
 **Source:** Linked PRD G, My Page default, Child Profile, individual-card editing, food-related editing links, and Caregiver Account; PRD A for profile use.
 
 - My Page shows Child Profile with image/default person icon, name and age range; caregiver name/email summary; Caregiver Account; Privacy and photo data; Help; Log out; and Delete Account.
-- Child Profile shows saved basics and summaries of Allergies & Restrictions, Dietary Pattern, and Safe Foods with any Presentation and Additional details. The pattern summary displays the saved single selection and reopens the same radio-choice editor. Empty summaries must preserve the difference between unanswered, explicit no pattern, and explicit no Safe Foods; a display label must not change the stored answer state.
+- Child Profile shows saved basics and separate summaries of Allergies, Dietary Pattern, Sensory Profile, and Refused Foods. Sensory Profile shows added texture pairs and optional text; Refused Foods shows food names and supplied cooking methods, with saved food-specific reasons retained in the profile. Do not require legacy Presentation or Additional details fields for Refused Foods. The pattern summary displays the saved single selection and reopens the same radio-choice editor. Empty summaries preserve unanswered and explicit no-pattern states; an empty Sensory Profile or Refused Foods list displays Not entered. Safe Foods is not a summary card.
 - Edit changes the basic-information card in place: name becomes text input, image becomes an upload control, age becomes a dropdown, and Edit becomes Save. Image sources are camera, gallery, and files. Save shows progress and prevents duplicate submission.
-- Each food-related summary opens its corresponding onboarding editor with current values. **In this profile-edit context**, Continue saves and returns to Child Profile; Continue with no edits returns unchanged; Previous discards uncommitted changes. These commit rules are distinct from first-time onboarding's auto-save rules.
+- Each profile-section summary opens its corresponding onboarding editor with current values. **In this profile-edit context**, Continue or the section's Save action commits changes and returns to Child Profile; saving with no edits returns unchanged; Previous discards uncommitted changes. These commit rules apply to Sensory Profile and Refused Foods and are distinct from first-time onboarding's auto-save rules. The legacy other-Dietary-Restrictions route reached through allergy editing is recorded in Section 5.9.3; its removal is not established by removing the new-onboarding step.
 - Caregiver Account provides name text input and current email with Change. Change shows current email, a new-email input, and Send verification code.
 - Sending a code shows the destination email and six-digit code input. Verify remains disabled until six digits are entered. Successful verification updates the account email and shows “email updated” with the new sign-in address.
 - Failed verification retains the destination/code flow, marks the code field as invalid, shows the mismatch message and Resend code, and permits another complete six-digit Verify attempt.
 - G's detailed email-verification flow is used here; its later generic “verification needs confirmation” note is stale relative to that concrete description. Code expiry/resend limits and the caregiver-name save trigger remain unspecified.
-- Profile edits inform future generation without rewriting historical observations. Final age bands and child-photo policy still need decisions.
-- Help is an entry point, but tutorial replay remains deferred under PRD A's explicit Iteration 2 exclusion and G's own deferral note.
+- Profile edits inform future generation without rewriting historical observations. New-onboarding age bands are specified in I2-US-02; profile-editor consistency and existing older age-band data remain I3-OD-01. Child-photo policy remains I3-OD-02.
+- Help is an entry point, but tutorial replay remains deferred under PRD A's explicit Iteration 4 exclusion and G's own deferral note.
 
 **Acceptance criteria**
 
-- **I2-AC-22.1 — Given** a child profile exists, **when** View profile is opened, **then** saved basics, Allergies & Restrictions, the saved Dietary Pattern, and Safe Foods with their supplied Presentation and Additional details appear; missing images use a person icon and empty summaries preserve the underlying answer state.
-- **I2-AC-22.2 — Given** the caregiver saves an edited restriction, **when** future suggestions are generated, **then** the updated restriction is used without rewriting earlier meal outcomes.
+- **I2-AC-22.1 — Given** a child profile exists, **when** View profile is opened, **then** saved basics and separate Allergies, Dietary Pattern, Sensory Profile, and Refused Foods summaries appear; sensory pairs/text and refused-food names/supplied cooking methods reflect saved values, with food-specific reasons retained in the profile. Missing images use a person icon, empty sensory/refused-food summaries show Not entered, and labels preserve underlying answer states.
+- **I2-AC-22.2 — Given** the caregiver saves an edited allergy answer, **when** future suggestions are generated, **then** the updated allergy answer is used without rewriting earlier meal outcomes.
 - **I2-AC-22.3 — Given** Caregiver Account opens, **when** account information is displayed, **then** name input, current email, and Change are available; selecting Change opens new-email entry and Send verification code.
-- **I2-AC-22.4 — Given** a food-related profile section is edited through its onboarding screen, **when** Continue is chosen, **then** changes save and Child Profile reopens; if Previous is chosen instead, uncommitted changes are discarded, and Continue without edits leaves saved values unchanged.
+- **I2-AC-22.4 — Given** a profile section, including Sensory Profile or Refused Foods, is edited through its corresponding onboarding screen, **when** Continue or Save is chosen and saving succeeds, **then** changes save and Child Profile reopens with unrelated values retained; choosing Previous discards uncommitted changes, and saving without edits leaves saved values unchanged.
 - **I2-AC-22.5 — Given** the child basic-information card is in view mode, **when** Edit is selected, **then** name/image/age become editable in that card and Save replaces Edit; while saving, duplicate submission is blocked and progress is shown.
 - **I2-AC-22.6 — Given** a verification code was sent to the new email, **when** fewer than six digits are entered, **then** Verify is disabled; completing six digits enables verification.
 - **I2-AC-22.7 — Given** verification succeeds, **when** the result is displayed, **then** the current-email summary updates and confirmation states the new sign-in email.
@@ -756,7 +805,7 @@ These values are transcribed from PRD C-3. Display spelling may be normalized co
 **Source:** Linked PRD G, Privacy and photo data, Help, and Log out / Delete Account; D Common rules for account-cache clearing; PRD A.1 for privacy-policy topics. The logout confirmation is supplemented by the final Figma reference.
 
 - Privacy and photo data opens the data-privacy consent page. The standard and policy text remain undecided; no provider/retention guarantee is supplied by this story.
-- Provide separate Log out and Delete Account actions. Account processing shows progress and prevents duplicate execution. Clear local cached account data when the account changes.
+- Provide separate Log out and Delete Account actions. Account processing shows progress and prevents duplicate execution. On account change, clear the previous account's active local caches and visible state. An onboarding draft explicitly preserved under I2-US-04 may remain scoped to that account and may be restored only when that same account signs in.
 - The Figma logout confirmation's affirmative label must identify logout rather than Delete. A logout confirmation cannot invoke account deletion; final session-handling details remain open.
 - Delete Account opens an account-deletion confirmation with scope guidance, Cancel, and Delete. Confirming Delete executes deletion; successful deletion returns to the initial sign-up page.
 - Failed deletion displays “There was an error. The account is not deleted” and does not claim success.
@@ -770,24 +819,24 @@ These values are transcribed from PRD C-3. Display spelling may be normalized co
 - **I2-AC-23.3 — Given** Privacy and photo data is selected, **when** navigation completes, **then** the data-privacy consent page opens; its content must reflect the finalized policy rather than invented provider/retention guarantees.
 - **I2-AC-23.4 — Given** account deletion is confirmed, **when** deletion succeeds, **then** the account is deleted and the initial sign-up page opens; while logout or deletion is pending, duplicate execution is blocked and progress is shown.
 - **I2-AC-23.5 — Given** account deletion fails, **when** the error is displayed, **then** the specified account-not-deleted message appears and no deletion-success state is shown.
-- **I2-AC-23.6 — Given** a different account becomes active, **when** account context changes, **then** the prior account's local cached data is cleared.
+- **I2-AC-23.6 — Given** a different account becomes active, **when** account context changes, **then** the prior account's active local caches and visible state are cleared; any onboarding draft preserved under I2-US-04 is isolated from the active account and restored only on sign-in to its owning account.
 
 ### 5.9 Confirmed Decisions and Open Items
 
 #### 5.9.1 Confirmed Decisions and Source Precedence
 
-The following decisions reconcile the sources for Version 3.0. The first four reflect the approved Iteration 3 reconciliation; the remaining rows record an available PRD clarification or preserve an interpretation already stated in the detailed requirements.
+The decision IDs link earlier PRD and UAT decisions to the current requirements. Historical rules identify the behavior that applied in earlier iterations.
 
 | ID | Confirmed rule | Affected requirements |
 | --- | --- | --- |
-| I3-DEC-01 | Use the current PRD's single-select Dietary Pattern, its preference mapping, and distinct unanswered/no-specific-pattern states. Required restrictions always take priority. | I2-US-03, 15, 22; I2-UI-02, 17 |
-| I3-DEC-02 | Retain Eaten / Tasted / Untouched / Unclear and their definitions in this specification. Conflicting PRD familiarity/acceptance labels do not replace meal observations. Food acceptance level and profile Safe Foods remain separate. | Section 2.3; I2-US-08, 12, 19–21; UAT-US-02 |
+| I3-DEC-01 | Use the current PRD's single-select Dietary Pattern, its preference mapping, and distinct unanswered/no-specific-pattern states. Recorded food allergies always take priority over Dietary Pattern preferences. | I2-US-03, 15, 22; I2-UI-02, 17 |
+| I3-DEC-02 | Retain Eaten / Tasted / Untouched / Unclear and their definitions in this specification. Conflicting PRD familiarity/acceptance labels do not replace meal observations. Food acceptance levels remain separate from observed outcomes. | Section 2.3; I2-US-08, 12, 19–21; UAT-US-02 |
 | I3-DEC-03 | Separate ingredient tracking is optional, but every selected ingredient requires its own outcome before Continue. Unselected ingredients need no answer; incomplete reviews may be saved as drafts. | I2-US-12; I2-UI-10 |
-| I3-DEC-04 | Use required Food name plus separate optional Presentation and Additional details for Safe Foods. Add commits an item; keyboard Next moves focus. No Safe Foods Yet preserves draft items and in-progress values until continuing submits the explicit no-foods answer. | I2-US-03, 22; I2-UI-02, 17 |
+| I3-DEC-04 | Historical Safe Foods decision: Food name, optional Presentation, Add-to-commit, and explicit no-foods behavior belonged to the former Safe Foods input. Safe Foods is excluded from new onboarding and the current child-profile summary. Preserve this decision as history; do not apply its Presentation or explicit no-foods rules to Refused Foods. Refused Foods uses I5-US-01. | Section 2.3; I5-US-01; I2-US-04, 22; I2-UI-02, 17 |
 | I3-DEC-05 | Retain single-date calendar selection, Clear-to-all-date scope independent of the visible month, and labeled before/after photo areas with missing-image states. These detailed rules supersede the conflicting shorter overview descriptions. | I2-US-20–21; I2-UI-16; UAT-US-05 |
 | I3-DEC-06 | The final Texture aspect is What the inside feels like, with Fibrous, Fleshy, Layered, and Spongy, as stated in the current PRD. | I2-US-13; Section 5.5 |
-| I3-DEC-07 | Skip for now on recommendations returns Home and records no save, dismissal, or trial. Undo concerns committed save/dismiss actions with applicable history. | I2-US-17; I2-UI-13 |
-| I4-DEC-01 | UAT ticket 28.1: recommendation cards have no Skip for now action. Back/app closure preserves unprocessed suggestions without recording a save, dismissal, or trial. Home provides a per-meal entry until all suggestions are saved or dismissed. Undo concerns committed save/dismiss actions with applicable history. | I2-US-05, 16–17; I2-UI-03, 13 |
+| I3-DEC-07 | UAT ticket 28.1 supersedes the earlier Skip-to-Home rule: recommendation cards have no Skip for now action. Back/app closure preserves unprocessed suggestions without recording a save, dismissal, or trial. Home provides Generate suggestion. Undo concerns committed save/dismiss actions with applicable history. | I2-US-05, 16–17; I2-UI-03, 13 |
+| I4-DEC-01 | UAT ticket 28.1 removed Skip for now from recommendation cards. Iteration 5 keeps this rule and replaces the former per-meal unfinished-review entries on Home with Generate suggestion. | I2-US-05, 16–17; I2-UI-03, 13 |
 
 #### 5.9.2 Remaining Decision Register
 
@@ -795,39 +844,48 @@ These items remain open; the register supplies traceable references rather than 
 
 | ID | Remaining decision | Affected requirements and fixed boundary |
 | --- | --- | --- |
-| I3-OD-01 | Final child age-range options. | I2-US-02, 22. Use age ranges; do not introduce a date-of-birth requirement. |
+| I3-OD-01 | Partially resolved: new onboarding uses Under 2, 2–3, 4–5, 6–8, and 9–10 years. Remaining decisions concern consistent choices in profile editing and handling existing 11–12 / 13+ age-band data. | I2-US-02, 22. The examined PR hides 13+ only in onboarding, retains it in profile editing, and relabels the legacy 9–12 identifier as 9–10. Do not silently infer an existing child's exact age or introduce date of birth. See Section 5.9.3. |
 | I3-OD-02 | Final privacy/consent wording, providers and regions, access scope, storage/transport details, retention, child-photo policy, and physical deletion effects for profiles, meals, photos, suggestions, and trials. | I2-US-01, 07, 21–23; I2-NFR-06, 10. Selecting or saving a photo alone starts no AI request; do not claim an unspecified retention or deletion guarantee. |
 | I3-OD-03 | Supported photo formats, file-size limits, and corresponding validation guidance. | I2-US-07, 11. Photo-free entry and preservation on canceled/invalid replacement remain required. |
 | I3-OD-04 | Representation and saving behavior of an explicitly selected Not sure difficulty reason. | I2-US-13; Section 5.5. Skipping reasons leaves an empty list and must not fabricate Not sure. |
-| I3-OD-05 | Initial recommendation target selection and behavior when personalization evidence is insufficient. | I2-US-16; UAT-US-03. Preserve the one-to-three target rule, required checks, evidence-grounded explanations, and truthful failure handling. |
+| I3-OD-05 | Behavior when personalization evidence is insufficient. | I2-US-16; UAT-US-03. Preserve required checks, evidence-grounded explanations, and truthful failure handling. |
 | I3-OD-06 | Duplicate-trial identity and trial correction or removal. | I2-US-09, 14, 19 and UAT-US-04. New meals follow the server-save rule in I2-US-09. Existing-record trials require one eligible meal and one target. |
 | I3-OD-07 | Caregiver-name save trigger, verification-code expiry/resend limits, and remaining logout/session handling. | I2-US-22–23. Preserve the specified verification results, separate logout/deletion confirmations, and account-cache clearing. |
 | I3-OD-08 | Exact destination screen after successful onboarding while the tutorial remains excluded. | I2-US-04; UAT-US-01. The profile must be saved and meal logging made available; no tutorial dependency may block that completion. |
 | I3-OD-09 | Exact entry screen from empty history, remaining query/filter reset details after deletion, and full linked-suggestion bookmark-toggle semantics beyond the specified save state. | I2-US-20–21. Preserve single-date/all-date behavior, saved-stage continuation, deletion confirmation, and cleared date selection after successful deletion. |
 
+#### 5.9.3 PR #46 Implementation Gaps and Scope Boundaries
+
+These notes distinguish the required behavior from the implementation inspected for [PR #46](https://github.com/snuhcs-course/swpp-2026-project-team-08/pull/46), head commit `5360bd940d8efd9d60e93fa4dbc8ece101140586`, reviewed on Nov 25, 2026. They are not completion or test-pass claims.
+
+| Item | Examined implementation / boundary | Requirement or follow-up |
+| --- | --- | --- |
+| Sensory Profile in recommendation generation | The examined changes add sensory input, persistence, summaries, and editing. The inspected recommendation context loader and prompt changes add Refused Foods but do not demonstrate sensory-answer integration. | Retain sensory personalization in I2-US-15–16 and I2-AC-15.4. Verify or complete that connection before marking it implemented; profile persistence alone is insufficient. |
+| Age choices and existing profiles | New onboarding hides 13+ and displays 9–10 using the legacy 9–12 identifier. Child Profile editing still offers 13+. | Apply the new-onboarding choices in I2-US-02. Keep editor consistency and handling of existing older age-band data open under I3-OD-01; do not claim a completed migration. |
+| Other Dietary Restrictions and Safe Foods | Both steps are removed from new onboarding, and Safe Foods is removed from the current profile summary. Existing data and server support remain; allergy editing from Child Profile still leads to other Dietary Restrictions. | Describe the removal at its actual UI scope. Do not infer deletion of existing data, removal of every editor route, or removal of existing Safe Foods recommendation use. A broader removal requires a separate decision. |
+
 ## 6. Non-functional Requirements
 
 ### 6.1 Interpretation and Scope
 
-This section defines quality requirements for the Iteration 2 functions in Section 5. It describes expected behavior and how to verify it.
+This section defines quality requirements for the Iteration 5 functions in Section 5. It describes expected behavior and how to verify it.
 
 - **PRD-derived requirement** expresses a quality constraint supported by the current PRD and its linked feature specifications.
 - **Proposed target** is a measurable evaluation threshold or release baseline for team review. It is not an existing PRD commitment or a measured result.
-- Tests must use the current Iteration 2 scope: manual food entry, manual outcomes, optional photos, personalized suggestions, saved ideas and trials, Meal History, and My Page. Image-recognition accuracy, automatic photo-comparison accuracy, exposure tracking, and weekly-report metrics are outside this revision.
-- Iteration 4 addition: Tests must also use the current Iteration 4 scope: manual food entry, manual outcomes, optional photos, personalized suggestions, saved ideas and trials, Meal History, and My Page.
+- Tests cover account and child setup, manual food entry, manual outcomes, optional photos, personalized suggestions, saved ideas and trials, Meal History, and My Page. Image-recognition accuracy, automatic photo-comparison accuracy, exposure tracking, and weekly-report metrics are outside this revision.
 
-**Sources:** PRD v2 A–C; linked recommendation specification D; the linked Meal History and My Page specifications referenced in 5.1. Requirement IDs below are specific to Iteration 2.
+**Sources:** PRD v2 A–C; linked recommendation specification D; the linked Meal History and My Page specifications referenced in 5.1. The I2-NFR identifiers remain stable across revisions.
 
 ### 6.2 PRD-derived Quality Requirements
 
 | ID / quality | Requirement | Verification and traceability |
 | --- | --- | --- |
 | **I2-NFR-01 · Data integrity** | After-meal Review updates the existing meal. Food outcomes, separately tracked ingredient outcomes, acceptance levels, possible reasons, draft suggestion links, confirmed trials, and helpfulness remain distinct. Block duplicate submissions during pending operations. For a timed-out suggestion operation whose result is uncertain, check the original request's result before retrying. A stale review-save response must not overwrite newer edits. | Exercise repeated taps, delayed responses, and a timeout after server completion. Check that one intended operation produces one resulting change, that no second meal is created by review saving, and that trials retain the intended meal/target. Verify that a successful linked check-in records a try for the linked food. **Section 5:** I2-US-08–10, 12–14, 17–19, 22–23. |
-| **I2-NFR-02 · Recovery and draft preservation** | Restore onboarding from its latest saved state and resume an unfinished meal at its saved stage. Retain the unfinished review and its selected photos on save failure. Navigation preserves data according to the flow's commit rules: profile-editor Previous discards uncommitted edits; reopening recommendations restores committed targets/card states but does not restore Undo history, temporary sheet choices, or unsaved feedback. | Interrupt each flow after a confirmed save and reopen it; compare with the saved state. Inject review-save failures and verify Retry and return-to-edit preserve the draft. Check the intentional discard cases separately, including profile Previous and feedback Skip/Back. Do not interpret draft recovery as a promise to recover changes never saved or to provide full offline operation. **Section 5:** I2-US-04–05, 11, 14, 16–19, 22. |
-| **I2-NFR-03 · Failure containment and truthful completion** | Suggestion-generation failure must not discard a saved meal review or prevent access to it. Generation fails on no network, no response within **60 seconds** from its start, zero/missing results, invalid food IDs, or blank required body text. Apply a successful result set only after all requested targets have valid results. Show save, trial, feedback, removal, and deletion success only after the relevant operation succeeds. | Simulate each generation failure and partial-result case. Confirm Retry remains available and the meal stays saved. Fail trial save, feedback save, bookmark removal, and account deletion separately: retain the state prescribed by the corresponding story and show no false success. A saved trial remains saved when its later feedback save fails. **Section 5:** I2-US-14, 16–19, 23. |
-| **I2-NFR-04 · Required-restriction validation** | Automatic suggestions require explicit answers to both safety questions. Check all applicable restrictions together, including sauces, coatings, composite ingredients, and product-specific data where needed. Display a candidate only when every required check is Pass; Conflict or Unknown withholds it. Use updated profile answers for future generation. | In a fixed, reviewed test suite, **zero displayed candidates may have a Conflict or Unknown required check**. Include predefined allergy/restriction selections, unanswered versus explicit-none answers, missing product data, mixed ingredients, and overlapping milk-allergy/casein/lactose requirements. Record expected and actual eligibility per case. This verifies the app's filtering logic on those cases, not real-world allergy safety. **Section 5:** I2-US-02, 15, 22. |
+| **I2-NFR-02 · Recovery and draft preservation** | Restore onboarding from its latest saved state, including added sensory answers, committed Refused Foods, and their in-progress food form, and resume an unfinished meal at its saved stage. Confirmed check-in draft deletion suppresses later autosave resurrection; its six-second Undo restores only when no newer draft exists. Retain the unfinished review and its selected photos on save failure. Navigation preserves data according to the flow's commit rules: profile-editor Previous discards uncommitted edits; committed save/dismiss states persist after leaving the suggestion screen or app, but Undo history, temporary sheet choices, and unsaved feedback are not restored. | Interrupt each flow after a confirmed save and reopen it; compare with the saved state. Inject review-save failures and verify Retry and return-to-edit preserve the draft. Check the intentional discard cases separately, including profile Previous and feedback Skip/Back. Exercise draft deletion, Cancel, Undo within/after six seconds, deletion/restoration failure, reopening after deletion, and a newer-draft restoration conflict. Exercise Skip photo on a draft that previously had a photo and confirm its persisted reference stays cleared. Do not interpret draft recovery as a promise to recover changes never saved or to provide full offline operation. **Section 5:** I2-US-04–05, 07, 11, 14, 16–19, 22; I5-US-01–02. |
+| **I2-NFR-03 · Failure containment and truthful completion** | Suggestion-generation failure must not discard a saved meal review or prevent access to it. Generation fails on no network, no response within **10 seconds** from its start, zero/missing results, invalid food IDs, or blank required body text. Apply a result only after a valid complete suggestion is available. Show save, trial, feedback, removal, and deletion success only after the relevant operation succeeds. | Simulate each generation failure and partial-result case. Confirm Retry remains available and the meal stays saved. Fail trial save, feedback save, bookmark removal, and account deletion separately: retain the state prescribed by the corresponding story and show no false success. A saved trial remains saved when its later feedback save fails. **Section 5:** I2-US-14, 16–19, 23. |
+| **I2-NFR-04 · Food-allergy validation** | Suggestion generation requires an explicit allergy answer, including No known food allergies. Check all recorded food allergies, including sauces, coatings, composite ingredients, and product-specific data where needed. Display a candidate only when every applicable allergy check is Pass; Conflict or Unknown withholds it. Use updated allergy answers for future generation. | In a fixed, reviewed test suite, **zero displayed candidates may have a Conflict or Unknown allergy check**. Include predefined allergy selections, unanswered versus explicit-none answers, missing product data, mixed ingredients, and multiple recorded food allergies. Record expected and actual eligibility per case. This verifies the app's filtering logic on those cases, not real-world allergy safety. **Section 5:** I2-US-02, 15, 22. |
 | **I2-NFR-05 · Consistent records and navigation** | Preserve source and target context across meal, ingredient, suggestion, and trial views. Unanswered outcomes remain No record rather than Unclear. A confirmed try describes suggestion use rather than food consumption. Removing a saved idea retains meals, trials, and helpfulness; deleting its source meal retains the saved suggestion text/date and blocks unavailable navigation. History applies date, query, and review filter together, with all-date scope independent of the visible month. | Use a small fixture with two dishes sharing an ingredient, multiple trials, missing outcomes, and meals across months. Compare history results and linked-detail content before/after bookmark removal and source-meal deletion. Check that each trial chip opens its own meal and that unavailable meals produce the specified error. **Section 5:** I2-US-08, 12, 18–21. |
-| **I2-NFR-06 · Consent and account-context controls** | Required personal-information consent precedes further onboarding. Selecting or saving a photo alone starts no AI request; photo storage and external processing remain separate actions governed by the applicable consent. Clear the previous account's locally cached data when the active account changes. Email changes follow the specified verification flow and must not be reported as complete on code mismatch. | Inspect consent gating and outgoing requests during photo selection and saving. Switch between two test accounts and check that prior-account cached content does not remain visible. Submit incorrect and correct verification codes and compare the displayed email with the stored result. Exact retention, storage, and external-processing policy remains to be finalized. **Section 5:** I2-US-01, 07, 19, 22–23. |
+| **I2-NFR-06 · Consent and account-context controls** | Required personal-information consent precedes further onboarding. Selecting or saving a photo alone starts no AI request; photo storage and external processing remain separate actions governed by the applicable consent. Clear the previous account's active local caches and visible state when the active account changes. Explicitly preserved onboarding drafts may remain scoped to their owning account under I2-US-04; restore them only on sign-in to that account. Email changes follow the specified verification flow and must not be reported as complete on code mismatch. | Inspect consent gating and outgoing requests during photo selection and saving. Switch between two test accounts and check that prior-account cached content does not remain visible or get submitted. Preserve account A's onboarding draft, sign in to B, then return to A and verify that only A restores that draft. Inject preservation/switch failures and verify error reporting without draft loss or a false success state. Submit incorrect and correct verification codes and compare the displayed email with the stored result. Exact retention, storage, and external-processing policy remains to be finalized. **Section 5:** I2-US-01, 04, 07, 19, 22–23. |
 
 ### 6.3 Proposed Evaluation Targets
 
@@ -837,8 +895,8 @@ The targets below need team acceptance before being used as release criteria. Th
 
 | ID / quality | Proposed target | How to evaluate |
 | --- | --- | --- |
-| **I2-NFR-07 · Responsiveness** | Visible feedback within **300 ms** for primary actions. For non-AI list/detail loads and text-only saves, **at least 95% complete within 2 seconds**. For suggestion-generation requests, **at least 95% return a valid complete result within 30 seconds**. The PRD's mandatory 60-second failure boundary still applies to requests that do not respond. | On an agreed physical Android/iOS devices and fixed network/load profile, measure at least 100 non-AI operations and 30 suggestion requests. Start timing at the user action and stop at usable content or confirmed save. Include slow and failed operations in the success-within-threshold denominator; report errors separately. For generation, validate completeness rather than counting any response as success. Measure photo uploads and cold starts separately. |
-| **I2-NFR-08 · Suggestion usefulness and grounding** | Evaluate at least **30 distinct caregiver scenarios** against a pre-agreed rubric. Proposed minimum: **80%** of scenarios produce a suggestion rated both actionable and relevant by the designated reviewers, and **zero generated child-specific factual claims lack supporting supplied records or profile answers**. Required-restriction filtering is evaluated separately under I2-NFR-04. | Include different food forms, ingredient-specific outcomes, optional or missing reasons, limited history, contradictory observations, and Safe Foods. Record scenario inputs, generated outputs, claim-to-input evidence, and individual rubric judgments. Actionable means a concrete food/preparation change that can be followed; relevant means its explanation fits the actual recorded difficulty or accepted form. Fix the scenario set and scoring rules before the evaluation run and report disagreements and failed/no-result cases. This evaluates suggestion quality, not clinical effectiveness or nutritional benefit. |
+| **I2-NFR-07 · Responsiveness** | Visible feedback within **300 ms** for primary actions. For non-AI list/detail loads and text-only saves, **at least 95% complete within 2 seconds**. For suggestion-generation requests, **at least 95% return a valid complete result within 30 seconds**. The PRD's mandatory 10-second failure boundary still applies to requests that do not respond. | On agreed physical Android/iOS devices and fixed network/load profile, measure at least 100 non-AI operations and 30 suggestion requests. Start timing at the user action and stop at usable content or confirmed save. Include slow and failed operations in the success-within-threshold denominator; report errors separately. For generation, validate completeness rather than counting any response as success. Measure photo uploads and cold starts separately. |
+| **I2-NFR-08 · Suggestion usefulness and grounding** | Evaluate at least **30 distinct caregiver scenarios** against a pre-agreed rubric. Proposed minimum: **80%** of scenarios produce a suggestion rated both actionable and relevant by the designated reviewers, and **zero generated child-specific factual claims lack supporting supplied records or profile answers**. Food-allergy filtering is evaluated separately under I2-NFR-04. | Include different food forms, ingredient-specific outcomes, optional or missing reasons, limited history, and contradictory observations. Record scenario inputs, generated outputs, claim-to-input evidence, and individual rubric judgments. Actionable means a concrete food/preparation change that can be followed; relevant means its explanation fits the actual recorded difficulty or accepted form. Fix the scenario set and scoring rules before the evaluation run and report disagreements and failed/no-result cases. This evaluates suggestion quality, not clinical effectiveness or nutritional benefit. |
 | **I2-NFR-09 · Usability and accessibility** | At least **4 of 5 test participants**, who may be actual caregivers or non-caregiver participants using a standardized caregiver scenario, complete a photo-free three-food check-in and review, including one separately tracked ingredient and one optional reason, independently within **3 minutes**, excluding time spent observing the meal. Every core action is available without a swipe-only gesture; status, selection, and errors can be understood without relying on color alone. | Provide the same task instructions and scenario data to participants, including non-caregivers. Observe completion, time, assistance, mistakes, and abandoned steps on the agreed device. Ask participants to distinguish acceptance from outcome, unanswered from Unclear, and saved suggestion from Tried. Inspect explicit labels, keyboard visibility, and save/dismiss button alternatives. Record caregiver/non-caregiver participant counts and report their results separately where feasible. Non-caregiver findings support assessment of task usability and label comprehension; they do not establish suitability for actual caregiving routines. |
 | **I2-NFR-10 · Security baseline** | Proposed release baseline: server-side authorization rejects attempts to access another caregiver's account/child/meal/photo/suggestion/trial data; authenticated endpoints reject unauthenticated access; passwords are never stored or logged as readable text and use a suitable password-hashing mechanism; personal data uses encrypted transport; verification codes and access credentials are absent from ordinary application logs. | Test two accounts against record and media access paths, including direct identifier changes and retained photo links. Inspect authentication handling, password storage, logs, and transport configuration. Verify that email verification succeeds only for the intended account/address. Do not treat these checks as proof of a particular legal or security certification. Encryption at rest, provider access, deletion/retention, and full session policy still require explicit decisions. |
 
@@ -846,17 +904,17 @@ The targets below need team acceptance before being used as release criteria. Th
 
 Use a fixed release build and record its identifier, the device/OS, network conditions, test-account data volume, concurrent load, and AI model/prompt configuration. For latency comparisons, use the same conditions across runs. Before testing I2-NFR-07, agree on the device and data/load profile; until then, its numbers are proposed thresholds without a fully specified benchmark environment.
 
-Define the I2-NFR-08 scenario set, rubric, reviewers, and evidence references before running evaluation. Scenarios may use clearly identified synthetic meal/profile data, allowing non-caregiver reviewers to assess actionability, relevance to the supplied information, and factual grounding. Record reviewers' caregiver status and relevant expertise. Include failed generation attempts in the reported scenario denominator and report restriction failures separately from usefulness. Retain failed cases so improvements can be checked against the same inputs.
+Define the I2-NFR-08 scenario set, rubric, reviewers, and evidence references before running evaluation. Scenarios may use clearly identified synthetic meal/profile data, allowing non-caregiver reviewers to assess actionability, relevance to the supplied information, and factual grounding. Record reviewers' caregiver status and relevant expertise. Include failed generation attempts in the reported scenario denominator and report allergy-check failures separately from usefulness. Retain failed cases so improvements can be checked against the same inputs.
 
 **Recruitment and interpretation:** Report the number of actual caregivers and non-caregiver participants, how they were recruited, and whether tasks used simulated scenarios or real caregiving experience. If no actual caregivers participate, state this explicitly. Interpret non-caregiver testing as formative usability and scenario-based evaluation; claims about practical usefulness in daily caregiving require feedback from actual caregivers. Do not describe a mixed or non-caregiver sample as caregiver validation.
 
 ### 6.5 UAT Execution and Result Recording
 
-The acceptance baseline is Section 5.1.1. A key story passes only when all of its listed acceptance criteria pass; UAT passes only when all five key stories pass. The current baseline contains 13 criteria: three for UAT-US-01, two for UAT-US-02, three for UAT-US-03, two for UAT-US-04, and three for UAT-US-05. Test all behavior stated in those criteria, including photo upload, food outcomes and optional difficulty reasons, recommendation failure/retry, saved-suggestion retrieval and use history, calendar navigation, date selection, and meal details. A failed or unexecuted criterion is not a pass. Detailed requirements outside these criteria remain covered by the functional and quality checks.
+The acceptance baseline is Section 5.1.1. A key story passes only when all of its listed acceptance criteria pass; UAT passes only when all five key stories pass. The current baseline contains 13 criteria: three for UAT-US-01, two for UAT-US-02, three for UAT-US-03, two for UAT-US-04, and three for UAT-US-05. Test all behavior stated in those criteria, including photo upload, food outcomes and optional difficulty reasons, recommendation failure/retry, saved-suggestion retrieval and use history, calendar navigation, date selection, and meal details. A failed or unexecuted criterion is not a pass. Detailed requirements outside these criteria remain covered by the functional and quality checks. Regression cases for Refused Foods, Sensory Profile, custom reasons, check-in draft deletion/Undo, Skip photo cleanup, and account-scoped onboarding draft restoration supplement those checks without adding UAT criteria or changing the 13-criterion denominator.
 
 Use a fixed build and the conditions in Section 6.4. Prepare explicit test-account/profile/meal data for each story so an earlier failure does not prevent independent evaluation of later stories. Include meal photos, food outcomes with zero or multiple difficulty reasons, several saved suggestions with repeated tries grouped by suggestion, and meal logs across calendar months. For eligible trial linking, include a meal first saved after suggestion creation. Identify synthetic data clearly.
 
-For UAT-AC-03.1, evaluate the actual displayed output: the target and change must be concrete enough to follow, its explanation must fit the supplied observations, child-specific factual statements must trace to profile or meal evidence, and every applicable required check must pass. Do not require a particular generated sentence. Use controlled QA conditions for restriction failures, missing responses, and save failures, and retain the supporting evidence.
+For UAT-AC-03.1, evaluate the actual displayed output: the target and change must be concrete enough to follow, its explanation must fit the supplied observations, child-specific factual statements must trace to profile or meal evidence, and every applicable allergy check must pass. Do not require a particular generated sentence. Use controlled QA conditions for allergy-check failures, missing responses, and save failures, and retain the supporting evidence.
 
 | Result field | Record for each criterion |
 | --- | --- |
@@ -875,13 +933,13 @@ The broader recommendation-quality evaluation under I2-NFR-08 remains separate f
 
 ### 7.1 Design References and Scope
 
-Use the [ITER 3 FINAL DESIGN page](https://www.figma.com/design/mxsRk3PMmZGuNpJVeAiRi5?node-id=455-1277) as the existing wireframe baseline. Retain the screen links below for navigation; the Version 3.0 requirements and confirmed decisions in Section 5.9.1 govern where older labels, controls, or source text conflict. These retained links do not assert that the design has already been updated for Iteration 3.
+Use the [Iteration 3 wireframes](https://www.figma.com/design/mxsRk3PMmZGuNpJVeAiRi5?node-id=455-1277) and [Iteration 4 design changes](https://www.figma.com/design/mxsRk3PMmZGuNpJVeAiRi5?node-id=1160-76) for screen references. The current requirements and confirmed decisions in Section 5.9.1 govern where older designs show different labels or behavior.
 
 | Key UAT story | Screen families | Required transition and recovery coverage |
 | --- | --- | --- |
-| UAT-US-01 | I2-UI-01–02; profile summary in I2-UI-17 | Consent gating, current Dietary Pattern/Safe Foods inputs, review/edit, successful completion, and retained answers on failure |
+| UAT-US-01 | I2-UI-01–02; profile summary in I2-UI-17 | Consent gating, current Dietary Pattern, Sensory Profile, and Refused Foods inputs, review/edit, successful completion, and retained answers on failure |
 | UAT-US-02 | I2-UI-03–06, 08–12 | Optional meal-photo upload, food outcomes, and optional multiple difficulty reasons saved with their respective foods in the same meal |
-| UAT-US-03 | I2-UI-13–14 | Generation/progress, explained result, required checks, failure/retry, and saved-list persistence |
+| UAT-US-03 | I2-UI-03, 13–14 | Home generation/progress, explained result, allergy checks, failure/retry, and saved-list persistence |
 | UAT-US-04 | I2-UI-14–16 | Saved-suggestion list and details, explicit recording of use, and per-suggestion trial history with dates and meal links |
 | UAT-US-05 | I2-UI-16 | Calendar navigation, selection of a date's meal logs, and meal details showing available photos, foods, ingredients, and responses |
 
@@ -889,11 +947,11 @@ The detailed screen references follow.
 
 | Screen family | Wireframe / design reference | Related user stories |
 | --- | --- | --- |
-| Account and onboarding | [Onboarding group](https://www.figma.com/design/mxsRk3PMmZGuNpJVeAiRi5?node-id=815-4315) · [Consent](https://www.figma.com/design/mxsRk3PMmZGuNpJVeAiRi5?node-id=455-3095) · [Profile review](https://www.figma.com/design/mxsRk3PMmZGuNpJVeAiRi5?node-id=455-1748) | I2-US-01–04 |
-| Home | [Fresh account](https://www.figma.com/design/mxsRk3PMmZGuNpJVeAiRi5?node-id=455-9007) · [Saved meals / review entry](https://www.figma.com/design/mxsRk3PMmZGuNpJVeAiRi5?node-id=455-8912) | I2-US-05, 10–11, 18, 20 |
+| Account and onboarding | [Onboarding group](https://www.figma.com/design/mxsRk3PMmZGuNpJVeAiRi5?node-id=815-4315) · [Consent](https://www.figma.com/design/mxsRk3PMmZGuNpJVeAiRi5?node-id=455-3095) · [Profile review](https://www.figma.com/design/mxsRk3PMmZGuNpJVeAiRi5?node-id=455-1748) | I2-US-01–04, I5-US-01–02 |
+| Home | [Fresh account](https://www.figma.com/design/mxsRk3PMmZGuNpJVeAiRi5?node-id=455-9007) · [Saved meals / review entry](https://www.figma.com/design/mxsRk3PMmZGuNpJVeAiRi5?node-id=455-8912) | I2-US-05, 10–11, 15–18, 20 |
 | Meal Check-in | [Check-in group](https://www.figma.com/design/mxsRk3PMmZGuNpJVeAiRi5?node-id=980-1731) · [Food review](https://www.figma.com/design/mxsRk3PMmZGuNpJVeAiRi5?node-id=455-8123) · [Food editor](https://www.figma.com/design/mxsRk3PMmZGuNpJVeAiRi5?node-id=455-8593) | I2-US-05–10 |
 | After-meal Review | [Review group](https://www.figma.com/design/mxsRk3PMmZGuNpJVeAiRi5?node-id=980-1732) · [Unanswered outcomes](https://www.figma.com/design/mxsRk3PMmZGuNpJVeAiRi5?node-id=455-10470) · [Ingredient outcomes](https://www.figma.com/design/mxsRk3PMmZGuNpJVeAiRi5?node-id=455-10391) | I2-US-11–14 |
-| Recommendations | [Ready card](https://www.figma.com/design/mxsRk3PMmZGuNpJVeAiRi5?node-id=980-1829) · [Change foods](https://www.figma.com/design/mxsRk3PMmZGuNpJVeAiRi5?node-id=980-1894) · [Failure](https://www.figma.com/design/mxsRk3PMmZGuNpJVeAiRi5?node-id=980-3618) | I2-US-15–17 |
+| Recommendations | [Ready card](https://www.figma.com/design/mxsRk3PMmZGuNpJVeAiRi5?node-id=980-1829) · [Failure](https://www.figma.com/design/mxsRk3PMmZGuNpJVeAiRi5?node-id=980-3618) | I2-US-15–17 |
 | Saved suggestions and tries | [Saved list](https://www.figma.com/design/mxsRk3PMmZGuNpJVeAiRi5?node-id=980-2659) · [Target confirmation](https://www.figma.com/design/mxsRk3PMmZGuNpJVeAiRi5?node-id=980-2995) · [Helpfulness](https://www.figma.com/design/mxsRk3PMmZGuNpJVeAiRi5?node-id=980-3047) | I2-US-18–19 |
 | Meal History | [History group](https://www.figma.com/design/mxsRk3PMmZGuNpJVeAiRi5?node-id=980-4687) · [Reviewed meal](https://www.figma.com/design/mxsRk3PMmZGuNpJVeAiRi5?node-id=980-5363) · [Deletion confirmation](https://www.figma.com/design/mxsRk3PMmZGuNpJVeAiRi5?node-id=980-5689) | I2-US-20–21 |
 | My Page and account | [My Page](https://www.figma.com/design/mxsRk3PMmZGuNpJVeAiRi5?node-id=980-4036) · [Child profile](https://www.figma.com/design/mxsRk3PMmZGuNpJVeAiRi5?node-id=980-4088) · [Profile editing](https://www.figma.com/design/mxsRk3PMmZGuNpJVeAiRi5?node-id=980-4139) | I2-US-22–23 |
@@ -907,22 +965,22 @@ Each I2-UI ID identifies a screen family or shared interaction, rather than an a
 | ID / screen | Required content and controls | Actions, validation, and destination |
 | --- | --- | --- |
 | **I2-UI-01 · Account and consent** | Caregiver name, email, password, and the personal-information consent explanation/control. | Required consent gates further setup. Keep caregiver-account data separate from the child survey. Photo selection or saving alone starts no AI request. |
-| **I2-UI-02 · Child setup and review** | Child nickname/age range; predefined allergy/restriction choices and explicit-none options; single-select Dietary Pattern with option explanations and preference caution; Safe Food name, optional Presentation and Additional details, tags, Add, and No Safe Foods Yet; progress and profile summary with Edit. | Previous / Continue, with Skip for optional questions where applicable. Onboarding resumes from the last autosaved step. Preserve unanswered and explicit-none states. Pattern selection replaces the previous choice. Safe Food Add commits and clears all three fields; keyboard Next moves focus. No Safe Foods Yet disables input without erasing draft values. Finish setup saves the profile; failure retains answers with Retry. The excluded tutorial is not part of this flow. Iteration 4 addition: Safe Food Add commits and clears all three fields only after a valid, nonduplicate item is added. Reject an item matching all three fields, show a duplicate message, and retain its inputs. Finish setup / Retry shows pending progress and blocks extra submissions. |
-| **I2-UI-03 · Home and ongoing work** | Child context, meal-logging entry, available unfinished-work context, awaiting-review entries, and access to saved ideas/history. Empty states describe the absence of records. Iteration 4 addition: per-meal entries for unfinished recommendation reviews. | Log this meal starts check-in when allowed. An unfinished check-in offers continuation and blocks another new meal. Review entry opens the existing meal. Saved ideas are not labeled as tries solely because they appear on Home. Iteration 4 addition: An unfinished recommendation entry resumes the next unprocessed card, including after app restart, and disappears once all suggestions for that meal are saved or dismissed. |
+| **I2-UI-02 · Child setup and review** | Child nickname and the new-onboarding age choices through 9–10 years; predefined allergies and No known food allergies; single-select Dietary Pattern with No specific dietary pattern first and concise helper text; Sensory Profile with texture aspect/value pairs and optional other-sensory text; Refused Foods with required name, optional cooking method, shared reason controls, Add, and removable entries; eight-step progress and five-section profile review with Edit. | Use Account → Consent → Child basics → Allergies → Dietary Pattern → Sensory Profile → Refused Foods → Review. Exclude Safe Foods and other Dietary Restrictions from new onboarding. Sensory answers may be blank; Refused Foods shows Skip for an empty committed list and Continue otherwise. Previous and Continue preserve the last autosaved step under I2-US-04. Preserve unanswered and explicit-none allergy states; selecting a pattern replaces the previous choice. Review shows Child basics, Allergies, Dietary Pattern, Sensory Profile, and Refused Foods. Support account-scoped draft preservation through Sign in to another account. Finish setup saves the profile and enables meal logging; failure retains answers with Retry. Finish setup and Retry show progress and block duplicate submissions. Keep focused sensory/custom-reason text inputs visible above the keyboard by scrolling as needed. Do not launch the excluded tutorial. |
+| **I2-UI-03 · Home and ongoing work** | Child context, meal-logging entry, available unfinished-work context, awaiting-review entries, Generate suggestion, and access to saved ideas/history. Empty states describe the absence of records. | Log this meal starts check-in when allowed. An unfinished check-in offers continuation and blocks another new meal until completion or successful deletion. The Ongoing Meal draft card provides an overflow Delete draft action, confirmation, and six-second Undo under I2-US-05; deletion/Undo failures are explicit. Review entry opens the existing meal. Generate suggestion starts the flow in I2-US-16. Saved ideas are not labeled as tries solely because they appear on Home. |
 | **I2-UI-04 · Meal details** | Back, segmented progress, date with inline picker/Confirm date, single-select Breakfast/Lunch/Dinner/Snack grid, and optional Home/Restaurant/School/Others setting. | Continue to photo opens optional photo input. Apply the local defaults in I2-US-06; prevent future dates. Resuming/changing the date retains the selected meal type. |
-| **I2-UI-05 · Before-meal photo** | Camera/gallery/files, supported-images guidance, Skip photo, preview, full view, Replace, and Remove where offered. | Valid selection opens preview, then Add food items proceeds to manual entry. Skip opens manual entry directly. Replacing after foods exist requires the PRD's clearing warning/confirmation; cancel or invalid replacement retains the current data. |
+| **I2-UI-05 · Before-meal photo** | Camera/gallery/files, supported-images guidance, Skip photo, preview, full view, Replace, and Remove where offered. | Valid selection opens preview, then Add food items proceeds to manual entry. Skip clears any current draft before-photo state and persisted file/URL reference, removes its app-managed local file where applicable after persistence, and opens manual entry while preserving meal details and foods. Reopening must not restore the skipped photo. Replacing after foods exist requires the PRD's clearing warning/confirmation; cancel or invalid replacement retains the current data. |
 | **I2-UI-06 · Food list and popup** | Empty-list guidance or food cards, Add food, Edit/Remove, ingredients, cooking method/details, and optional acceptance 0–3. Popup requires only a nonblank name and provides Cancel/Save food. | One card expands at a time. Save food returns to its card; Cancel/Back/close restores popup opening values. Removal follows the food/ingredient context rules and offers Undo for food removal. The cooking-method dropdown offers the ten options in I2-US-08. |
 | **I2-UI-07 · Saved suggestion in the food editor** | Link a saved suggestion, a single-select suggestion list, and a linked suggestion with Change and ×. | Link suggestion returns to the editor. Save food applies the edit to the card. Cancelling preserves the existing link. The card's × unlinks immediately. See I2-US-09. |
-| **I2-UI-08 · Check-in save** | Save check-in, enabled only with at least one valid food; Save as Draft & Exit; saving/result status. | Successful check-in makes the same meal available for After-meal Review. Saving a draft returns Home and allows resumption. Check-in save/retry visual states are shown in Figma; detailed recovery must preserve the draft consistently with Section 6. |
+| **I2-UI-08 · Check-in save** | Save check-in, enabled only with at least one valid food; Save as Draft & Exit; saving/result status. | Successful check-in makes the same meal available for After-meal Review and records a try for a linked food under I2-US-09. Saving a draft returns Home and allows resumption. Check-in save/retry visual states are shown in Figma; detailed recovery must preserve the draft consistently with Section 6. |
 | **I2-UI-09 · After-meal photo** | Optional photo source page, one Check your photo screen with Before meal on the left and After meal on the right, independent enlargement, side-by-side Replace photo and Remove photo controls, Replace source sheet, Use this photo, Continue without photo, and Save as Draft & Exit. | Follow I2-US-11 for photo actions and data preservation. Use this photo proceeds directly to manual outcomes. A missing before photo uses a labeled placeholder. Photo controls and the replacement sheet match Before-meal photo. |
 | **I2-UI-10 · Outcomes** | Meal context/count, one outcome row per food, ingredient-selection chips, separate rows for tracked ingredients, Edit, Add a food, and Save & exit. Outcome definitions and a definition-helper control are not displayed. | Eaten / Tasted / Untouched / Unclear are single-select. Selecting the same outcome again keeps it selected; selecting a different outcome replaces it. Outcomes cannot be cleared by selecting them again. Every food and every ingredient selected for separate review requires an explicit outcome before Continue. Unselected ingredients need no answer; ingredient outcomes stay independent of the dish. Save & exit retains an incomplete draft. Edit reuses the food popup and returns here. |
-| **I2-UI-11 · Possible reasons** | Optional label, target name/outcome badges, category/value controls, conditional Texture aspect and Other text, Add, removable reason chips, Continue, and Skip. | Use the mappings in 5.5. Add requires a complete reason; changing category/aspect clears incompatible pending values. Continue retains complete reasons; Skip without reasons leaves an empty list. Back retains outcomes and completed reasons. |
-| **I2-UI-12 · Review save/result** | Saving status, meal summary with available photos, draft-retention message, pending Save control, Return back to edit, success/failure states. | Confirmed success offers View Meal Suggestions or Return to Home for now. Failure keeps the unfinished draft available for Retry or editing. Block duplicate saves and prevent late responses overwriting newer edits. |
-| **I2-UI-13 · Recommendation review** | Meal/target context, Change Foods sheet, generating/failed/ready states, card counter, What to try / Why this may help / Serving tip, food-details face, save/dismiss buttons, Skip for now, and Undo. | Up to three targets; Update requires a changed nonempty set. Tapping flips the card; swipes have button equivalents. Dismiss reasons allow multiple selections and optional Skip. Skip for now returns Home. All Suggestions Reviewed offers Saved Suggestions / Back to Meal and Undo only when available. Iteration 4 addition: Save and Dismiss remain; Skip for now is absent on recommendation cards. Dismiss (X) collects rejection reasons and may offer regenerate-another-suggestion. |
-| **I2-UI-14 · Saved list and details** | Empty state or newest-save-first list; source date/type and short preview; details with fixed header/footer, scrolling body, Remove, Record a Try/Add a Try, and dated trial chips. | Reopen details without losing list scroll. Remove affects the bookmark, preserving meals/trials/feedback. Tried/date opens the corresponding meal; inaccessible links show the specified error. Close the method menu before closing the underlying sheet. Iteration 4 addition: Remove remains available after confirmed tries and still preserves meals, trials, and helpfulness. |
+| **I2-UI-11 · Possible reasons** | Optional label, target name/outcome badges, category/value controls, conditional Texture aspect and required custom text for top-level Other or Other values, Add, removable reason chips, Continue, and Skip. | Use the shared Refused Foods / review mappings in 5.5. Add requires a complete reason; custom text is nonblank and at most 2,000 characters, retains its category/Texture aspect on save and reload, and remains visible above the keyboard by scrolling as needed. Distinct custom reasons may coexist and identical duplicates are prevented; changing category/aspect clears incompatible pending values. Continue retains complete reasons; Skip without reasons leaves an empty list. Back retains outcomes and completed reasons. |
+| **I2-UI-12 · Review save/result** | Saving status, meal summary with available photos, draft-retention message, pending Save control, Return back to edit, success/failure states. | Confirmed success offers Home or Saved Suggestions. Failure keeps the unfinished draft available for Retry or editing. Block duplicate saves and prevent late responses overwriting newer edits. |
+| **I2-UI-13 · Recommendation review** | Child context, generating/failed/ready states, What to try / Why this may help, food-details face, Save / Use now / Dismiss buttons and Undo. | Tapping flips the card; swipes have button equivalents. Dismiss reasons allow multiple selections and optional Skip. Recommendation cards have no Skip for now action; Back or app closure leaves an unsaved card unprocessed. Use now saves the suggestion and opens the record-a-try flow. After Save succeeds or Dismiss completes, show Regenerate and Leave; Undo is available only when applicable. |
+| **I2-UI-14 · Saved list and details** | Empty state or newest-save-first list; source date/type and short preview; details with fixed header/footer, scrolling body, Remove, Record a Try/Add a Try, and dated trial chips. | Reopen details without losing list scroll. Remove is allowed with or without confirmed tries and affects only the bookmark, preserving meals/trials/feedback. Tried/date opens the corresponding meal; inaccessible links show the specified error. Close the method menu before closing the underlying sheet. |
 | **I2-UI-15 · Record a try and feedback** | Method menu; eligible same-child meal list with Reviewed/Not reviewed; food/tracked-ingredient confirmation; loading/error/empty states; Try recorded and optional Helpful/Not helpful/Not sure. | Existing-record eligibility uses first-save time after suggestion creation. Require one meal and one target. Confirm & Link saves the trial before helpfulness. Change retains the meal but clears target selection. Feedback Save requires one answer; Skip/Back retains the trial. Log a meal opens check-in with Trying this suggestion selected. The server records a try if the saved check-in links the suggestion to a food. |
-| **I2-UI-16 · Meal History and details** | Calendar/date selection and count legend, search/scope/result count, Unreviewed logs only, conditional Continue Logging, meal cards, detail photos/responses, linked-suggestion face, overflow/delete confirmation. | Date/query/filter apply together. Selecting a new date updates directly; selecting the same date or Clear restores all-date scope regardless of displayed month. Resume/Continue Review opens the saved stage. Delete requires confirmation and returns to the default calendar on success. |
-| **I2-UI-17 · My Page and child editing** | Child/account summaries, privacy/Help links, Child Profile, inline name/image/age editing, and summaries of Allergies & Restrictions, Dietary Pattern, and Safe Foods with supplied Presentation and Additional details. | Open each summary's corresponding editor with saved values. Dietary Pattern uses the same single-select options; Safe Foods use the current three-field Add form. Inline Edit becomes Save; saving blocks duplicates. In a profile-section editor, Continue saves and returns to Child Profile, while Previous discards uncommitted edits. These are distinct from first-time onboarding auto-save. |
+| **I2-UI-16 · Meal History and details** | Calendar/date selection and count legend, search/scope/result count, Unreviewed logs only, conditional Continue Logging with check-in-draft overflow/delete confirmation and six-second Undo, meal cards, detail photos/responses, linked-suggestion face, overflow/delete confirmation. | Date/query/filter apply together. Selecting a new date updates directly; selecting the same date or Clear restores all-date scope regardless of displayed month. Resume/Continue Review opens the saved stage. Check-in draft deletion and Undo follow I2-US-05, including error states and protection against overwriting a newer draft. Saved-meal deletion remains separate, requires confirmation, and returns to the default calendar on success. |
+| **I2-UI-17 · My Page and child editing** | Child/account summaries, privacy/Help links, Child Profile, inline name/image/age editing, and separate summaries of Allergies, Dietary Pattern, Sensory Profile, and Refused Foods. Sensory summaries show added pairs/text; Refused Foods shows names and supplied cooking methods with reasons retained in the profile. Safe Foods is not a summary card. | Open each summary's corresponding editor with saved values. Dietary Pattern uses the same single-select options. In a profile-section editor, Continue or the section's Save action commits changes and returns to Child Profile, while Previous discards uncommitted edits. Empty Sensory Profile / Refused Foods summaries show Not entered. Do not require legacy Presentation or Additional details for Refused Foods. These are distinct from first-time onboarding auto-save. |
 | **I2-UI-18 · Account changes and privacy** | Caregiver name/current email, Change/new-email entry, Send verification code, six-digit code, Verify, resend/mismatch/success states, privacy-consent-page access, separate logout/deletion actions and confirmations. | Verify is disabled until six digits. Success updates the email summary; mismatch retains correction/resend. Account deletion success returns to initial sign-up; failure explicitly says the account was not deleted. Pending account actions block duplicates. |
 
 ### 7.3 Meal Entry and Review Transitions
@@ -946,14 +1004,14 @@ flowchart TD
     F -->|Save draft and exit| H["Home"]
 ```
 
-When an unfinished check-in exists, continue it before starting another meal. Save food closes the editor into the food list; it is distinct from Save check-in.
+When an unfinished check-in exists, continue it or confirm Delete draft before starting another meal. Successful deletion offers Undo for six seconds under I2-US-05 and must not be reversed by later autosave. Choosing Skip at the before-photo step clears any existing draft photo state and persisted reference while retaining meal details and foods; remove the app-managed local file where applicable after persistence. Save food closes the editor into the food list; it is distinct from Save check-in.
 
 **After-meal Review:** optional photos and reasons do not prevent a valid manually entered review. Every food and every ingredient selected for separate review must have an explicit outcome; unselected ingredients need no answer.
 
 ```mermaid
 flowchart TD
     E["Start a review for an existing meal"] --> P{"Add after photo?"}
-    P -->|Yes| V["Preview and review photos"]
+    P -->|Yes| V["Check your photo: Before and After"]
     P -->|Skip| O["Enter outcomes"]
     V --> O
     O -->|Required outcomes answered| Q["Optional reasons"]
@@ -962,21 +1020,21 @@ flowchart TD
     R -->|Retry| S
     S -->|Confirmed success| C["Review saved"]
     E2["Reopen a completed After-meal Review"] --> C
-    C -->|View suggestions| N["Meal recommendations"]
-    C -->|For now| H["Home"]
+    C -->|Saved Suggestions| N["Saved Suggestions"]
+    C -->|Home| H["Home"]
 ```
 
-Outcome editing and reason entry return to the same meal. A recommendation failure after successful review saving leaves that saved review available.
+Outcome editing and reason entry return to the same meal. Reopening a completed review displays its result. Saving a review leaves existing tries unchanged and offers Home or Saved Suggestions. Generating a new suggestion requires a separate action.
 
 ### 7.4 Suggestion Actions and Trial Transitions
 
 | Origin / action | Destination and retained state |
 | --- | --- |
-| Recommendations reopened | Restore committed targets and the next unprocessed card, or All Suggestions Reviewed. Start on the card front; do not restore temporary sheet selections or Undo after leaving the screen/app. |
-| Change Foods → Cancel/close/background/system Back | Discard temporary choices and restore the previous card, face, and scroll position. Update generates only newly added targets; removed targets' saved ideas remain bookmarked. |
-| Card → dismiss | Open reason selection first; Done commits selected reasons, while Skip dismisses without reasons. Save/dismiss advances only after the action succeeds. |
+| Home → Generate suggestion | Generate suggestion starts the flow in I2-US-16. Start on the card front; do not restore temporary sheet selections or Undo after leaving the screen/app. |
+| Card → Use now | Save the suggestion and open Record a Try. A try is recorded on successful linked check-in save or on Confirm & Link Record for an eligible existing meal. |
+| Card → Save or Dismiss | Dismiss opens reason selection first; Done commits selected reasons, while Skip dismisses without reasons. After Save succeeds or Dismiss completes, show Regenerate and Leave. |
 | Undo | Reverse actions in order, restoring the card front at the top; undo dismissal reasons or only the bookmark newly created by that save. Preserve pre-existing saves and independent trials. |
-| Saved detail → Remove | Retain sheet/item while pending. Success closes details and refreshes the list; failure retains them with an error. Meals, trials, and helpfulness are retained. |
+| Saved detail → Remove | Allow removal with or without confirmed tries; retain sheet/item while pending. Success closes details and refreshes the list; failure retains them with an error. Meals, trials, and helpfulness are retained. |
 | Trial confirmation → Change/Back | Return to meal selection with that meal retained and the previous target cleared. A changed/inaccessible record instead refreshes data and clears invalid selection. |
 | Trial feedback → Skip/Back | Return to Saved Suggestions and discard only unsaved feedback; the already-saved trial and prior feedback remain. |
 | History detail → Linked Suggestion → Go back to meal | Flip the selected food/ingredient card to its suggestion face and back to its original response face. |
@@ -1004,12 +1062,12 @@ The new-meal route follows I2-US-09. The existing-record route can select an unr
 | Situation | Required UI behavior |
 | --- | --- |
 | Required, optional, and unanswered data | Clearly identify required inputs and optional stages. Keep unanswered, explicit none, Unclear, and No record distinct. Show the required missing input rather than assigning an answer automatically. |
-| Progress and draft context | Use step text/visual progress for onboarding and segmented progress for meal flows. Step counts must reflect the active onboarding and meal-flow steps, rather than legacy 18-step labels. Retain child/meal context where the PRD specifies it. |
-| Popup or sheet cancellation | Restore opening values where specified. Change Foods cancels temporary choices; the food popup cancels unsaved food edits; profile-editor Previous discards that editor's uncommitted changes. Do not apply a blanket auto-save rule to every screen. |
+| Progress and draft context | Use step text/visual progress for the eight-step onboarding order in I2-US-04 and segmented progress for meal flows. Retain child/meal context. Preserve and restore a switched-out onboarding draft only for its owning account. Check-in draft deletion and its temporary Undo are explicit exceptions to ordinary continuation. |
+| Popup or sheet cancellation | Restore opening values where specified. The food popup cancels unsaved food edits; profile-editor Previous discards that editor's uncommitted changes. Do not apply a blanket auto-save rule to every screen. |
 | Loading and empty states | Show loading while data is being fetched. Do not show No eligible records before loading finishes. Distinguish no saved meals, no query matches, no saved ideas, and no eligible trial records. |
 | Pending mutations and errors | Disable duplicate submissions, preserve the flow's retained data, and show explicit success only after confirmation. Offer the specified Retry/edit route. On uncertain suggestion-operation timeouts, check the original outcome before retrying. |
-| Photos and permissions | Keep photo-free entry accessible. Preserve a valid photo on canceled/invalid replacement. Where a source is unavailable or permission denied, the alternative-source/manual path shown in the design remains available; source-specific permission copy is design-derived. |
-| Restrictions and generation | Unanswered safety questions pause automatic suggestions; Conflict/Unknown candidates are withheld. Do not present missing results or an error as a valid recommendation. Loading/failure messaging follows the 60-second rule in I2-US-16. |
+| Photos and permissions | Keep photo-free entry accessible. Preserve a valid photo on canceled/invalid replacement. Skip photo clears an existing before-photo state and persisted reference in the current draft under I2-US-07, preserving meal details and foods; remove the app-managed local file where applicable after persistence. Where a source is unavailable or permission denied, the alternative-source/manual path shown in the design remains available; source-specific permission copy is design-derived. |
+| Allergies and generation | An unanswered allergy question pauses suggestion generation; Conflict/Unknown candidates are withheld. Do not present missing results or an error as a valid recommendation. Loading/failure messaging follows the 10-second rule in I2-US-16. |
 | Labels, gestures, and long content | Use the defined outcome labels and visible selected/error/status text. Provide save/dismiss buttons alongside swipes. Long card/sheet content scrolls while its required actions remain accessible; distinguish meal outcome, acceptance, bookmark, trial, and helpfulness. |
-| Destructive changes | Confirm the PRD's destructive before-photo replacement and meal/account deletions. Cancel preserves the current record. Logout uses a logout confirmation label, avoiding the mockup's misleading Delete label. |
+| Destructive changes | Confirm destructive before-photo replacement, check-in draft deletion, and saved-meal/account deletions. Cancel preserves the current record. Check-in draft deletion has six-second Undo with newer-draft overwrite protection; this does not make saved-meal deletion undoable. Show deletion/restoration errors explicitly. Logout uses a logout confirmation label, avoiding the mockup's misleading Delete label. |
 | Missing or deleted links | Retain saved suggestion text/date after source-meal deletion. Opening an unavailable trial-linked meal shows its error without closing the detail sheet. Do not invent an unavailable photo or silently navigate to a different meal. |
