@@ -319,23 +319,9 @@ Enumerated columns are stored as uppercase strings. The values are defined once 
 <!-- AI-generated with Claude Sonnet 5.5, 2026-11-20, reviewed by Jaemin Kim (guardrail, prompt) -->
 #### 2.5.1 Overview and Key Decisions
 
-The AI component generates **personalized suggestions**: for each reviewed food the caregiver picks after an after-meal review, it proposes one small next step to try. A suggestion has `what_to_try`, `why_this_may_help`, and `serving_tip`, plus the suggested dish's `ingredients` and `cooking_method` and the `causes` it addresses. The suggestion starts from the reasons the child found the food difficult (for example, too hard or too hot), changes one thing that directly reduces them, and, when possible, connects the change to a food the child already eats well (safe foods and past `EATEN` foods). It never changes the dish drastically.
+The app requests three distinct suggestions at once through `POST /api/v1/suggestions/batch`. The caregiver does not need to select a food from a meal review. The server uses the child’s profile, meal and recommendation history, and usable ingredients to suggest small changes to what to offer or how to prepare it.
 
-The AI runs inside the FastAPI server as part of the `suggestions` feature. The mobile app never talks to a model; it only calls the suggestion endpoint.
-
-```mermaid
-flowchart LR
-  App["RN Mobile App"] -->|"POST /meals/{id}/suggestions<br/>(selected food ids)"| Router
-  subgraph Server["FastAPI server: suggestions feature"]
-    Router --> Service
-    Service -->|"read reviewed foods, restrictions,<br/>usable ingredients, safe and EATEN foods"| DB[("PostgreSQL")]
-    Service -->|"foods, usable ingredients,<br/>familiar foods, restrictions"| Workflow["LangGraph workflow"]
-    Workflow -->|"validated suggestions"| Service
-    Service -->|"save as PENDING<br/>(food_recommendations)"| DB
-  end
-  Workflow <-->|"chat completion"| LLM["LLM via OpenRouter"]
-  Workflow <-->|"risk questions"| Judge["Judge model (Jev) via OpenRouter"]
-```
+The recommendation workflow runs inside FastAPI; the app never calls the models directly. See [System Architecture](#21-system-architecture) for where the components run and [Suggestion Workflow](#252-suggestion-workflow) for how a batch is generated, checked, and saved or rejected.
 
 | Item | Choice |
 | --- | --- |
