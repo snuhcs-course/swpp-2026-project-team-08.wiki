@@ -25,17 +25,7 @@
 <!-- AI-generated with GPT-6, 2026-10-23, reviewed by qdrptd -->
 NurtureBites aims to help caregivers of autistic children record meals and plan what foods to try next. The React Native mobile app sends authenticated requests through CloudFront to a FastAPI server running on EC2. The server stores account, meal, review, and suggestion data in PostgreSQL. For food suggestions, it runs a LangGraph workflow that calls a language model through OpenRouter and has a second, judge model check each suggestion against the child's restrictions.
 
-```mermaid
-flowchart LR
-  Caregiver <--> RN["RN Mobile App"]
-  RN <--> Local["On-device meal drafts"]
-  RN <-->|HTTPS| CF["CloudFront"]
-  CF <--> API["FastAPI (EC2)"]
-  API <--> DB["PostgreSQL (RDS)"]
-  API <--> Graph["LangGraph suggestion workflow"]
-  Graph <--> Model["LLM via OpenRouter"]
-  Graph <--> Judge["Judge model (Jev) via OpenRouter"]
-```
+![NurtureBites system architecture: caregiver device, AWS backend, and external AI](https://raw.githubusercontent.com/wiki/snuhcs-course/swpp-2026-project-team-08/images/nurturebites-system-architecture.png)
 
 | Component | Responsibility | Reason for selection |
 | --- | --- | --- |
