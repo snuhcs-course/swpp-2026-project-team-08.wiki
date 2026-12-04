@@ -363,18 +363,7 @@ flowchart LR
 
 The workflow is a LangGraph graph with four nodes. It is compiled once at start-up and reused by every request.
 
-```mermaid
-flowchart LR
-  START([start]) --> prepare
-  prepare --> compose
-  compose --> validate
-  validate -->|"no problems"| guardrail
-  validate -->|"problems and attempts < 3"| compose
-  validate -->|"problems and attempts = 3"| END([end])
-  guardrail -->|"no risk"| END
-  guardrail -->|"risk and attempts < 3"| compose
-  guardrail -->|"risk and attempts = 3"| END
-```
+![NurtureBites batch suggestion workflow: generate, validate, retry, and save or reject](https://raw.githubusercontent.com/wiki/snuhcs-course/swpp-2026-project-team-08/images/nurturebites-suggestion-workflow.png)
 
 | Node | Kind | Role |
 | --- | --- | --- |
