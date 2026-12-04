@@ -1,0 +1,15 @@
+Date (Asia/Seoul): 2026-12-04T16:34:57+0900
+Commit: ccd6cc95494aa062f6afc4e2cb034d9002a4d46b
+Working tree: clean
+Purpose: same suite with the Iteration 4 concurrency setting, for comparison only
+Command: python -m coverage run --concurrency=thread -m pytest tests -q, then the layer grouping of scripts/coverage_report.py
+
+513 passed in 31.03s
+HTTP API 95.09 407 428
+Schemas and serialization 97.78 264 270
+Services and rules 72.75 363 499
+Recommendation workflow 96.95 508 524
+Database and persistence 95.22 498 523
+Core and security 98.48 65 66
+Others 87.36 235 269
+Total 90.73

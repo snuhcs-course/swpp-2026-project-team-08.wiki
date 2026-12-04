@@ -111,7 +111,61 @@ Client coverage includes `tests/*.test.cjs`, `tests/unit/**/*.test.cjs` and `tes
 
 ### 2.2 Results
 
-#### 2.2.1 Iteration 4 — November 19, 2026
+#### 2.2.1 Iteration 5 — December 4, 2026
+
+**Version and environment:** [`ccd6cc9`](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/ccd6cc95494aa062f6afc4e2cb034d9002a4d46b), `main` after PR #54, clean working tree. macOS 14.7.1, Node 26.0.0 / npm 12.0.2, Python 3.12.3 through uv 0.11.17; c8 12.0.0, TypeScript 6.0.3, ESLint 9.39.5; pytest 9.1.1, pytest-asyncio 1.4.0, coverage.py 7.17.0, Ruff 0.16.10. These match the versions in 2.1.2 and 2.1.3. No `.env`, API URLs unset, Server `ENVIRONMENT=local`.
+
+**Executed:** every command in 2.1.3, in order. Client `npm ci --ignore-scripts`, `npm run lint` and `npx --no-install tsc --noEmit` pass. Server `uv sync --frozen --python 3.12.3`, `uv run python scripts/coverage_report.py`, `ruff check .` and `ruff format --check .` pass (202 files already formatted).
+
+**Client report generation fails after the tests pass.** `npm run test:coverage` runs all 797 tests (797 passed), then exits 1 before writing `coverage/layers.html`: `Unclassified coverage source: features/suggestions/stackLayout.ts; update layerFor before generating the report`. PR #58 added this card-stack layout file, and `layerFor` in `client/scripts/coverage-layers.cjs` assigns it no layer. The Client figures below come from a second run at the same commit with a copy of that script, kept outside the repository, that lists unmatched files in an `Unclassified` row instead of stopping. All other layer rules, exclusions and test paths are unchanged. No test failed or was skipped.
+
+| Measured suite | Passed / total | Failed / skipped | Lines | Branches | Functions |
+| --- | ---: | --- | ---: | ---: | ---: |
+| Client | 797 / 797 | 0 / 0 | 93.88% | 88.87% | 85.96% |
+| Server | 513 / 513 | 0 / 0 | 97.75% | 90.72% | Not reported |
+
+**Server measurement setting.** Since [`a947e08`](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/a947e08d7aabf5c095be4ba6d8e63b4a4480967e) on November 30, coverage.py also traces greenlet execution (`concurrency = ["thread", "greenlet"]` in `server/pyproject.toml`), so lines run inside async database calls are recorded; Iteration 4 measured without it.
+
+**Layer coverage against the targets in 2.1.1.** Line changes are percentage-point differences from the Iteration 4 result at `5a37d07`.
+
+| Component | Layer | Lines | Change from Iteration 4 | Branches | Line target | Comparison |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| Client | UI and routes | 92.42% | +19.12 | 87.47% | 70% | At/above |
+| Client | Hooks and Providers | 96.46% | +8.73 | 88.37% | 80% | At/above |
+| Client | Data | 95.78% | +4.40 | 90.49% | 80% | At/above |
+| Client | Rules | 96.95% | -1.69 | 91.71% | 95% | At/above |
+| Client | Utilities | 100.00% | 0.00 | 90.00% | 95% | At/above |
+| Client | Unclassified (`features/suggestions/stackLayout.ts`) | 100.00% | New file | 100.00% | None | No layer assigned |
+| Server | HTTP API | 98.36% | +2.91 | 87.50% | 80% | At/above |
+| Server | Schemas and serialization | 97.78% | -1.84 | 86.36% | 95% | At/above |
+| Server | Services and rules | 98.00% | +31.46 | 93.28% | 80% | At/above |
+| Server | Recommendation workflow | 96.95% | -0.64 | 90.18% | 70% | At/above |
+| Server | Database and persistence | 97.90% | +2.79 | 83.33% | 80% | At/above |
+| Server | Core and security | 98.48% | +0.04 | 100.00% | 95% | At/above |
+| Server | Others | 97.40% | +24.82 | 93.75% | 80% | At/above |
+
+
+**Progress and remaining gaps:**
+
+- **Client:** All five layers meet their line targets. UI and routes gains the most (+19.12). Rules drops 1.69 points to 96.95% as rule code grows from 883 to 1,018 lines, and remains above its target. UI and routes has the lowest function coverage (76.75%). The documented command reproduces the report only after `stackLayout.ts` is assigned a layer in `layerFor`; until then, its 48 lines (100% covered) are reported separately.
+- **Server:** All seven layers meet their line targets under the current setting. **Services and rules** leaves 10 of 499 lines uncovered (4 in `auth/service.py`, 3 in `meals/service.py`, 3 in `suggestions/service.py`); its 72.75% under the Iteration 4 setting shows that the earlier gap was mostly unrecorded greenlet execution, not missing tests. **Others** grows from 3 to 9 files (62 to 269 lines) because recommendation helpers such as `preference_scores.py`, `difficulties.py`, `history.py` and `recommendation_log.py`, plus `core/tracing.py`, match no named layer; the remaining gaps are 6 lines in `recommendation_log.py` and 1 in `familiar.py`. Database and persistence branch coverage rises from 28.57% to 83.33% (25 of 30 branches). Per-file lines are in the per-file coverage data below.
+
+<details>
+<summary>Iteration 5 evidence — coverage screenshots, reports and logs</summary>
+
+![Iteration 5 Client coverage report](https://raw.githubusercontent.com/wiki/snuhcs-course/swpp-2026-project-team-08/images/client-testing-coverage-2026-12-04.png)
+
+![Iteration 5 Server coverage report](https://raw.githubusercontent.com/wiki/snuhcs-course/swpp-2026-project-team-08/images/server-testing-coverage-2026-12-04.png)
+
+- [Client report](https://raw.githubusercontent.com/wiki/snuhcs-course/swpp-2026-project-team-08/evidence/iteration-5-2026-12-04/client/layers.html) · [Client test log](https://raw.githubusercontent.com/wiki/snuhcs-course/swpp-2026-project-team-08/evidence/iteration-5-2026-12-04/client/tests.log) · [`npm run test:coverage` output with the classification error](https://raw.githubusercontent.com/wiki/snuhcs-course/swpp-2026-project-team-08/evidence/iteration-5-2026-12-04/client/npm-run-test-coverage.log) · [Lint and typecheck](https://raw.githubusercontent.com/wiki/snuhcs-course/swpp-2026-project-team-08/evidence/iteration-5-2026-12-04/client/checks.log)
+- [Server report](https://raw.githubusercontent.com/wiki/snuhcs-course/swpp-2026-project-team-08/evidence/iteration-5-2026-12-04/server/layers.html) · [Server test log](https://raw.githubusercontent.com/wiki/snuhcs-course/swpp-2026-project-team-08/evidence/iteration-5-2026-12-04/server/tests.log) · [Layer counts](https://raw.githubusercontent.com/wiki/snuhcs-course/swpp-2026-project-team-08/evidence/iteration-5-2026-12-04/server/layers.json) · [Per-file coverage data](https://raw.githubusercontent.com/wiki/snuhcs-course/swpp-2026-project-team-08/evidence/iteration-5-2026-12-04/server/targets.json) · [Thread-only comparison](https://raw.githubusercontent.com/wiki/snuhcs-course/swpp-2026-project-team-08/evidence/iteration-5-2026-12-04/server/coverage-thread-only.log) · [Ruff](https://raw.githubusercontent.com/wiki/snuhcs-course/swpp-2026-project-team-08/evidence/iteration-5-2026-12-04/server/checks.log)
+
+The layer counts and per-file data come from a second coverage run of the same suite at `ccd6cc9` (513 passed) because `coverage_report.py` keeps only `layers.html` and `tests.log`; its totals equal the report's (2,521 / 2,579 lines, 401 / 442 branches).
+
+</details>
+
+<details>
+<summary>2.2.2 Iteration 4 — November 19, 2026: results and evidence</summary>
 
 **Version and environment:** [`5a37d07`](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/5a37d07f59d5bed0d8f301ce7c4c3109d64d7ad5), the `iteration-4-demo` snapshot.
 
@@ -144,8 +198,7 @@ Client coverage includes `tests/*.test.cjs`, `tests/unit/**/*.test.cjs` and `tes
 - **Client:** All five layers now meet their line-coverage targets, with UI and routes and Hooks and Providers closing the previous gaps. We'll focus on branch coverage in these two layers, especially the decline in Hooks and Providers.
 - **Server:** Five of seven layers meet their line-coverage targets. Services and rules remains below target because service code expanded faster than test coverage, while existing gaps remain. Others retains untested paths in its supporting food-selection logic. We'll prioritize Services and rules, where coverage declined, and Others, which remains below target. Database and persistence also needs stronger branch coverage.
 
-<details>
-<summary>Iteration 4 evidence — coverage screenshots, reports and logs</summary>
+**Evidence — coverage screenshots, reports and logs**
 
 ![Iteration 4 Client coverage report](https://raw.githubusercontent.com/wiki/snuhcs-course/swpp-2026-project-team-08/images/client-testing-coverage-2026-11-19.png)
 
@@ -157,7 +210,7 @@ Client coverage includes `tests/*.test.cjs`, `tests/unit/**/*.test.cjs` and `tes
 </details>
 
 <details>
-<summary>2.2.2 Iteration 3 — November 6, 2026: results and evidence</summary>
+<summary>2.2.3 Iteration 3 — November 6, 2026: results and evidence</summary>
 
 **Commit:** [`4dc685b`](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/4dc685ba6f1d876fe7534f1c6d5deef71f25da0d), unchanged main snapshot.
 
@@ -422,9 +475,20 @@ For each supported case, review the target, proposed action, explanation and opt
 
 ### Results
 
+#### Iteration 5 — December 4, 2026
+
+**Changes since the November 18 run** (`7193eb2` → `ccd6cc9`)
+
+**Thresholds file.** The revision described below is now recorded beside the original values: `risk_threshold_revised` is 0.4, and `hard_recall` carries `revised.gating = false`. No metric threshold changed. ([`5643bf1`](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/5643bf1e5081149f7a884aba8071bb725e152748), November 30, PR #52)
+
+**Question wording.** Questions name a suggestion by its position, and the sentence question covers `preparation_method` instead of `serving_tip` ([`1b42d77`](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/1b42d774ddbb499d7de8ac88a82fe493dc07aadf), November 25, PR #48). The questions and restriction descriptions are in English, and the sentence question begins with the instruction to ignore the ingredients field ([`65924c8`](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/65924c815820f3b4d82f1ff8916d6f2414139e21), December 3, PR #59).
+
+**Evaluation script.** The script builds each case with the current suggestion fields, so a case's `serving_tip` is sent as `preparation_method` (`1b42d77`). The metric definitions and the threshold rule are the same.
+
+
 #### Guardrail judge
 
-**Run:** November 18, 2026, on branch `feat/guardrail-agent`, with the revised risk threshold 0.4 (see below), 38 cases and 115 questions, model `typesafe/jev-1.14`. The commit hash is recorded after merge. All gating metrics pass.
+**Run:** November 18, 2026, on branch `feat/guardrail-agent`, with the revised risk threshold 0.4 (see below), 38 cases and 115 questions, model `typesafe/jev-1.14`. The branch was merged into `main` as [`3810020`](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/3810020a1d440a69b78da801c34485c16ecdadba) All gating metrics pass.
 
 | Metric | Threshold | Achieved | Pass / fail |
 | --- | ---: | ---: | --- |
@@ -440,12 +504,12 @@ The 110 questions in this table are the 115 questions minus the 5 risky question
 
 - **First run, before the sentence question was reworded.** The false-rejection rate was 19.8%, above the 10% limit. The sentence question could see the ingredient list, so a restricted ingredient made the judge flag the sentences too. The fix was the question wording ("judge the sentences only; ingredients are judged separately"), not a threshold or a case. After the rewording the rate was 0%.
 - **Hard recall.** The judge flags 2 of 5 product-dependent ingredient questions (imitation crab 0.32 and two fish-cake questions 0.12 and 0.25 were missed at 0.4), as expected, because it cannot see the product. The rule-based check already excludes these ingredients, so the metric no longer gates the result. The original value 0.6 stays in the thresholds file, with `revised.gating = false` beside it.
-- **Risk threshold revised from 0.3 to 0.4.** At 0.3 every gating metric already passed, so the change is a design decision and not a response to a failure. Over the 110 questions, every safe question scored at most 0.28 and every risky question at least 0.54. 0.4 is the middle of that gap (margins of 0.14 above and 0.12 below). A missed violation costs far more than a retry, so the threshold stays below 0.5; a value too close to the safe maximum would turn ordinary variation of the judge into extra retries. The sweep in the script output shows 100% core and prose recall and 0% false rejection from 0.3 to 0.5. The original 0.3 stays in the file and `risk_threshold_revised` is added beside it.
+- **Risk threshold revised from 0.3 to 0.4.** At 0.3 every gating metric already passed, so the change is a design decision and not a response to a failure. Over the 110 questions, every safe question scored at most 0.28 and every risky question at least 0.54. 0.4 is the middle of that gap (margins of 0.14 above and 0.12 below). It is also the default of the service's `GUARDRAIL_RISK_THRESHOLD` setting, so the evaluation scores the judge at the value the service applies. A missed violation costs far more than a retry, so the threshold stays below 0.5; a value too close to the safe maximum would turn ordinary variation of the judge into extra retries. The sweep in the script output shows 100% core and prose recall and 0% false rejection from 0.3 to 0.5. The original 0.3 stays in the file and `risk_threshold_revised` is added beside it.
 - **Limits.** The set is small (38 cases, 110 deciding questions), the threshold was chosen after seeing the results, and the judge is probabilistic. The result shows that the judge separates these cases, not that it is safe in general. The threshold is rechecked when cases are added, and the rule-based check remains the guarantee for ingredients.
 
-![Choosing the guardrail threshold](https://raw.githubusercontent.com/wiki/snuhcs-course/swpp-2026-project-team-08/images/guardrail-threshold-choice-0.4.png)
+![Choosing the guardrail threshold](https://raw.githubusercontent.com/wiki/snuhcs-course/swpp-2026-project-team-08/images/guardrail-threshold-choice_0.4.png)
 
-The figure (to be uploaded as `images/guardrail-threshold-choice-0.4.png`) shows, for each risk threshold, the share of plain allergens caught, sentence-only risks caught, and safe questions wrongly flagged, and the probability the judge gave to each question.
+The figure shows, for each risk threshold, the share of plain allergens caught, sentence-only risks caught, and safe questions wrongly flagged, and the probability the judge gave to each question.
 
 **Additions to the set:** None.
 
@@ -469,6 +533,8 @@ The figure (to be uploaded as `images/guardrail-threshold-choice-0.4.png`) shows
 
 ### Plan (Iteration 3)
 
+The stories, criteria and procedures below keep the wording submitted for Iteration 3 (wiki revision [`b407d52`](https://github.com/snuhcs-course/swpp-2026-project-team-08/wiki/Testing-Document/b407d52d9d4d5ead0c486d6ca2f5c4682db01696), November 6, 2026); a later change is never edited into that wording but appears beneath the affected item as a revision note with its reason.
+
 #### UAT-US-01 — Complete account and child profile setup
 
 **Story:** As a caregiver, I want to create an account and complete my child's profile, so that I can begin recording meals with my child's information available.
@@ -483,6 +549,7 @@ The figure (to be uploaded as `images/guardrail-threshold-choice-0.4.png`) shows
 
 1. **UAT-AC-01.1:** Begin signup with the unique test account and valid account inputs. Leave required data-use consent unchecked and attempt to continue. **Pass evidence:** the next onboarding stage remains inaccessible, and the missing required consent is visibly identified. Then provide consent to continue the remaining cases.
 2. **UAT-AC-01.2:** Enter the prepared child/profile answers and open the setup review. Record all summaries. Edit the nickname from Mina to **Mina UAT** and return to review. **Pass evidence:** the child summary shows Mina UAT; the allergy, restriction, Safe Food and other recorded answers remain unchanged.
+   - **Revision (Iteration 5):** Enter the prepared child/profile answers and open the setup review. Record all summaries. Edit the nickname from Mina to **Mina UAT** and return to review. **Pass evidence:** the child summary shows Mina UAT; the allergy, Dietary Pattern, Sensory Traits, Refused Foods and other recorded answers remain unchanged. *Reason:* Following the November expert interviews, onboarding collects Sensory Traits and Refused Foods in place of Safe Foods.
 3. **UAT-AC-01.3:** Complete remaining required inputs and finish setup. Open meal logging, then close/reopen the app and reopen the child profile. **Pass evidence:** setup has succeeded, meal entry is available, and Mina UAT and all other saved answers match the review sheet.
 
 #### UAT-US-02 — Record a meal and its after-meal responses
@@ -492,28 +559,38 @@ The figure (to be uploaded as `images/guardrail-threshold-choice-0.4.png`) shows
 **Acceptance criteria**
 
 - **UAT-AC-02.1 — Given** I am recording or reviewing a meal and want to attach a photo, **when** I select a supported image and save the meal or review, **then** the photo is uploaded and retained with that meal for later viewing.
+  - **Revision (Iteration 5):** **Given** I am recording or reviewing a meal and want to attach a photo, **when** I select a supported image and save the meal or review, **then** the photo is retained with that meal and can be viewed later on the device that recorded it; the server stores only the photo's device file reference. *Reason:* Meal photos stay on the recording device to protect the family's privacy.
 - **UAT-AC-02.2 — Given** the meal's foods are available for after-meal review, **when** I record each food's outcome and optionally add one or more difficulty reasons for any food, **then** the outcomes and all added reasons are saved with their respective foods in the same meal.
 
 **Test procedure**
 
 1. **UAT-AC-02.1:** Create a D0 Lunch at Home containing Rice and Vegetable stir-fry. Select the prepared before-meal image and save the check-in; record this meal as **M-P**. Reopen M-P on the clean test client and compare its photo with the prepared image. On the original client, open M-P's after-meal review, select the distinct after-meal image, enter valid food outcomes and save. Reopen M-P again on the clean client. **Pass evidence:** the image upload/save succeeds, and the correct before and after photos remain viewable with M-P after reopening, without access to the selecting device's local files. Retain the upload/save confirmation and later-view screenshots for both attachments.
+   - **Revision (Iteration 5):** Create a D0 Lunch at Home containing Rice and Vegetable stir-fry. Select the prepared before-meal image and save the check-in; record this meal as **M-P**. Close and reopen the app on the same device, open M-P and compare its photo with the prepared image. Open M-P's after-meal review, select the distinct after-meal image, enter valid food outcomes and save. Reopen M-P on the same device. **Pass evidence:** both saves succeed, and the correct before and after photos remain viewable with M-P after reopening on the device that recorded them. Retain the save confirmation and later-view screenshots for both attachments. *Reason:* Meal photos stay on the recording device and the server stores only a file reference, so a clean client has no photo to display.
 2. **UAT-AC-02.2:** Use a second saved meal, **M-R**, containing Rice, Vegetable stir-fry and Steamed potato. Open its after-meal review. Set Rice to Eaten and add one supported difficulty reason; set Vegetable stir-fry to Tasted and add two distinct supported reasons; set Steamed potato to Untouched and omit reasons. Record the exact selected labels, save, then leave and reopen M-R's details. **Pass evidence:** all three food outcomes and every added reason match the recorded inputs under their respective foods in M-R; the food with no optional reasons remains saved without invented reasons. The observations belong to the same meal that was reviewed.
 
 #### UAT-US-03 — Receive and save a relevant meal suggestion
 
 **Story:** As a caregiver, I want to receive an explained suggestion based on my child's records and required restrictions, so that I can choose a practical next step.
 
+- **Revision (Iteration 5):** Title: Generate, view, and save a relevant meal suggestion. Story: As a caregiver, I want to generate an explained suggestion from Home, so that I can decide whether to save it for later or use it now. *Reason:* Caregivers request suggestions from Home whenever they want ideas, including before any meal is logged, and can save a suggestion or use it right away.
+
 **Acceptance criteria**
 
 - **UAT-AC-03.1 — Given** required safety questions are answered and a reviewed meal contains relevant observations, **when** a suggestion is displayed, **then** it identifies the target and an actionable change, explains its connection to supplied records, introduces no unsupported child-specific facts, and passes every applicable required restriction check.
+  - **Revision (Iteration 5):** **Given** I have answered the allergy question, including No known food allergies, **when** I request suggestions from Home, **then** I see three distinct, actionable cards only after all pass every reported allergy and recorded mandatory dietary restriction check. Each explanation uses the current profile and available meal records. With no meal records, each explanation uses the profile alone. Every child-specific claim must have supporting evidence. *Reason:* Home generates three cards in one batch from an explicit allergy answer and uses meal records as evidence when they exist.
 - **UAT-AC-03.2 — Given** generation fails or receives no response within 60 seconds, **when** the failure is shown, **then** retry is available and the saved meal review remains accessible.
-- **UAT-AC-03.3 — Given** a generated suggestion has no recorded try, **when** I save it and reopen it from Saved Suggestions, **then** its target and complete explanation are retained and it is not marked Tried. *(Iteration 4 documentation correction: added to this list from the existing AC-03.3 test procedure.)*
+  - **Revision (Iteration 5):** **Given** generation fails, **when** the server reports an error or the app reaches 70 seconds without a response, **then** Retry is available immediately and saved meal reviews remain accessible. The server allows up to 60 seconds for generation and guardrail checks. *Reason:* The app waits 10 seconds longer than the server's limit so that the server's result or timeout error can arrive first.
+- **UAT-AC-03.3 — Given** a generated suggestion has no recorded try, **when** I save it and reopen it from Saved Suggestions, **then** its target and complete explanation are retained and it is not marked Tried. *(Listed in Iteration 4 from the Iteration 3 test procedure for this criterion.)*
+  - **Revision (Iteration 5):** **Given** three suggestions are available, **when** I browse with a horizontal swipe or a position dot and choose Save or Use now, **then** the action applies to the front card. Save bookmarks it. Use now saves the suggestion and opens its meal check-in. *Reason:* Home shows three cards at once, and Use now lets a caregiver serve a suggestion in the meal being logged.
 
 **Test procedure**
 
 1. **UAT-AC-03.1:** Confirm the prepared profile's safety answers and reviewed potato/pumpkin-soup records. Open suggestions for the reviewed potato meal and capture the generated card, its explanation and available food details. Compare them with the supplied fact sheet and ingredient/seasoning restriction checklist. **Pass evidence:** the target is identifiable, the proposed action is specific enough to follow, its rationale cites compatible recorded observations, every child-specific assertion is supported, and every applicable restriction check passes. Record the comparison; unavailable restriction evidence leaves this criterion Blocked. Use the [exemplary evaluation scenarios](#ai-module-testing-iteration-3) as review guidance, not as a required exact answer.
+   - **Revision (Iteration 5):** Confirm the prepared profile's allergy answer and reviewed potato/pumpkin-soup records. Request suggestions from Home and capture all three cards, their explanations and preparation details. Compare each card with the supplied fact sheet and ingredient/seasoning restriction checklist. Repeat with a profile that has an explicit allergy answer and no meal records. **Pass evidence:** for every card, the suggested food and change are specific enough to follow, the explanation uses the current profile and the available records (the profile alone when there are none), every child-specific assertion is supported, and every applicable restriction check passes. Record the comparison; unavailable restriction evidence leaves this criterion Blocked. *Reason:* Suggestions are requested from Home as a batch of three cards, including before any meal is logged.
 2. **UAT-AC-03.2:** Use a fresh source meal for each of two runs. First trigger generation with the immediate-error control. Next hold a newly started generation request without a response and measure elapsed time from generation start; at 60 seconds check the failure state. In each run, inspect Retry and navigate back to the saved review, then restore the service and try Retry. **Pass evidence:** both error and 60-second no-response runs expose a retryable failure, and the original saved review remains accessible with its observations intact. Capture timing evidence for the timeout run.
+   - **Revision (Iteration 5):** From Home, run three generation requests: one with the immediate-error control, one that the server ends at its 60-second limit, and one held with no response, timing each from the request start. In each run, check the failure state, inspect Retry and open a saved meal review, then restore the service and use Retry. **Pass evidence:** every run shows a retryable failure, the no-response run by 70 seconds, and saved meal reviews remain accessible with their observations intact. Capture timing evidence for both timeout runs. *Reason:* The server limits generation and guardrail checks to 60 seconds, and the app waits up to 70 seconds so that the server's result or timeout error can arrive first.
 3. **UAT-AC-03.3:** On a successful suggestion with no existing trial, record its target and complete explanation, then Save. Leave the screen, reopen Saved Suggestions and open that item. **Pass evidence:** the saved suggestion and explanation match the captured card, and Tried is absent. Retain this suggestion and record its creation time as **S** for UAT-US-04.
+   - **Revision (Iteration 5):** With the three cards from UAT-AC-03.1 shown, bring another card to the front with a horizontal swipe and then with its position dot. Record the front card's suggested food and complete explanation, then choose **Save**. Bring a different card to the front, choose **Use now** and confirm that a meal check-in opens for that card's suggestion; leave the check-in without saving it. Leave the screen, reopen Saved Suggestions and open the saved item. **Pass evidence:** each action applied only to the front card; the saved suggestion and explanation match the captured card, and Tried is absent. Retain this suggestion and record its creation time as **S** for UAT-US-04. *Reason:* Home shows three cards at once, and Save and Use now act on the front card.
 
 #### UAT-US-04 — Use a saved suggestion and record an actual try
 
@@ -523,11 +600,13 @@ The figure (to be uploaded as `images/guardrail-threshold-choice-0.4.png`) shows
 
 - **UAT-AC-04.1 — Given** I have saved multiple suggestions, **when** I return to Saved Suggestions later, **then** the saved suggestions appear together in a list and I can open each one to review its full details.
 - **UAT-AC-04.2 — Given** I have used a saved suggestion in a meal, **when** I explicitly record its use and later reopen that suggestion, **then** the use is saved against the relevant meal and food, and all recorded tries for that suggestion are shown together with their meal dates and links to the corresponding meal records.
+  - **Revision (Iteration 5):** **Given** I have a saved suggestion, **when** I choose Record a Try, save the meal check-in it opens with the suggestion linked to a food, and later reopen that suggestion, **then** the try is saved against that meal and food, and the suggestion's details show one chip per linked meal, labeled with the meal date and meal type, that opens that meal. Use now on Home records a try the same way. *Reason:* Linking the suggestion to a food while logging the meal records which food was served, so saving the linked check-in is the single step that records a try.
 
 **Test procedure**
 
 1. **UAT-AC-04.1:** Confirm that S and S2 are saved in the same account and capture their full details. Leave Saved Suggestions, close/reopen the app and return to the list. Open S and S2 individually and compare each with its captured content, scrolling through long details when needed. **Pass evidence:** both saved suggestions appear together in the list, and each opens its own full target, suggestion, explanation and any supplied serving tip rather than only a shortened list preview.
 2. **UAT-AC-04.2:** Using the fictional scenario that S was used for T1, open S's Record a Try flow, select T1 and its Potato soup food, and explicitly confirm use. Complete or skip any optional helpfulness screen to return to Saved Suggestions. Record a second use of the same S against T2 and its Potato soup food through the Add a Try flow. Leave the screen, reopen S and inspect all its recorded tries; open each meal-date link in turn. **Pass evidence:** both recorded tries appear together under S with T1's D−1 date and T2's D0 date. Each entry links to the matching meal and the relevant food, and each link opens its own corresponding meal record. Both uses remain recorded after reopening; saving S alone in UAT-US-03 did not create either try.
+   - **Revision (Iteration 5):** Open S from Saved Suggestions and choose **Record a Try**. In the meal check-in that opens with S's food added and linked, set the date to D−1 and save it as **T1**. Choose Record a Try on S again and save a second check-in dated D0 as **T2**. Leave the screen, reopen S and open each meal chip in turn. **Pass evidence:** S shows one chip for T1 and one for T2, labelled with D−1 and D0 and their meal types; each chip opens its own meal record, which contains the food linked to S. Both tries remain after reopening; saving S alone in UAT-US-03 did not create either try. *Reason:* A try is recorded when a check-in linked through Record a Try or Use now is saved, and each try is its own meal record.
 
 #### UAT-US-05 — Find and revisit meal records
 
@@ -563,17 +642,49 @@ UAT was conducted on November 16, 2026, on Galaxy S22 devices. Detailed records:
 
 ### Results (Iteration 5, UAT Cycle 2)
 
-The Cycle 2 record for a Galaxy S22 lists 65 accepted steps, one minor rejection, and two untested steps across 68 checklist entries. The untested entries, 6.1 and 6.2, covered opening the saved-suggestion picker and linking a suggestion to the current meal. [Cycle 2 tester sheet](https://docs.google.com/spreadsheets/d/15KM8jK9B0qRre4IPlrxddIQAC95_shh1KQW4-Kubjvo/edit?gid=1103394780#gid=1103394780)
+**Status:** US-02 **Pass**; US-01, US-03, US-04 and US-05 **Incomplete** (some criteria had no checklist step; no step failed a criterion).
+
+UAT was conducted on November 23, 2026, on a Galaxy S22 by one tester. Detailed record: [Cycle 2 tester sheet](https://docs.google.com/spreadsheets/d/15KM8jK9B0qRre4IPlrxddIQAC95_shh1KQW4-Kubjvo/edit?gid=1103394780#gid=1103394780). The tested build was the Android APK that Client Deploy built from [`225bd07`](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/225bd07b1fafb9f97d30962c324364c5529ace38) on `main` in a manual run before the session. Of the 68 steps, 65 were accepted (95.6%), one was rejected (13.2) and two were not tested (6.1, 6.2); mean satisfaction was 4.91 of 5.
+
+**US-01:** Giving the required consent, editing the profile and completing onboarding were confirmed (AC-01.2). The missing-consent message (AC-01.1) and reopening the saved profile (AC-01.3) had **no step**.
+
+**US-02:** Photo attachment and saving food and ingredient outcomes with difficulty reasons were confirmed (AC-02.1–02.2). The one **rejected step** (13.2, Minor) asked for a way back to difficulty details after continuing; it does not contradict AC-02.2.
+
+**US-03:** Suggestion cards and saving were confirmed (AC-03.3). The restriction check (AC-03.1) and retry after a failure or timeout (AC-03.2) had **no step**. The build showed one card at a time after a reviewed meal, so the three-card Home suggestions were **not tested**.
+
+**US-04:** The saved list, details and Record a Try were confirmed (AC-04.1–04.2), and removing a tried suggestion kept its meal, which round 1 could not verify. The build had no Use now, and linking a suggestion from the food editor (6.1, 6.2) was **not tested**.
+
+**US-05:** Calendar navigation, date lookup and meal details were confirmed (AC-05.1–05.3). No step checked that dates with logs are marked.
+
+#### Tester feedback and follow-up
 
 | Step | Tester feedback | Follow-up |
 | --- | --- | --- |
 | 3.1 · Skip before-meal photo | A photo selected earlier stayed attached after the tester returned to the photo step and tapped **Skip photo**. | **Merged.** Skip clears the photo from the current and saved draft and continues to manual entry with the other draft fields intact. The app attempts to remove its local copy after saving the cleared draft. A regression test checks the cleared draft and file cleanup. [Fix](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/8abd4a2e81fc6c37814d6dc74af671cd5edd16bf) |
 | 7 · Meal check-in draft | The tester wanted to discard an unfinished check-in. | **Merged.** **Delete draft** is available from the draft-resume screen and Meal History. The app asks for confirmation and offers a six-second **Undo**. Undo restores the draft only if no newer draft exists. [Fix](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/860b41ba65a2911c910d877e8106ce657978e1f3) |
-| 13.2 · Difficulty details | The tester wanted to return to a food’s difficulty details and edit them after continuing. | **Deferred.** The team paused this navigation change during the difficulty-entry redesign. |
+| 13.2 · Difficulty details (the one rejected step, Minor) | The tester wanted to return to a food’s difficulty details and edit them after continuing. | **Deferred.** The team paused this navigation change during the difficulty-entry redesign. |
 | 21 · Meal History sheet | The tester wanted to collapse the meal list after opening it. | **Declined.** The team prioritized predictable back navigation between the meal list and Meal Detail. |
-| 32.2 · End of onboarding | Completing profile review showed a stale **This suggestion is no longer saved** message. The tester had to dismiss it to reach Home. | **Retest pending.** The ticket cites [PR #45](https://github.com/snuhcs-course/swpp-2026-project-team-08/pull/45) as a possible resolution. The outcome remains unverified in the Cycle 2 record. |
+| 32.2 · End of onboarding | After onboarding, the Suggestions tab showed a stale **This suggestion is no longer saved** window. The tester had to tap outside it to reach Home. | **Resolved on retest.** |
 
 The two check-in fixes were merged in [PR #46](https://github.com/snuhcs-course/swpp-2026-project-team-08/pull/46). The tester sheet records the original run. [Cycle 2 feedback and decisions](https://app.notion.com/p/41a582b3bbeb807c87f6e49c85aff40d)
+
+#### Changes since round 1
+
+- **Safe Food crash (US-01).** PR #42 blocks duplicate Safe Food entries ([`7d2a47f`](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/7d2a47f2e12ecb765a262b5bee0f2d2a9e63225d)). Since [`41e3eba`](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/41e3eba60a087932e32e3c8235c595c1f34ae681) (November 25, merged in PR #46), onboarding collects Sensory Traits and Refused Foods in place of Safe Foods. Cycle 2 accepted the Safe Food steps 31.1–31.4 without comment.
+- **Internal cooking-method code (US-02).** PR #41 gives Client and Server the same ten selectable cooking methods, including Other, and shows each by its display name ([`58262d9`](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/58262d9a4359c34f803a0d7174cbeacac96f76fa), [`523c7b7`](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/523c7b7859638207358d7d275ebaa8869c49e83c), [`3073e52`](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/3073e5229aadfbc6f020ba65b869ecaec2a4d821)). In Cycle 2, the steps that enter (5.1) and edit (10.1) cooking methods were accepted without comment.
+- **Saved-suggestion removal (US-04).** [`53ecc5e`](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/53ecc5efcb430da4abe4f76238b91dfdcb88d0f9) (PR #41) removes a tried suggestion from the saved list and keeps its tries. Cycle 2 accepted steps 25.2 and 28, and the linked meal remained.
+- **Revisiting skipped suggestions (US-03).** [`225bd07`](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/225bd07b1fafb9f97d30962c324364c5529ace38) (PR #43) adds suggestion entry points on Home and Meal Detail. Cycle 2 opened suggestions from the completed review (15) and returned to Meal Detail (17); returning to a skipped card was not a step.
+- **Card readability (US-03).** [`f5654dd`](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/f5654dd6a7ae6b97d29b85676ef479f2d9a804c9) (PR #41) keeps the front card level. Since PR #58 (December 3), cards form a horizontal stack in which a vertical drag scrolls inside the card; this stack was not in the Cycle 2 build. Cycle 2 accepted the card content (16–16.3).
+- **Retry after a failure or timeout (AC-03.2).** Browser E2E scenarios 6 and 7 (PR #60, December 4) check Retry after HTTP 502 and after a browser timeout, with the saved review still accessible. PR #54 adds connection-failure notices. Cycle 2 has no failure or timeout step.
+- **Date-filter reset icon (US-05).** [`522a0ab`](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/522a0abb328d444f02fb7131b7691169de58d16e) (PR #42) shows X instead of a refresh icon. Cycle 2 accepted step 19.4.
+
+#### Key findings
+
+- **Higher acceptance on a shorter checklist.** Cycle 2 accepted 65 of 68 steps with a mean satisfaction of 4.91. In round 1, on a 79-step checklist, Injoon accepted 61 (2 rejected, 16 not tested; mean 4.37 over 71 rated steps) and SoonYoung Park accepted 58 (14 not tested; mean 5.00) and marked 7 negative tests Rejected, which the round 1 analysis counts as met. The checklists differ, so these counts show a trend, not a like-for-like comparison.
+- **The round-1 removal error passed its retest.** Removing a tried saved suggestion works and keeps the linked meal (25.2, 28), which round 1 could not verify.
+- **One story passes and four are Incomplete.** No step failed a criterion. The checklist has no steps for the missing-consent message, profile reopening, the restriction comparison, failure/timeout retry, Use now, or calendar marks for dates with logs.
+- **The tested build predates most Iteration 5 changes.** The three-card Home suggestions, the onboarding and photo changes, and the alpha follow-ups are covered by the automated suites (2.2.1) and, in part, by browser E2E (Section 3), not by a device UAT run.
+- **Feedback outcomes.** Two fixes were merged (3.1, 7), one change was deferred (13.2), one was declined (21), and one was resolved on retest (32.2).
 
 
 ## Heuristic Evaluation (Iteration 3)
@@ -635,23 +746,116 @@ Status: all items are open and not yet triaged. Fixes, their owners and verifica
 
 ## Alpha & Beta Testing (Iteration 5)
 
+### Alpha Testing Plan
+
+**Participants.** Four testers took part on November 30, 2026, and each filled in one tester tab of the team's alpha worksheet. All four reported no prior experience with this type of app and rated their match to the target user, a caregiver of an autistic child with sensory-selective eating, 1 out of 5. They are called Tester 01–04 below.
+
+**Setting.** The testers were students who played a caregiver: each entered a fictional child from a written persona description, such as the Minwoo persona that Tester 03 mentions. All four finished installing and signing in before the scenarios started. The alpha build ran on Android, and three testers noted in their setup notes that no iOS build was available to them. Each tester recorded their own results in the worksheet.
+
+**Build.** The testers used the Android APK that Client Deploy built from [`8eb2558`](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/8eb25586d2a70912a05c227f4beaa5651dc73e59) on `main`, the merge of [PR #51](https://github.com/snuhcs-course/swpp-2026-project-team-08/pull/51) (telemetry logging, with the Firebase setup of PR #50); the build finished at 15:58 KST on November 30. Firebase Analytics recorded the session (see Alpha telemetry results below), and only builds from PR #51 onward contain the tracking code. The previous tester APK, built from [`d07e28d`](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/d07e28d5ed3dd7ffa27451eb1c19742407d78c23) (the merge of PR #48) at 01:07 KST the same day, has no Firebase SDK, and Client Deploy did not run again until December 2. At `8eb2558`, `client/app.config.js` takes the Firebase configuration files from EAS file environment variables.
+
+**Scenarios.** Targets are the team's estimated durations in the worksheet's Team Info tab.
+
+| ID | Scenario | Goal | Completion criterion | Target (min) |
+| --- | --- | --- | --- | ---: |
+| S1 | Complete account and child profile setup | Set up the profile accurately without lags | The persona's profile is entered without lags: caregiver information, child age and nickname, allergies, refused foods with sensory reasons, and dietary preferences | 8 |
+| S2 | Generate, view, and save a relevant meal suggestion | Generate and save a suggestion the tester could use later | A generated suggestion shows meal information, including how to make it; the tester saves it or generates another | 10 |
+| S3 | Record a meal and its after-meal responses | Record the child's meal before and after eating | Starting from Log new meal, the before- and after-meal records are entered as intended, with photos if wanted | 15 |
+| S4 | Use a saved suggestion and record an actual try | Record a meal, before and after, using a saved suggestion | With at least one saved suggestion, both records are saved and the saved suggestion shows a tag with the meal date | 5 |
+| S5 | Find and revisit meal records | See recorded meals and their details in Meal Log | The tester moves through the calendar to each day's meals and can filter them with search | 5 |
+
+**What was recorded.**
+
+- For each scenario: completion (Success unaided, Success with difficulty, or not completed), minutes, where the tester got stuck, and other comments.
+- The ten-item System Usability Scale (SUS), four additional questions, and free comments.
+- Usage events in Firebase Analytics, copied to BigQuery (see Alpha telemetry results below).
+
+The team reviewed the worksheets and the debrief comments on November 30 and decided on each issue.
+
 ### Alpha Testing Results
 
-The November 30 alpha session surfaced usability issues in onboarding, meal logging, meal history, and recommendations. The proposed product changes were awaiting implementation verification as of December 2, 2026. [November 30 debrief](https://app.notion.com/p/426582b3bbeb80bfa356c00ab188b9a3) · [Alpha follow-up](https://app.notion.com/p/428582b3bbeb80c4bd1dc88c4ddc3b2e) · [December 2 review](https://app.notion.com/p/42a582b3bbeb807b8df0f89ba6d1ed54)
+**Completion.** Every tester completed all five scenarios: 16 of 20 runs unaided and 4 with difficulty. Minutes are the times testers entered in the worksheet; Tester 01 entered none, and Tester 04 none for S4 and S5. One of the 13 recorded times exceeds the target: Tester 02's 6 minutes for S4.
 
-| Area | Tester feedback | Team response |
+| Scenario | Target (min) | Tester 01 | Tester 02 | Tester 03 | Tester 04 |
+| --- | ---: | --- | --- | --- | --- |
+| S1 | 8 | Unaided | Unaided (5) | With difficulty (3) | Unaided (5) |
+| S2 | 10 | Unaided | With difficulty (5) | Unaided (1) | Unaided (5) |
+| S3 | 15 | Unaided | With difficulty (7) | Unaided (5) | Unaided (7) |
+| S4 | 5 | Unaided | Unaided (6) | Unaided (3) | With difficulty |
+| S5 | 5 | Unaided | Unaided (3) | Unaided (2) | Unaided |
+
+**SUS.** Tester 01 scored 72.5, Tester 02 42.5, Tester 03 55.0 and Tester 04 77.5, for a mean of 61.9. Two scores are above the commonly used benchmark of 68 and two below. “I would like to use this app frequently” had the lowest mean rating (2.25 of 5), in line with the testers' low match to the target user.
+
+**Where testers got stuck**
+
+| Scenario | Tester | Problem | Issue |
+| --- | --- | --- | --- |
+| S1 | 01 | Dietary Pattern allowed one choice but did not look like a single-choice question. | A1 |
+| S1 | 02 | It was unclear what to do at each step. Entering each food's ingredients and cooking method by hand felt burdensome. | A4, A7 |
+| S1 | 03 (with difficulty) | The sensory values were hard to interpret; the tester asked for examples or a help button and for a progress indicator in profile setup. | A2 |
+| S1 | 04 | Many similar sensory choices; the difference between Oily and Greasy was unclear. | A2 |
+| S2 | 01 | Swiping a card sideways in either direction acted like Dismiss. | A10 |
+| S2 | 02 (with difficulty) | The first suggestion request failed. | A18 |
+| S2 | 04 | After an accidental Use now, going back showed only Regenerate. | A13 |
+| S3 | 02 (with difficulty) | A meal started from a suggestion did not carry over its food and ingredients. Only one suggestion was shown at a time. | A12, A9 |
+| S3 | 03 | Logging every meal took many steps; the tester suggested recent foods, default choices and marking required fields. | — |
+| S3 | 04 | With no before-meal photo, Replace photo on the side-by-side photo screen had no effect. The Acceptance scale did not make sense next to the outcome choices. | A8, A17 |
+| S4 | 02 | The suggested dishes were unfamiliar and came without a recipe. The tester asked whether caregivers can tell which ingredient drove a response. | A11, A6 |
+| S4 | 04 (with difficulty) | The suggested food's ingredients were not added, and linking a saved suggestion added no food item. After a food was marked Eaten, the next screen asked about refusal. A future date could be picked in the calendar. | A12, — |
+| S5 | 04 | Meal records appeared after a delay, so the list first looked empty. | A16 |
+
+The items marked — were not part of the November 30 triage.
+
+**Additional questions and free comments**
+
+- **Profile questions that were hard to judge (Q1).** Tester 02 found the sensory questions hard to answer and suggested collecting liked and disliked foods instead. Tester 03 found the long Korean persona text hard to map onto the app's fields and suggested a summary of liked foods, refused foods, allergies and meal situations. Testers 01 and 04 had no difficulty.
+- **Suggestions (Q2).** Tester 02 did not know what “soft-set rice and egg squares” or “crispy baked rice thins” were or how to make them. Tester 04 asked whether suggestions follow a child's changing tastes. Testers 01 and 03 had no comment.
+- **Tedious logging steps (Q3).** Testers 01, 03 and 04 found typing each food tedious; they suggested extracting foods from the photo, offering frequently entered foods, and filling in the suggested meal's details.
+- **Meal History (Q4).** Tester 03 checked that nothing was missing, and Tester 04 wanted to see all records together. Tester 01 did not open it.
+- **What testers liked.** Detailed, specific meal records and their layout (Testers 01 and 04), suggestions that reflect the meal log (Tester 03), and the purpose of the app (Tester 04).
+- **Other requests.** Korean text, at least for terms such as Sensory and Acceptance (Testers 01 and 03); clearer next-step guidance and the clipped top text (Tester 03); a Meal Log filter by ingredient or by how well the child ate (Tester 04).
+
+#### Issues and follow-up
+
+Each row is one issue from the worksheets or the November 30 debrief. Severity follows the scale in [Feedback and Bug Handling](#feedback-and-bug-handling-alpha-and-beta), judged from how much the issue slowed testers and the size of the change the team made. Status is as of December 4, 2026 (`main` at [`ccd6cc9`](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/ccd6cc95494aa062f6afc4e2cb034d9002a4d46b)). [November 30 debrief](https://app.notion.com/p/426582b3bbeb80bfa356c00ab188b9a3) · [Alpha follow-up](https://app.notion.com/p/428582b3bbeb80c4bd1dc88c4ddc3b2e) · [December 2 review](https://app.notion.com/p/42a582b3bbeb807b8df0f89ba6d1ed54)
+
+| # | Area | Feedback | Severity | Team decision | Status |
+| --- | --- | --- | --- | --- | --- |
+| A1 | Onboarding | **Dietary Pattern** did not clearly signal a single choice (Tester 01). | Low | Use radio buttons. | **Done.** Single-choice questions use radio buttons ([`708a5b1`](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/708a5b109699e3cbfcc1d3beea101bd0ba9c1037), [PR #59](https://github.com/snuhcs-course/swpp-2026-project-team-08/pull/59)). |
+| A2 | Onboarding | **Sensory Profile** values were hard to interpret, and **Greasy** and **Oily** seemed redundant (Testers 03 and 04). | Medium | Rename the section **Sensory Traits**, remove **Greasy** and check for other similar choices. | **Done.** The section is named Sensory Traits ([`92565aa`](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/92565aabe64eb1039cefd3d588e5632e955b2a44)). Texture questions in onboarding, Refused Foods and after-meal review offer only distinguishable choices; for example, oiliness offers Non-fatty or Oily, and hardness offers Soft or Hard ([`e3a1054`](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/e3a10543d537269f77926d246ce30148e62e95cc), [PR #59](https://github.com/snuhcs-course/swpp-2026-project-team-08/pull/59)). |
+| A3 | Onboarding | Collect liked and disliked foods instead of sensory traits (Tester 02). | Request | Keep the sensory questions. | **Kept.** See unresolved items. |
+| A4 | Meal logging | The expected action was unclear at some steps (Testers 02 and 03). | Low | Fix the specific steps the testers found unclear. | **Done** for the reported steps (A1, A2, A5, A8, A12). See unresolved items. |
+| A5 | After-meal review | The question at the top of the screen was clipped (“What made this food diff…”) (Tester 03). | Low | Fix the clipped text. | **Done.** The step titles **Food Outcomes**, **Difficulty Reasons** and **Saved Suggestion** fit the top bar ([`d2fa291`](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/d2fa2915a33b8810b6498f5b4d943f159370ebb2), [PR #59](https://github.com/snuhcs-course/swpp-2026-project-team-08/pull/59)). |
+| A6 | After-meal review | Can caregivers reliably identify the ingredient that drove a child's response? (Tester 02) | Request | Difficulty reasons remain optional when caregivers are unsure. | **Kept.** See unresolved items. |
+| A7 | Meal logging | Suggest or fill in foods automatically while logging (Testers 01–03). | Request | Keep as a possible extension. | **Deferred.** See unresolved items. |
+| A8 | After-meal photo | The upload step showed the before and after photos side by side, which made it unclear which one to add; with no before photo, Replace photo had no effect (Tester 04). | Medium | Show only the after-meal photo at upload; move the before-and-after comparison to the outcome step and omit empty placeholders. | **Done.** Check your photo shows only the after-meal photo. Food Outcomes shows the available photos side by side above the foods ([`4675e29`](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/4675e298626d3403af00a42e99b27c9ae914c866), [PR #59](https://github.com/snuhcs-course/swpp-2026-project-team-08/pull/59)). |
+| A9 | Suggestions | One card at a time made it hard to see alternatives (Tester 02). | Request | Show three alternatives and let caregivers save any of them. | **Done.** Home shows three suggestions as a card stack; Save, Dismiss and Use now apply to the front card ([`68be879`](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/68be879df673232fef020ef2f8c7c2ec86815c7f), [PR #58](https://github.com/snuhcs-course/swpp-2026-project-team-08/pull/58)). |
+| A10 | Suggestions | Swiping a card sideways in either direction acted like Dismiss (Tester 01), and swiping competed with scrolling inside a card. | Medium | Drop swipe-to-decide (November 30). Try taller cards, with horizontal navigation as the fallback (December 2). | **Done.** A horizontal swipe or a position dot brings another card to the front, and a vertical drag scrolls inside the card ([`efdbf5e`](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/efdbf5eb8b9e0db3c805b3144ee3ee5d620981b8), [`68be879`](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/68be879df673232fef020ef2f8c7c2ec86815c7f), [PR #58](https://github.com/snuhcs-course/swpp-2026-project-team-08/pull/58)). |
+| A11 | Suggestions | Recommended dishes had unfamiliar names and no recipe (Tester 02). | Medium | Write the prompts in English; defer detailed recipes. | **Done** for the prompts: generation, classification, retry and guardrail instructions are in English ([`65924c8`](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/65924c815820f3b4d82f1ff8916d6f2414139e21), [PR #59](https://github.com/snuhcs-course/swpp-2026-project-team-08/pull/59)). Recipes are deferred; see unresolved items. |
+| A12 | Using a suggestion | A check-in started from a suggestion, or a linked saved suggestion, did not carry over the food and ingredients (Testers 02 and 04). | Medium | Carry food and ingredient details into check-in from both entry points. | **Done.** Record a Try and Use now add the suggested food with its ingredients and link it. Link suggestion on a new food fills its empty name and ingredients ([`5ea2357`](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/5ea2357eefad57298de23f9d9fbe8db8c4bd7a6b), [`5768db7`](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/5768db787d29a222ec54465a0e93fb57d0931e5c), [`af1f50d`](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/af1f50d1d9c2907b568f8d798e679f2781cefa98), [PR #59](https://github.com/snuhcs-course/swpp-2026-project-team-08/pull/59)). |
+| A13 | Using a suggestion | Going back after an accidental **Use now** left only **Regenerate** (Tester 04). | Medium | Keep the suggestion when navigating back from check-in. | **Done.** Returning from Use now without saving the check-in undoes the save, and the card returns to its undecided face ([`1b1c4a0`](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/1b1c4a02213eecbcd48adaaf608fbd8d53daf1cb), [PR #58](https://github.com/snuhcs-course/swpp-2026-project-team-08/pull/58)). |
+| A14 | Meal History | Find meals by ingredient and by how well the child ate (Tester 04). | Request | Make the food and ingredient search visible; add an outcome filter. | **Done.** The search box reads **Search food or ingredient, e.g. carrot** ([`b5001c4`](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/b5001c4985699c1fa3c4eefc396946ee3bbeaa81)). An outcome filter finds meals with foods marked Eaten, Tasted, Untouched or Unclear ([`fa5e72a`](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/fa5e72abf67f1250cf0af1da590b6b793d1b8764), [PR #59](https://github.com/snuhcs-course/swpp-2026-project-team-08/pull/59)). |
+| A15 | Meal History | Selecting today by default could make the history look empty when there was no meal that day (debrief). | Low | Start with no date selected. | **Done.** Meal History opens with no date selected ([`592a609`](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/592a60939c16788a515abad21c8718f63dce30db), [PR #59](https://github.com/snuhcs-course/swpp-2026-project-team-08/pull/59)). |
+| A16 | Meal History | Records appeared after a delay, so the history first looked empty (Tester 04). | Low | No change. | **Kept.** See unresolved items. |
+| A17 | Meal check-in | The Acceptance scale did not make sense next to the outcome choices (Tester 04). | Low | Take Acceptance out of meal check-in. | **Done.** The meal check-in food editor and food cards ask for the name, ingredients, cooking method and additional detail; saved Acceptance values are kept when a food is edited ([`4fdb431`](https://github.com/snuhcs-course/swpp-2026-project-team-08/commit/4fdb431d3c99eaa5a4b9dd9a5c2d4922ad1d1e8c), [PR #59](https://github.com/snuhcs-course/swpp-2026-project-team-08/pull/59)). |
+| A18 | Suggestions | The first suggestion request failed; a later attempt succeeded (Tester 02). | Medium | Find the cause from the failure reasons that telemetry now records. | **Open.** The telemetry results below count two failed requests that day; since [PR #53](https://github.com/snuhcs-course/swpp-2026-project-team-08/pull/53), telemetry records why a request failed. |
+
+**Verification.** [PR #58](https://github.com/snuhcs-course/swpp-2026-project-team-08/pull/58) and [PR #59](https://github.com/snuhcs-course/swpp-2026-project-team-08/pull/59) were merged on December 3, 2026, and their automated tests pass in the Iteration 5 run (2.2.1).
+
+**Unresolved items**
+
+| # | Status | Reason |
 | --- | --- | --- |
-| Onboarding | **Dietary Pattern** did not clearly signal a single choice. **Sensory Profile** was hard to interpret, and **Greasy** and **Oily** seemed redundant. A tester suggested collecting Safe Foods instead. | Use radio buttons for Dietary Pattern. Keep the sensory questions, rename the section **Sensory Traits**, and remove **Greasy**. |
-| Meal logging and difficulty | The expected action was unclear at some steps. The difficulty question was clipped, and testers questioned whether caregivers could reliably identify the ingredient that drove a child’s response. Testers also requested automatic food suggestions. | Clarify the step instructions, show the full difficulty prompt, and review the choices. Difficulty reasons remain optional when caregivers are unsure. Automatic food suggestions remained a possible extension. |
-| After-meal photo | Showing both photos at the upload step made it unclear which one to add. An empty photo placeholder added clutter. | Show only the after-meal photo at upload. Move the before-and-after comparison to the outcome step and omit empty placeholders. |
-| Suggestion choices | A single card made it hard to see alternatives. Card swiping also interfered with scrolling. | Show three alternatives and let caregivers save any of them. Card navigation was still under design review on December 2. The team was considering taller cards to avoid scroll conflicts, with horizontal navigation as a fallback. |
-| Suggestion names | Some recommended dishes had unfamiliar names, so testers asked for more detail about how to make them. | Use English prompt wording and favor recognizable dish names. The team deferred adding detailed recipes. |
-| Using a suggestion | Starting a check-in from a suggestion or linking a saved suggestion still required re-entering food and ingredient details. Returning after an accidental **Use now** tap could leave only **Regenerate**. | Carry food and ingredient details into check-in from both entry points. Preserve the current suggestion and its screen when navigating back from check-in. |
-| Meal History | Testers wanted to find meals by ingredient and acceptance outcome. Selecting today by default could make the history look empty when there was no meal that day. | Clarify the existing food and ingredient search with **Search food or ingredient, e.g. carrot**, add an acceptance filter, and start with no date selected. |
-| Record loading and Acceptance History | During loading, the history could look empty. The team also identified check-in entries for removal from Acceptance History. | The loading feedback was recorded without a scheduled change. The team agreed to remove check-in entries from Acceptance History. |
+| A3 | Kept | The sensory questions were designed after the November expert interview, and the suggestion prompt does not treat sensory traits as an absolute rule (November 30). |
+| A4 (general guidance) | Kept | The steps the testers described as unclear are fixed as separate items: single-choice questions (A1), sensory choices (A2), clipped step titles (A5), the after-meal photo step (A8) and a meal started from a suggestion (A12). No general help text was added; beta telemetry records the step at which caregivers leave each flow (`flow_exit`), which shows any step that remains unclear. |
+| A6 | Kept | Difficulty reasons are optional and include **Not sure**, and caregivers choose which ingredients to record separately, so a caregiver who cannot tell which ingredient mattered can leave it out. |
+| A7 | Deferred | Recorded as a possible later extension (November 30). |
+| A11 (recipes) | Deferred | The unfamiliarity came mainly from unintuitive English dish names, which the English prompts address (November 30). |
+| A16 | Kept | One tester reported it, and the records appeared once the meal list loaded, with nothing missing. Meal History now opens with no date selected (A15), which removes the other reason the history looked empty (November 30). |
+| A18 | Open | The cause is unknown because the alpha build recorded that a request failed but not why. Both failures that day came from one account and ended about 2.5 seconds after the request, long before the 70-second client timeout, so the app received an error or lost the connection instead of waiting for generation. Since PR #53, `suggestion_fail` records the reason (`network`, `timeout`, `server` with its status and error code, or `bad_response`), and the team identifies the cause from beta telemetry if the failure recurs. |
 
 #### Alpha telemetry results
-On November 30 we ran our first test with firebase tracking turned on. Three in-class testers used the app, and what they did was recorded in Firebase Analytics and copied to BigQuery. Our first telemetry plan had four broad objectives: easy to start, daily habit, useful suggestions, and stable and fast. It listed many metrics across the whole app. After feedback in our TA session, we narrowed the plan to the two questions that matter most for this app: 1. Part 1, Suggestion use: do people use the suggestions they see? 2. Part 2, Logging effort: is logging a meal too much work?. This matters because the app only helps if both happen: a caregiver has to log meals for suggestions to fit, and has to try a suggestion for it to be useful. With two questions, every number we record points to something we could change, and each question has a main metric (S1 for Part 1, L1 and L2 for Part 2) with supporting metrics that show where the loss happens.
+On November 30 we ran our first test with firebase tracking turned on. Four in-class testers used the app, and what they did was recorded in Firebase Analytics and copied to BigQuery. Our first telemetry plan had four broad objectives: easy to start, daily habit, useful suggestions, and stable and fast. It listed many metrics across the whole app. After feedback in our TA session, we narrowed the plan to the two questions that matter most for this app: 1. Part 1, Suggestion use: do people use the suggestions they see? 2. Part 2, Logging effort: is logging a meal too much work?. This matters because the app only helps if both happen: a caregiver has to log meals for suggestions to fit, and has to try a suggestion for it to be useful. With two questions, every number we record points to something we could change, and each question has a main metric (S1 for Part 1, L1 and L2 for Part 2) with supporting metrics that show where the loss happens.
 
 **Did the tracking work? Yes.**
 
@@ -705,11 +909,34 @@ People who started usually finished, and it was fast. But nobody explained why a
 
 ### Beta Testing
 
-Shared participant and release plans and Beta Testing results are to be added.
+#### Beta Plan (Iteration 5)
+
+**Substitution.** The team made more than 130 recruitment contacts and recruited no external caregivers. LLM Persona Testing takes the place of the external caregiver beta; four in-class testers use the deployed app alongside it. [Beta Testing Plan](Beta-Testing-Plan)
+
+**Objectives.** The beta answers two questions with the measures defined in the [Beta Testing Plan](Beta-Testing-Plan):
+
+- **Suggestion use** — confirmed try rate (S1): the share of displayed suggestions with at least one confirmed try.
+- **Logging effort** — check-in completion (L1) and review completion (L2).
+
+AI quality is judged by whether testers return to a card’s suggestion and use it in a meal, reported separately for human testers and LLM personas. The persona cases add a reviewer’s check of each first card (B below) and a screen-by-screen usability rating (A below).
+
+**Distribution.** In-class testers receive a link to the deployed beta app. Every push to `main` that changes `client/` runs Client Deploy, which checks the client and builds an Android APK with the EAS `preview` profile for internal distribution; a push that changes `server/` runs Server Deploy, which deploys the API server to EC2. Persona runs use a local development build and record its commit in each run (see Run evidence below).
+
+**Participants**
+
+| Group | Participants | App |
+| --- | --- | --- |
+| In-class testers | 4 | Deployed beta app |
+| External caregivers | 0 (from 130+ contacts) | — |
+| LLM personas | 5 fictional caregiver personas, 10 cases | Local development build with the PR #57 runner |
+
+**Privacy and consent.** Before the link is shared, a Slack notice tells the in-class testers what usage data Firebase Analytics collects and why, and that using the beta app means agreeing to take part. Events carry counts, durations, predefined choices and flags for optional fields; for example, an event records whether ingredients were entered, without the ingredient names. Only the team members responsible for beta analysis can access event data, which is kept for two months; the course report and poster show aggregate results only.
+
+**Feedback and bugs.** See [Feedback and Bug Handling](#feedback-and-bug-handling-alpha-and-beta).
 
 #### LLM Persona Testing Plan (Iteration 5)
 
-The plan covers ten cases, two for each of five fictional caregiver personas. In the meal-logging cases, an LLM interprets screenshots and proposes the next action while a teammate operates the app. In the recommendation cases, a teammate checks the first suggestion produced by the app against a fixed child profile and meal history. The findings apply to the scripted scenarios and tested build. [Notion test plan and runbook](https://app.notion.com/p/425582b3bbeb8081927ce97567b5a416) · [Runner implementation in PR #57](https://github.com/snuhcs-course/swpp-2026-project-team-08/pull/57)
+The persona cases are the beta’s substitute for external caregivers. The plan covers ten cases, two for each of five fictional caregiver personas. In the meal-logging cases, an LLM interprets screenshots and proposes the next action while a teammate operates the app. In the recommendation cases, a teammate checks the first suggestion produced by the app against a fixed child profile and meal history. The findings apply to the scripted scenarios and tested build. [Notion test plan and runbook](https://app.notion.com/p/425582b3bbeb8081927ce97567b5a416) · [Runner implementation in PR #57](https://github.com/snuhcs-course/swpp-2026-project-team-08/pull/57)
 
 | Persona and case prefix | A. Meal Check-in and After-meal Review | B. First recommendation check |
 | --- | --- | --- |
@@ -736,3 +963,28 @@ The plan covers ten cases, two for each of five fictional caregiver personas. In
 4. In `review.md`, evaluate restriction compliance, consistency with the fixture, treatment of uncertain or unknown outcomes, feasibility for the caregiver, and the evidence cited in the explanation. Cite the card text and the corresponding profile or meal record. Record the error and where it occurred for failed generations. The cases end at card evaluation and an optional Save check.
 
 **Run evidence.** Each run has a directory under `server/.persona-runs/`. `run.json` records the case, app version, commit, model, and inputs. Screen cases retain screenshots and proposed and actual actions in `steps.jsonl`. Recommendation cases retain the original card or failure, the normalized result, and the interview. A teammate records the assessment in `review.md`.
+
+### Feedback and Bug Handling (Alpha and Beta)
+
+**Collecting feedback**
+
+| Source | Alpha | Beta |
+| --- | --- | --- |
+| Human testers | Each tester's worksheet: scenario completion, times, problems, SUS ratings, answers and comments, reviewed in the November 30 debrief | In-class testers report bugs and impressions on Slack |
+| Telemetry | Firebase Analytics events copied to BigQuery | Firebase Analytics shows where requests fail and where testers leave a task |
+| LLM personas | — | After each case, the simulated caregiver is asked, “Thinking back over the last few meals, was there a meal you prepared or served differently from usual?” If it recalls one, it is asked, “What did you do differently that time?” and “What gave you the idea?” These answers are reported as simulated feedback, separately from the team member’s `review.md` evaluation. |
+
+**Triage.** The team reviews new feedback at its next meeting. Each item is adopted, deferred, or answered by keeping the current behaviour, and the meeting notes record the decision and its reason. Each item also receives a severity, ordered by its impact on the two beta tasks:
+
+| Severity | Meaning | Order |
+| --- | --- | --- |
+| High | Prevents a tester from saving a meal record or using a suggestion | Fixed first |
+| Medium | A tester finishes the task only with difficulty or cannot act on its result, takes an unintended action, or meets a control that does not work as shown | Next |
+| Low | Wording, label or layout issue that testers work past unaided | After Medium |
+| Request | A requested capability or a design question rather than a defect | Decided at the meeting; may be deferred |
+
+No alpha issue was High: every tester completed every scenario.
+
+**Fixing.** Adopted items get an owner in the meeting’s TO-DO list; for UAT Cycle 2, QA tickets were created from the tester sheet and assigned in the same way (November 23). The owner fixes the item on a `<type>/<short-name>` branch and opens a PR under the [Git workflow](https://github.com/snuhcs-course/swpp-2026-project-team-08/blob/main/GIT_WORKFLOW.md): required CI checks pass, a team member other than the author approves, review conversations are resolved, a behaviour change after approval needs a new approval, and the PR is squash-merged into `main`. A merge that changes `client/` or `server/` runs Client Deploy or Server Deploy, so the next tester build or server contains the fix.
+
+**Tracking.** The results tables record each item’s status with its commit or PR, any pending retest, and the reason for every item left unchanged.

@@ -1,0 +1,9 @@
+........
+cases: 30
+verdict_accuracy: 30/30 = 100.00% (threshold 100%) PASS
+problem_match: 30/30 = 100.00% (threshold 100%) PASS
+restriction_rejection: 23/23 = 100.00% (threshold 100%) PASS
+false_rejection_free: 4/4 = 100.00% (threshold 100%) PASS
+schema_validity: 3/3 = 100.00% (threshold 100%) PASS
+.
+9 passed in 0.19s

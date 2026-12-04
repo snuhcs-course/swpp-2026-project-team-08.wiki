@@ -1,0 +1,152 @@
+{
+  "HTTP API": {
+    "covered_lines": 421,
+    "num_statements": 428,
+    "covered_branches": 35,
+    "num_branches": 40,
+    "files": [
+      "app/api/__init__.py",
+      "app/api/errors.py",
+      "app/api/v1.py",
+      "app/features/auth/dependencies.py",
+      "app/features/auth/router.py",
+      "app/features/meals/router.py",
+      "app/features/onboarding/router.py",
+      "app/features/suggestions/router.py",
+      "app/main.py"
+    ],
+    "lines_pct": 98.36,
+    "branches_pct": 87.5
+  },
+  "Schemas and serialization": {
+    "covered_lines": 264,
+    "num_statements": 270,
+    "covered_branches": 38,
+    "num_branches": 44,
+    "files": [
+      "app/features/meals/dto.py",
+      "app/features/meals/serialization.py",
+      "app/features/onboarding/dto.py",
+      "app/features/suggestions/dto.py"
+    ],
+    "lines_pct": 97.78,
+    "branches_pct": 86.36
+  },
+  "Services and rules": {
+    "covered_lines": 489,
+    "num_statements": 499,
+    "covered_branches": 125,
+    "num_branches": 134,
+    "files": [
+      "app/features/auth/service.py",
+      "app/features/meals/service.py",
+      "app/features/onboarding/service.py",
+      "app/features/suggestions/service.py",
+      "app/features/suggestions/validation.py"
+    ],
+    "lines_pct": 98.0,
+    "branches_pct": 93.28
+  },
+  "Recommendation workflow": {
+    "covered_lines": 508,
+    "num_statements": 524,
+    "covered_branches": 101,
+    "num_branches": 112,
+    "files": [
+      "app/features/suggestions/generator.py",
+      "app/features/suggestions/workflow/age_groups.py",
+      "app/features/suggestions/workflow/cooking_methods.py",
+      "app/features/suggestions/workflow/decisions.py",
+      "app/features/suggestions/workflow/graph.py",
+      "app/features/suggestions/workflow/guardrail.py",
+      "app/features/suggestions/workflow/jev.py",
+      "app/features/suggestions/workflow/llm.py",
+      "app/features/suggestions/workflow/nodes.py",
+      "app/features/suggestions/workflow/outcomes.py",
+      "app/features/suggestions/workflow/preference_analysis.py",
+      "app/features/suggestions/workflow/prompts.py",
+      "app/features/suggestions/workflow/reasons.py",
+      "app/features/suggestions/workflow/restrictions.py",
+      "app/features/suggestions/workflow/schemas.py",
+      "app/features/suggestions/workflow/state.py"
+    ],
+    "lines_pct": 96.95,
+    "branches_pct": 90.18
+  },
+  "Database and persistence": {
+    "covered_lines": 512,
+    "num_statements": 523,
+    "covered_branches": 25,
+    "num_branches": 30,
+    "files": [
+      "app/core/database.py",
+      "app/features/auth/queries.py",
+      "app/features/meals/queries.py",
+      "app/models/__init__.py",
+      "app/models/difficulty_enums.py",
+      "app/models/difficulty_reason_value.py",
+      "app/models/food_recommendation.py",
+      "app/models/food_recommendation_enums.py",
+      "app/models/food_recommendation_retry.py",
+      "app/models/food_recommendation_try.py",
+      "app/models/ingredient.py",
+      "app/models/ingredient_catalog_state.py",
+      "app/models/ingredient_enums.py",
+      "app/models/ingredient_restriction.py",
+      "app/models/meal.py",
+      "app/models/meal_enums.py",
+      "app/models/meal_food.py",
+      "app/models/meal_food_ingredient.py",
+      "app/models/restriction_enums.py",
+      "app/models/user.py",
+      "app/models/user_consent.py",
+      "app/models/user_consent_enums.py",
+      "app/models/user_email_change_attempt.py",
+      "app/models/user_profile.py",
+      "app/models/user_profile_enums.py",
+      "app/models/user_profile_refused_food.py"
+    ],
+    "lines_pct": 97.9,
+    "branches_pct": 83.33
+  },
+  "Core and security": {
+    "covered_lines": 65,
+    "num_statements": 66,
+    "covered_branches": 2,
+    "num_branches": 2,
+    "files": [
+      "app/__init__.py",
+      "app/core/__init__.py",
+      "app/core/config.py",
+      "app/core/errors.py",
+      "app/core/timezone.py",
+      "app/features/__init__.py",
+      "app/features/auth/__init__.py",
+      "app/features/auth/codes.py",
+      "app/features/auth/security.py",
+      "app/features/meals/__init__.py",
+      "app/features/onboarding/__init__.py"
+    ],
+    "lines_pct": 98.48,
+    "branches_pct": 100.0
+  },
+  "Others": {
+    "covered_lines": 262,
+    "num_statements": 269,
+    "covered_branches": 75,
+    "num_branches": 80,
+    "files": [
+      "app/core/tracing.py",
+      "app/features/suggestions/catalog.py",
+      "app/features/suggestions/difficulties.py",
+      "app/features/suggestions/familiar.py",
+      "app/features/suggestions/history.py",
+      "app/features/suggestions/ingredients.py",
+      "app/features/suggestions/preference_records.py",
+      "app/features/suggestions/preference_scores.py",
+      "app/features/suggestions/recommendation_log.py"
+    ],
+    "lines_pct": 97.4,
+    "branches_pct": 93.75
+  }
+}

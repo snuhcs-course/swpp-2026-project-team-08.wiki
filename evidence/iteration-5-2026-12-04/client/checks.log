@@ -1,0 +1,11 @@
+npm notice run client@1.0.0 lint
+npm notice run expo lint
+npm notice run client@1.0.0 npx
+npm notice run 'eslint' /Users/qdrptd/orca/workspaces/swpp-2026-project-team-08/나머지-잡일/client/src --fix=false --cache=true --cache-location=/Users/qdrptd/orca/workspaces/swpp-2026-project-team-08/나머지-잡일/client/.expo/cache/eslint/
+lint exit 0
+npm notice run client@1.0.0 npx
+npm notice run 'tsc' --noEmit
+tsc exit 0
+npm notice run client@1.0.0 npx
+npm notice run 'tsc' --version
+Version 6.0.3
