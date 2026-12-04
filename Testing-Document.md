@@ -1,4 +1,6 @@
 <!-- AI-generated with GPT-6, 2026-10-23, reviewed by Haechan Jung -->
+<!-- AI-generated with GPT-6.2-Sol, 2026-12-04, reviewed by Jaemin Kim -->
+<!-- Changed: Document browser E2E scope, scenarios, reproduction, and results -->
 
 # Testing Documentation
 
@@ -295,6 +297,25 @@ Combined coverage covers 1,730 / 1,978 executable lines and 154 / 316 branch exi
 5. **Recommendation:** Generate a recommendation, save it with `Use now`, and record a linked meal.
 6. **HTTP 502 recovery:** Fail the first recommendation request with HTTP 502, then verify that `Retry` loads cards and the saved meal review remains accessible.
 7. **Browser timeout recovery:** Time out the first recommendation request, then verify the same recovery and review persistence.
+
+### Local Reproduction
+
+From the application repository root:
+
+```sh
+cd server
+uv sync --frozen --python 3.12
+cd ../client
+npm ci --ignore-scripts
+npx --no-install playwright install chromium --only-shell
+npm run test:e2e
+```
+
+Playwright starts the Expo web app and the test API automatically. The default `npm test` command does not include browser E2E.
+
+### GitHub Actions
+
+The workflow introduced in [PR #60](https://github.com/snuhcs-course/swpp-2026-project-team-08/pull/60) runs a separate `Browser E2E / Chromium` job for pull requests targeting `main` that change `client/**`, `server/**`, or `.github/workflows/browser-e2e.yml`. Playwright traces for failed tests are retained for seven days in the `browser-e2e-traces` artifact.
 
 ### Results — December 4, 2026
 
