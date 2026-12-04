@@ -276,6 +276,31 @@ Combined coverage covers 1,730 / 1,978 executable lines and 154 / 316 branch exi
 
 </details>
 
+## 3. Browser End-to-End Testing
+
+**Scope:** Playwright runs the Expo web app in Chromium against a dedicated FastAPI instance backed by in-memory SQLite. Recommendation generation and judging use deterministic test doubles. This suite does not cover native-device behavior or live model quality.
+
+### Scenario Selection
+
+- **Start with two smoke tests:** Verify sign-in and meal saving against the test API to catch basic browser–server integration failures.
+- **Fill gaps in the core user journeys:** Extend the meal test to verify that the saved record can be reopened from history after reload. Add onboarding completion with a fresh login, after-meal review persistence, and recommendation generation, saving, and linked meal recording.
+- **Test recovery where generation can fail:** Simulate HTTP 502 and a browser timeout on the first recommendation request. In both cases, verify that `Retry` succeeds against the test API and that the saved meal review is still accessible.
+
+### Scenarios Covered
+
+1. **Sign-in:** Reject an incorrect password and open onboarding after a successful sign-in.
+2. **Onboarding:** Save the profile and consent, then land on Home after signing in again.
+3. **Meal history:** Save a meal without a photo and reopen it from history after reloading.
+4. **After-meal review:** Save a review without a photo and verify that the outcome persists when reopening the meal.
+5. **Recommendation:** Generate a recommendation, save it with `Use now`, and record a linked meal.
+6. **HTTP 502 recovery:** Fail the first recommendation request with HTTP 502, then verify that `Retry` loads cards and the saved meal review remains accessible.
+7. **Browser timeout recovery:** Time out the first recommendation request, then verify the same recovery and review persistence.
+
+### Results — December 4, 2026
+
+- **Local:** All 7 browser E2E scenarios passed.
+- **GitHub Actions:** All 7 scenarios passed in the [Browser E2E / Chromium run](https://github.com/snuhcs-course/swpp-2026-project-team-08/actions/runs/47225000574) for PR #60 at commit `3cb9b12`.
+
 ## AI Module Testing (Iteration 3)
 
 <!-- AI-generated with Claude Sonnet 5.5, 2026-11-20, reviewed by Jaemin Kim (guardrail judge) -->
