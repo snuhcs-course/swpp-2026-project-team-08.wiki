@@ -8,6 +8,7 @@ Welcome to the swpp-2026-project-team-08 wiki!
 - [Design Documentation](Design-Documentation)
 - [Testing Document](Testing-Document)
 - [Beta Testing Plan](Beta-Testing-Plan)
+- [Release Readiness Report](Release-Readiness-Report)
 - [Requirement Specification](Requirement-Specification)
 - [AI Collaboration Report – Iteration 1](AI-Collaboration-Report-–-Iteration-1)
   - [Prompt Log](Iteration-1-–-Prompt-Log)
